@@ -8,9 +8,9 @@
       "db_size": 88629248
     },
     "stories": {
-      "version": "1.0.0",
-      "gz_sha256": "9d9a7f13ab16f99da830524254f87309109cfa3a733a5fbd45443d21b39d32b3",
-      "db_sha256": "f34f54ce545c52aa755f001e7b3603efcf2e1eb92c2d6751a4a73de089b3568e",
+      "version": "2.0.0",
+      "gz_sha256": "c127621b1823ded418e55baa65e92e7c24bfe440847a2bb9aba7640ecf17e669",
+      "db_sha256": "49862c74b4c31087630c74aef6f02e889988ec4244a37f124757b8cc89616099",
       "db_size": 188416
     }
   }

@@ -600,7 +600,7 @@ bool _loadIndexFixture(Database index, String json) {
 List<Span> _spans(Uint8List blob) {
   final bd = ByteData.sublistView(blob);
   return [
-    for (var i = 0; i + 4 <= blob.length; i += 4) Span(bd.getUint16(i, Endian.little), bd.getUint16(i + 2, Endian.little)),
+    for (var i = 0; i + 4 <= blob.length; i += 4) Span(bd.getUint16(i), bd.getUint16(i + 2)),
   ];
 }
 

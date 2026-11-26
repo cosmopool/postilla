@@ -27,6 +27,7 @@ Every branch a caller must handle multiplies codepaths; give callers one.
 - English only, everywhere: code, comments, logs, tests, docs, specs, commit messages. Exceptions: localization (user-facing Portuguese/Italian strings) and mocks.
 - After changing C code, run `make test` and fix every failure.
 - Always follow `.agents/rules/testing.md` when writing/editing/reviewing tests.
+- Use /caveman-commit skill to generate every commit message
 
 ## Testing
 - Suites must be isolated: free port + temp sqlite file per run, no shared state.

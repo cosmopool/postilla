@@ -285,7 +285,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
 | ARQ-73 (audio) | not started | |
-| ARQ-90 | partial | Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
+| ARQ-90 | partial | The reader also reads the backend's golden `.tilla` files (`test/fixtures/golden/`, copied by `tool/fetch_fixtures.dart`), so both repos test the same bytes. Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
 | ARQ-93 | partial | The index comes from the dev fixture, not a seed. |

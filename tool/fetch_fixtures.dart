@@ -1,7 +1,9 @@
 // Saves what staging publishes into test/fixtures/staging/, the bytes the tests read and the
 // fake server serves: the list bodies, the whole feed and every `.tilla.gz` it names. Paths
 // mirror the server and the bucket, so a fixture is found by the URL the app would ask for.
-// Run by hand after publishing to staging, and commit the result:
+// It also copies the backend's golden `.tilla` files (../postilla-backend/test/golden/, the bytes
+// its writer must reproduce) into test/fixtures/golden/, so both repos test the same files.
+// Run by hand after publishing to staging or changing the goldens, and commit the result:
 //
 //   dart run tool/fetch_fixtures.dart
 import 'dart:io';
@@ -12,6 +14,24 @@ import 'package:crypto/crypto.dart';
 const api = 'https://staging-api.postilla.kaiodelphino.com';
 const files = 'https://staging-content.postilla.kaiodelphino.com';
 const out = 'test/fixtures/staging';
+const backendGolden = '../postilla-backend/test/golden';
+const golden = 'test/fixtures/golden';
+
+/// The backend's golden `.tilla` files, copied as they are.
+void copyGolden() {
+  final from = Directory(backendGolden);
+  if (!from.existsSync()) {
+    stderr.writeln('$backendGolden: missing; golden files not copied');
+    return;
+  }
+  final to = Directory(golden)..createSync(recursive: true);
+  for (final f in from.listSync().whereType<File>()) {
+    final name = f.uri.pathSegments.last;
+    if (!name.endsWith('.tilla')) continue;
+    f.copySync('${to.path}/$name');
+    stdout.writeln('golden/$name (${f.lengthSync()} bytes)');
+  }
+}
 
 Future<Uint8List> get(HttpClient http, String url) async {
   final res = await (await http.getUrl(Uri.parse(url))).close();
@@ -27,6 +47,7 @@ void save(String path, Uint8List bytes) {
 }
 
 Future<void> main() async {
+  copyGolden();
   final http = HttpClient()..userAgent = 'postilla-fixtures';
   try {
     for (final list in ['languages', 'genres', 'tags', 'authors']) {

@@ -217,6 +217,43 @@ void main() {
     expect(parseTilla(narrated()).audioMs, 2000);
   });
 
+  group("the backend's golden files (postilla-backend test/golden/, copied by tool/fetch_fixtures.dart)", () {
+    Tilla golden(String name) => parseTilla(File('test/fixtures/golden/$name').readAsBytesSync());
+    List<String> wordsOf(Sentence s) => [for (final w in s.words) s.text.substring(w.start, w.end)];
+
+    test('the narrated Italian: header, bands and the sentence times the writer wrote', () {
+      final t = golden('tilla-it-narrated.tilla');
+      expect((t.lang.v, t.title, t.level, t.work, t.part, t.author.v, t.adapted, t.license),
+          ('it', 'Il gatto e la porta', const Level(3), 'Fiabe italiane', 2, 'calvino', true, 'CC-BY-SA-4.0'));
+      expect(t.tags.map((x) => x.v), ['animali', 'casa']);
+      expect(t.bandWords.reduce((a, b) => a + b), t.words);
+      expect(t.audioMs, 6200);
+      expect(t.paragraphs.expand((p) => p).map((s) => (s.startMs, s.endMs)), [(0, 1800), (1800, 4100), (4300, 6200)]);
+      expect(wordsOf(t.paragraphs[0][0]), ["C'era", 'una', 'volta', 'un', 'gatto']);
+    });
+
+    test('its Portuguese: not narrated, no bands, and it lines up with the Italian', () {
+      final it = golden('tilla-it-narrated.tilla'), pt = golden('tilla-pt-BR.tilla');
+      expect((pt.lang.v, pt.audioMs, pt.opusSize, pt.opusSha256), ('pt-BR', 0, 0, ''));
+      expect(pt.bandWords, [0, 0, 0, 0]);
+      expect([for (final p in pt.paragraphs) p.length], [for (final p in it.paragraphs) p.length]);
+      expect(wordsOf(pt.paragraphs[0][1]), contains('beira-mar'));
+    });
+
+    test("a standalone story: the word rule's edge cases come out as the backend splits them", () {
+      final t = golden('tilla-it-standalone.tilla');
+      expect((t.level, t.work, t.part, t.author.v, t.adapted, t.license), (const Level(1), '', 0, '', false, 'LicenseRef-Postilla'));
+      expect(t.tags, isEmpty);
+      final s = t.paragraphs.expand((p) => p).toList();
+      // A leading apostrophe before a digit separates; a comma between digits does too.
+      expect(wordsOf(s[0]), ['Negli', 'anni', '80', 'la', 'città', 'aveva', '3', '5', 'milioni', 'di', 'abitanti']);
+      // The closed lists: 'sto takes its leading apostrophe, po' its final one.
+      expect(wordsOf(s[1]), ["'Sto", 'caffè', 'è', 'un', "po'", 'amaro']);
+      // A hyphen between letters joins; digits stand alone.
+      expect(wordsOf(s[2]), ['Arrivò', 'il', 'treno', 'delle', '18', 'da', 'Bologna-centrale']);
+    });
+  });
+
   group('a file that breaks a reader rule is rejected, as Tilla.nil', () {
     final cases = <String, Uint8List Function()>{
       // 1. magic and version

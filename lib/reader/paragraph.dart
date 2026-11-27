@@ -144,10 +144,21 @@ class RenderParagraphBox extends RenderBox {
   ValueChanged<int>? onActivateWord;
   final TextPainter _tp = TextPainter(textDirection: TextDirection.ltr);
 
+  /// The text with the active sentence in full ink, laid out for `_inkFor`; -1 = stale.
+  final TextPainter _ink = TextPainter(textDirection: TextDirection.ltr);
+  int _inkFor = -1;
+
   /// Its own layer: scrolling moves the recorded picture instead of painting the text again,
   /// and a mark repaints only its own paragraph.
   @override
   bool get isRepaintBoundary => true;
+
+  @override
+  void dispose() {
+    _tp.dispose();
+    _ink.dispose();
+    super.dispose();
+  }
 
   /// Rects of each word (a word broken across two lines has two).
   List<List<Rect>> _wordRects = const [];
@@ -181,6 +192,7 @@ class RenderParagraphBox extends RenderBox {
   }
 
   void _rebuildPainter() {
+    _inkFor = -1;
     _tp.text = TextSpan(text: _text, style: _style.copyWith(color: _colors.ink, locale: _locale));
     _tp.textScaler = _scaler;
   }
@@ -190,6 +202,7 @@ class RenderParagraphBox extends RenderBox {
   @override
   void performLayout() {
     _tp.layout(maxWidth: constraints.maxWidth);
+    _inkFor = -1;
     size = constraints.constrain(Size(constraints.maxWidth, _tp.height));
     _wordRects = [for (final w in _words) _boxes(w.start, w.end)];
   }
@@ -367,16 +380,19 @@ class RenderParagraphBox extends RenderBox {
 
     // The active sentence switches to full ink (in Portuguese, which rests in soft ink).
     if (m.sentence >= 0 && m.sentence < _sentences.length && _colors.sentenceInk != _colors.ink) {
-      final sp = _sentences[m.sentence];
-      _tp.text = TextSpan(style: _style.copyWith(color: _colors.ink, locale: _locale), children: [
-        TextSpan(text: _text.substring(0, sp.start)),
-        TextSpan(text: _text.substring(sp.start, sp.end), style: TextStyle(color: _colors.sentenceInk)),
-        TextSpan(text: _text.substring(sp.end)),
-      ]);
-      _tp.layout(maxWidth: size.width);
-      _tp.paint(canvas, offset);
-      _rebuildPainter();
-      _tp.layout(maxWidth: size.width);
+      if (_inkFor != m.sentence) {
+        final sp = _sentences[m.sentence];
+        _ink
+          ..text = TextSpan(style: _style.copyWith(color: _colors.ink, locale: _locale), children: [
+            TextSpan(text: _text.substring(0, sp.start)),
+            TextSpan(text: _text.substring(sp.start, sp.end), style: TextStyle(color: _colors.sentenceInk)),
+            TextSpan(text: _text.substring(sp.end)),
+          ])
+          ..textScaler = _scaler
+          ..layout(maxWidth: size.width);
+        _inkFor = m.sentence;
+      }
+      _ink.paint(canvas, offset);
     } else {
       _tp.paint(canvas, offset);
     }

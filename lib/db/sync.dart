@@ -361,6 +361,7 @@ Future<bool> dbSync() => _run((d) async {
         return await _sync(d);
       } finally {
         d.syncing = false;
+        d.events.send(null); // the flags and the count, as the sync left them
       }
     }, false);
 
@@ -405,6 +406,7 @@ Future<bool> _sync(Dbs d) async {
       cursor = r.cursor;
     }
     _setState(d.index, _stCursor, cursor);
+    d.events.send(null); // its card appears or changes now (OFF-23)
   }
 
   var unknown = false;

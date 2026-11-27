@@ -69,7 +69,7 @@ void main() {
 
   test('a list the server fails or drops keeps the cached lists', () async {
     final before = await dbLists();
-    server.answer['/api/authors'] = () => (status: 500, body: 'database is locked\n'.codeUnits, headers: const {});
+    server.answer['/api/authors'] = () => (status: 500, body: 'database is locked\n'.codeUnits, headers: const <String, String>{});
     expect(await dbRefreshLists(), isFalse);
     server.answer['/api/authors'] = () => null;
     expect(await dbRefreshLists(), isFalse);

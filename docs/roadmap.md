@@ -163,18 +163,18 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
 | OFF-12 | done | |
 | OFF-13 | done | |
-| OFF-20 | in progress (sync slice) | `dbSync` (feed, stories, then lists); nothing calls `dbSync` until step 5; no dictionary pointer check (slice 2). |
+| OFF-20 | partial | The Library syncs on cold start, tab return, back from the Reader and foreground (`_visit`, `currentTab`); no dictionary pointer check (slice 2). |
 | OFF-21 | in progress (sync slice) | Every `.tilla` is checked against its sha256 and the reader rules before use; the dictionary and narration checks come with their slices. |
-| OFF-22 | in progress (sync slice) | Done in `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction; nothing calls `dbSync` until step 5. |
-| OFF-23 | in progress (sync slice) | The index changes per story; the Library doesn't reload on a sync yet (step 5). |
-| OFF-24 | in progress (sync slice) | A sync adds new ids to `arrival` and the count; nothing calls `dbSync` until step 5. |
-| OFF-25 | in progress (sync slice) | A `removed` record deletes the story's rows and files; nothing calls `dbSync` until step 5. |
-| OFF-26 | in progress (sync slice) | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; a sync that meets none clears it; nothing calls `dbSync` until step 5. |
-| OFF-27 | in progress (sync slice) | A 429 holds every backend call until its `Retry-After` (feed and lists; file downloads go to the bucket and ignore it). |
+| OFF-22 | done | `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction (sync slice). |
+| OFF-23 | partial | Cards appear or change as each story applies (`indexChanged`); an open Reader keeps its version. The dictionary half comes with slice 2. |
+| OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
+| OFF-25 | done | A `removed` record deletes the story's rows and files (sync slice). |
+| OFF-26 | done | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; a sync that meets none clears it (sync slice). No store link in v1 (see deviations). |
+| OFF-27 | done | A 429 holds every backend call until its `Retry-After`, in the isolate's memory (sync slice). |
 | OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
 | OFF-31 | done | |
 | OFF-33 | done | |
-| OFF-34 | in progress (sync slice) | Three databases (`user`, the index, `dict`); story text is read from `.tilla` files beside the index, put there by `dbSync`, which nothing calls until step 5. |
+| OFF-34 | done | Three databases (`user`, the index, `dict`); story text in `.tilla` files beside the index (sync slice). |
 
 #### Navigation
 
@@ -188,7 +188,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 |---|---|---|
 | BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. |
 | BIB-04..11 | done | |
-| BIB-12 | in progress (sync slice) | The wait exists, but file presence is hard-coded, with no progress, and the text doesn't open by itself. |
+| BIB-12 | partial | The wait uses real file presence and opens by itself when a sync brings the files; no download progress, since a sync doesn't report per-story progress. |
 | BIB-13 | done | |
 | BIB-14 | done | |
 
@@ -212,7 +212,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 |---|---|---|
 | TRA-01..06 | done | |
 | TRA-07 | partial | Not resynced on a text size change or rotation. |
-| TRA-08 | in progress (sync slice) | Pairs come from the target and native `.tilla`, dropped when they don't line up; files arrive through `dbSync`, which nothing calls until step 5. |
+| TRA-08 | done | Pairs come from the target and native `.tilla`, dropped when they don't line up (sync slice). |
 | TRA-09 | done | |
 | TRA-10 | done | |
 
@@ -254,13 +254,13 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-13 | not started | |
 | ARQ-14 | partial | The lock pins packages from `../postilla-content/out`, not from the bucket. |
 | ARQ-15 | done | |
-| ARQ-20 | in progress (sync slice) | `dbSync` on the database isolate with `HttpClient`; a second trigger is dropped; nothing calls `dbSync` until step 5. |
-| ARQ-21 | in progress (sync slice) | Done in `dbSync` (same sha with its file present downloads nothing; the latest record of a story decides removal); nothing calls `dbSync` until step 5. |
-| ARQ-22 | in progress (sync slice) | Cursor rule done; a language switch mid-sync stops it before any write for the old pair; a sync that applies every record clears resync; nothing calls `dbSync` until step 5. |
+| ARQ-20 | done | `dbSync` on the database isolate with `HttpClient`; a second trigger is dropped (sync slice). |
+| ARQ-21 | done | Same sha with its file present downloads nothing; the latest record of a story decides removal (sync slice). |
+| ARQ-22 | done | Cursor rule; a language switch mid-sync stops it before any write for the old pair; a sync that applies every record clears resync (sync slice). |
 | ARQ-23 | in progress (sync slice) | Apply and the cold-start sweep done (`lib/db/sync.dart`); `file` is filled by sync but the Reader finds files by sha; the dev fixture's rows have no files. |
 | ARQ-24 | not started | |
 | ARQ-25 | not started | |
-| ARQ-26 | in progress (sync slice) | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row; nothing calls `dbSync` until step 5. |
+| ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | in progress (sync slice) | `dbRefreshLists` fetches all four and replaces the `list` rows in one transaction when all four parse; nothing triggers it after a feed yet. |
 | ARQ-28 | not started | |
 | ARQ-29 | in progress (sync slice) | List bodies are parsed at the boundary (an unknown version sets the flag), 4xx reasons go to the log, a 429 is held in memory; no feed parsing, and nothing clears the flag yet. |
@@ -299,7 +299,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 1. **Sync and the `.tilla` reader.** OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
    - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
-   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` (BIB-12 wait comes with step 5, which knows file presence) — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply (done: `dbSync`, with the cold-start sweep; the dictionary pointer waits for slice 2); sync on every Library visit;
+   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply (done: `dbSync`, with the cold-start sweep; the dictionary pointer waits for slice 2); sync on every Library visit (done: tab switches are tracked by `currentTab`, since `IndexedStack` keeps hidden tabs' tickers running; `indexChanged` reloads the Library and a waiting Reader);
    - dev flavor always on staging, prod on production; the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
    - sync tests against an in-process fake server serving committed published bytes.
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.

@@ -1,0 +1,120 @@
+// Sync as the learner sees it (OFF-20, OFF-23, OFF-24, BIB-12, BIB-13): the Library syncs
+// whenever it becomes visible, cards appear as stories apply, and the status line speaks.
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:postilla/db/db.dart';
+import 'package:postilla/library/card.dart';
+import 'package:postilla/main.dart';
+import 'package:postilla/reader/paragraph.dart';
+import 'package:postilla/reader/reader.dart';
+import 'package:postilla/settings/settings.dart';
+
+import 'app_test.dart' show settle;
+import 'content.dart';
+import 'fake_server.dart';
+
+const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
+
+/// Waits until the fake server has been quiet for a while (the sync finished), pumping frames.
+Future<void> settleSync(WidgetTester t, FakeServer s) async {
+  var quiet = 0, seen = -1;
+  for (var i = 0; i < 200 && quiet < 5; i++) {
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 30)));
+    await t.pump(const Duration(milliseconds: 30));
+    quiet = s.hits.length == seen ? quiet + 1 : 0;
+    seen = s.hits.length;
+  }
+  await settle(t);
+}
+
+void main() {
+  late FakeServer server;
+  setUp(() async {
+    server = await FakeServer.start();
+    await openTestDbs(api: server.api, files: server.files, fixture: false);
+    await loadSettings();
+  });
+  tearDown(() => server.close());
+
+  testWidgets('a first visit syncs: the cards and the new-stories count arrive', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    expect(server.sinces, [0]);
+    expect((await t.runAsync(dbStories))!.length, 8);
+    expect(find.byType(StoryCard), findsWidgets); // the list builds only what's on screen
+    expect(find.textContaining('8 histórias novas'), findsOneWidget);
+    expect(find.text('Chegou agora'), findsWidgets);
+  });
+
+  testWidgets('coming back to the Library syncs again; leaving zeroes the count (BIB-13)', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.tap(find.text('Biblioteca'));
+    await settleSync(t, server);
+    expect(server.sinces, [0, 16], reason: server.hits.where((h) => !h.startsWith('/files')).join(' '));
+    expect(find.textContaining('histórias novas'), findsNothing);
+    expect(find.textContaining('8 histórias'), findsOneWidget);
+  });
+
+  testWidgets('back in the foreground on the Library: a republished story changes its card live (OFF-23)', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    final key = '/files/stories/$treno/it/';
+    final old = server.hits.firstWhere((h) => h.startsWith(key));
+    final tilla = Uint8List.fromList(gzip.decode(FakeServer.fixture(old)));
+    tilla[38 + 4 + 3] = 'T'.codeUnitAt(0); // "Il treno" → "Il Treno"
+    final sha = sha256.convert(tilla).toString();
+    server.answer['$key$sha.tilla.gz'] = () => FakeServer.ok(gzip.encode(tilla));
+    server.feed.add(FakeServer.record(treno, 'it', 1, sha, 17));
+
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(t);
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settleSync(t, server);
+    expect(server.sinces.last, 16);
+    await t.dragUntilVisible(find.text('Il Treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    expect(find.text('Il Treno per Bologna'), findsOneWidget);
+    expect(find.text('Il treno per Bologna'), findsNothing);
+  });
+
+  testWidgets('after a language switch, a story waits for its files and opens by itself (BIB-12)', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    // Switch the translations to English and hold the feed, so the sync is still running.
+    await t.runAsync(() => dbSetLanguages(const LangId('it'), const LangId('en')));
+    final held = Completer<void>();
+    server.answer['/api/stories'] = () async {
+      await held.future;
+      return FakeServer.ok(FakeServer.feedBody(server.feed.where((r) => FakeServer.langOf(r) == 'it')));
+    };
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.tap(find.text('Biblioteca'));
+    await settleSync(t, server);
+
+    await t.dragUntilVisible(find.text('Il treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    await t.tap(find.text('Il treno per Bologna'));
+    await settle(t);
+    expect(find.byType(ReaderPage), findsOneWidget);
+    expect(find.text('O português ainda está chegando'), findsOneWidget);
+    expect(find.byType(ParagraphText), findsNothing);
+
+    // The sync ends: no English translation exists, so the story opens in Italian alone.
+    held.complete();
+    await settleSync(t, server);
+    expect(find.text('O português ainda está chegando'), findsNothing);
+    expect(find.byType(ParagraphText), findsWidgets);
+    expect((await t.runAsync(dbIndexState))!.resync, isFalse);
+  });
+}

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../db/db.dart';
-import '../main.dart' show AppTab, tabReselected;
+import '../main.dart' show AppTab, currentTab, tabReselected;
 import '../reader/reader.dart';
 import '../settings/settings.dart';
 import '../strings.dart';
@@ -26,7 +26,7 @@ class LibraryPage extends StatefulWidget {
   State<LibraryPage> createState() => _LibraryPageState();
 }
 
-class _LibraryPageState extends State<LibraryPage> {
+class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   List<Story> _stories = const [];
   Lists _lists = Lists.nil;
   IndexState _state = IndexState.nil;
@@ -42,7 +42,10 @@ class _LibraryPageState extends State<LibraryPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _visit();
+    indexChanged.addListener(_load);
+    currentTab.addListener(_visibilityChanged);
+    WidgetsBinding.instance.addObserver(this);
     _query.addListener(() {
       if (_filter.text == _query.text) return;
       setState(() => _filter.text = _query.text);
@@ -65,12 +68,28 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
+  /// On screen: its tab is selected and no route covers it (the Reader mutes its tickers).
+  bool get _onScreen => currentTab.value == AppTab.library && (_visible?.value ?? true);
+  bool _wasOnScreen = true;
+
   void _visibilityChanged() {
-    if (_visible?.value ?? true) {
-      _load();
-    } else {
-      _left();
-    }
+    final on = _onScreen;
+    if (on == _wasOnScreen) return;
+    _wasOnScreen = on;
+    on ? _visit() : _left();
+  }
+
+  /// Back in the foreground with the Library on screen is a visit too (OFF-20).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _onScreen) _visit();
+  }
+
+  /// Every time the Library becomes visible it shows the index and syncs (OFF-20). The sync
+  /// runs in the background; each story it applies bumps `indexChanged`, which reloads.
+  void _visit() {
+    _load();
+    dbSync();
   }
 
   /// Leaving the Library after the line showed the count zeroes it (BIB-13, ARQ-26).
@@ -102,6 +121,9 @@ class _LibraryPageState extends State<LibraryPage> {
   @override
   void dispose() {
     _visible?.removeListener(_visibilityChanged);
+    indexChanged.removeListener(_load);
+    currentTab.removeListener(_visibilityChanged);
+    WidgetsBinding.instance.removeObserver(this);
     tabReselected.removeListener(_reselected);
     _query.dispose();
     _scroll.dispose();

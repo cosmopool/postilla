@@ -24,7 +24,7 @@ import 'titlepage.dart';
 void openReader(BuildContext context, Story story, List<Story> catalog, Lists lists, IndexState state) {
   Navigator.of(context, rootNavigator: true).push(
     PushRoute(
-      ReaderPage(story: story, catalog: catalog, lists: lists, state: state),
+      ReaderPage(story: story, catalog: catalog, lists: lists, state: state, targetFile: story.targetFile, nativeFile: story.nativeFile),
       settings: const RouteSettings(name: 'reader'),
     ),
   );
@@ -69,8 +69,7 @@ class ReaderPage extends StatefulWidget {
   final Lists lists;
   final IndexState state;
 
-  /// Whether the story has its target and native files on the device (BIB-12).
-  /// The index will feed these (ARQ-23); until then every story counts as present.
+  /// Whether the story has its target and native files on the device (BIB-12, ARQ-23).
   final bool targetFile, nativeFile;
 
   @override
@@ -83,6 +82,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   bool _loaded = false;
   late ReaderOpening _opening = readerOpening(widget.state, targetFile: widget.targetFile, nativeFile: widget.nativeFile);
   bool _targetOnly = false; // "Ler sem tradução" during the wait (BIB-12)
+  late Story _story = widget.story; // as the index has it once a wait ends
 
   // Highlight: paragraph, start and end word (-1 = none).
   int _selP = -1, _selS = -1, _selE = -1, _anchor = -1;
@@ -118,6 +118,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     _ratio = settings.value.split / 100;
     dbArrivalOpened(widget.story.id); // "Chegou agora" goes away (ARQ-26)
     _load();
+    indexChanged.addListener(_recheck);
     _itScroll.addListener(_onItScroll);
     _open.addListener(() => setState(() {}));
   }
@@ -144,8 +145,25 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) => markHintSeen('reader'));
   }
 
+  /// While it waits (BIB-12), a sync that wrote the index may have brought the files: the
+  /// text replaces the wait by itself. Once the text shows, it keeps this version (OFF-23).
+  Future<void> _recheck() async {
+    if (!_waiting) return;
+    final st = await dbIndexState();
+    final s = (await dbStories()).firstWhere((x) => x.id == widget.story.id, orElse: () => Story.nil);
+    if (!mounted || !_waiting || s.id.v.isEmpty) return;
+    final opening = readerOpening(st, targetFile: s.targetFile, nativeFile: s.nativeFile);
+    if (opening == _opening) return;
+    setState(() {
+      _story = s;
+      _opening = opening;
+    });
+    if (opening == ReaderOpening.text || _paras.isEmpty) _load();
+  }
+
   @override
   void dispose() {
+    indexChanged.removeListener(_recheck);
     _open.dispose();
     _snap.dispose();
     _itScroll.dispose();
@@ -937,7 +955,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
 
   /// Translation available: the story has one (TRA-10) and the learner did not
   /// choose "Ler sem tradução" while it was still arriving (BIB-12).
-  bool get _canTranslate => widget.story.hasNative && !_targetOnly;
+  bool get _canTranslate => _story.hasNative && !_targetOnly;
 
   Widget _wait(Settings s) => SingleChildScrollView(
     padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

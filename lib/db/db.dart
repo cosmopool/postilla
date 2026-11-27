@@ -63,6 +63,8 @@ class Story {
     this.audioMs = 0,
     this.hasNative = true,
     this.arrived = false,
+    this.targetFile = true,
+    this.nativeFile = true,
   });
   final StoryId id;
   final String title; // target language, never translated
@@ -80,6 +82,8 @@ class Story {
   final int audioMs; // 0: not narrated
   final bool hasNative; // false: no translation in the native language (TRA-10)
   final bool arrived; // "Chegou agora" (OFF-24, ARQ-26)
+  final bool targetFile; // its target `.tilla` is on the device (BIB-12)
+  final bool nativeFile; // its native `.tilla` is: false when missing or not listed yet
 
   int get minutes => level.minutes(words);
 
@@ -262,13 +266,14 @@ class ContentInfo {
 
 /// What lives on the database isolate.
 class Dbs {
-  Dbs(this.user, this.dict, this.index, this.files, this.api, this.bucket);
+  Dbs(this.user, this.dict, this.index, this.files, this.api, this.bucket, this.events);
   final Database user;
   final Database dict;
   final Database index; // story index (ARQ-23), read-write
   final String files; // where `stories/<id>/<lang>/<sha256>.tilla` live (ARQ-23)
   final String api; // backend base URL, no trailing slash (ARQ-06)
   final String bucket; // public bucket base URL (ARQ-06)
+  final SendPort events; // to `indexChanged` on the UI isolate
   final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   DateTime retryAfter = DateTime(0); // a 429's Retry-After: no backend call before it (ARQ-29)
   bool syncing = false; // one sync at a time (ARQ-20)
@@ -283,6 +288,11 @@ class _Request {
 
 SendPort? _port;
 
+/// Bumped whenever a sync writes the index: a story applied or removed, the lists, the
+/// state at its end (OFF-23). The Library reloads on it; a waiting Reader looks again.
+final indexChanged = ValueNotifier<int>(0);
+ReceivePort? _events;
+
 /// Opens the databases on the isolate: `user.db` and the story index
 /// (`indexPath`, created on first open), plus the already-decompressed package
 /// `dictPath`. Story files are read under `filesPath`; sync talks to `apiUrl` and
@@ -296,18 +306,21 @@ Future<void> dbOpen({
   required String filesUrl,
 }) async {
   final ready = ReceivePort();
-  await Isolate.spawn(_main, (ready.sendPort, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl), debugName: 'db');
+  _events?.close();
+  final events = _events = ReceivePort()..listen((_) => indexChanged.value++);
+  await Isolate.spawn(_main, (ready.sendPort, events.sendPort, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl),
+      debugName: 'db');
   _port = await ready.first as SendPort;
 }
 
-void _main((SendPort, String, String, String, String, String, String) args) {
-  final (ready, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl) = args;
+void _main((SendPort, SendPort, String, String, String, String, String, String) args) {
+  final (ready, events, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl) = args;
   final user = sqlite3.open(userPath);
   _migrate(user, _migrations);
   final index = sqlite3.open(indexPath);
   _migrate(index, _indexMigrations);
   final dict = sqlite3.open('file:$dictPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
-  final dbs = Dbs(user, dict, index, filesPath, apiUrl, filesUrl);
+  final dbs = Dbs(user, dict, index, filesPath, apiUrl, filesUrl, events);
   _sweep(dbs);
   final requests = ReceivePort();
   ready.send(requests.sendPort);
@@ -476,6 +489,9 @@ IndexState _indexState(Database index) {
 void _setState(Database index, String key, Object value) => index.execute(
     'INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, '$value']);
 
+/// Whether a translation's `.tilla` is on the device (ARQ-23).
+bool _here(Dbs d, String id, String lang, String sha) => File('${d.files}/stories/$id/$lang/$sha.tilla').existsSync();
+
 /// Every story of the current language pair, in BIB-04 order: level, then
 /// shortest to longest, then title. A story is listed by its target-language
 /// translation; one without it can't be read and is left out.
@@ -489,6 +505,7 @@ Future<List<Story>> dbStories() => _run((d) {
         for (final r in d.index.select('''
           SELECT t.*,
             EXISTS (SELECT 1 FROM translation n WHERE n.story_id = t.story_id AND n.lang = ?2) AS has_native,
+            (SELECT n.sha256 FROM translation n WHERE n.story_id = t.story_id AND n.lang = ?2) AS native_sha,
             EXISTS (SELECT 1 FROM arrival a WHERE a.story_id = t.story_id) AS arrived
           FROM translation t WHERE t.lang = ?1
           ORDER BY t.level, t.words, t.title''', [st.target.v, st.native.v]))
@@ -509,6 +526,8 @@ Future<List<Story>> dbStories() => _run((d) {
             audioMs: r['audio_ms'] as int,
             hasNative: r['has_native'] == 1,
             arrived: r['arrived'] == 1,
+            targetFile: _here(d, r['story_id'] as String, st.target.v, r['sha256'] as String),
+            nativeFile: r['native_sha'] != null && _here(d, r['story_id'] as String, st.native.v, r['native_sha'] as String),
           ),
       ];
     }, const []);

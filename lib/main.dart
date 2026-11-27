@@ -123,6 +123,9 @@ enum AppTab { library, dictionary, settings }
 /// Tapping the active tab again: the tab listens and scrolls to top or pops to root (NAV-06).
 final tabReselected = ValueNotifier<(AppTab, int)>((AppTab.library, 0));
 
+/// The tab on screen. The Library syncs when it becomes this (OFF-20).
+final currentTab = ValueNotifier<AppTab>(AppTab.library);
+
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -140,6 +143,7 @@ class _ShellState extends State<Shell> {
       return;
     }
     setState(() => _tab = tab);
+    currentTab.value = tab;
   }
 
   @override

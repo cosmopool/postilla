@@ -2,6 +2,7 @@
 // from test/fixtures/staging/, on one loopback port. `api/<path>` answers `<api>/<path>`
 // (query ignored) and `files/<key>` answers `<files>/<key>`. A test changes an answer with
 // `answer[path]` and reads what was asked in `hits`.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -12,8 +13,8 @@ class FakeServer {
   final HttpServer _server;
 
   /// Overrides by request path (`/api/tags`, `/files/stories/…`): the answer, or null to drop
-  /// the connection.
-  final answer = <String, Answer? Function()>{};
+  /// the connection. A Future holds the answer back until it completes.
+  final answer = <String, FutureOr<Answer?> Function()>{};
 
   /// Every request path, in order.
   final hits = <String>[];
@@ -76,7 +77,7 @@ class FakeServer {
     final override = answer[path];
     Answer? a;
     if (override != null) {
-      a = override();
+      a = await override();
     } else if (path == '/api/stories') {
       final since = int.parse(req.uri.queryParameters['since'] ?? '0');
       final langs = (req.uri.queryParameters['lang'] ?? '').split(',');

@@ -741,19 +741,24 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                           return Column(
                             children: [
                               SizedBox(height: itH, child: _itPane(t, s, split)),
-                              if (split)
-                                SizedBox(
-                                  height: h - itH,
-                                  child: ClipRect(
-                                    child: OverflowBox(
-                                      alignment: Alignment.topCenter,
-                                      // Room for the divider and the split hint while the half opens.
-                                      maxHeight: max(h - itH, 120),
-                                      child: Column(
-                                        children: [
-                                          _divider(t, h),
-                                          Expanded(child: _ptPane(t, s)),
-                                        ],
+                              // The Portuguese half is built and laid out with the story (ARQ-52), offstage
+                              // while closed: opening the translation only moves it into view.
+                              if (_canTranslate || split)
+                                Offstage(
+                                  offstage: !split,
+                                  child: SizedBox(
+                                    height: h - itH,
+                                    child: ClipRect(
+                                      child: OverflowBox(
+                                        alignment: Alignment.topCenter,
+                                        // Room for the divider and the split hint while the half opens.
+                                        maxHeight: max(h - itH, 120),
+                                        child: Column(
+                                          children: [
+                                            _divider(t, h),
+                                            Expanded(child: _ptPane(t, s)),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),

@@ -28,6 +28,18 @@ class Narration {
     }
   }
 
+  /// Where the player is now, in ms (what the integration tests compare with the marked
+  /// sentence's times); 0 without a player.
+  Future<int> position() async {
+    try {
+      return await _methods.invokeMethod<int>('position') ?? 0;
+    } on PlatformException {
+      return 0;
+    } on MissingPluginException {
+      return 0;
+    }
+  }
+
   Future<void> play() => _call('play');
   Future<void> pause() => _call('pause');
   Future<void> seek(int ms) => _call('seek', {'ms': ms});

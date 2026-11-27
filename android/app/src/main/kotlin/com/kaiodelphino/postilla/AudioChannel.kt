@@ -13,7 +13,7 @@ import java.io.File
 
 /**
  * The `audio` channel (ARQ-28, ARQ-73): narration playback with ExoPlayer. Methods on
- * `postilla/audio`: `load(path)` → duration in ms, `play`, `pause`, `seek(ms)`, `stop`. Events on
+ * `postilla/audio`: `load(path)` → duration in ms, `play`, `pause`, `seek(ms)`, `stop`, `position` → ms. Events on
  * `postilla/audio/events`, every 100 ms while playing and on every change: a map of `position`
  * (ms), `playing` and `ended`.
  */
@@ -36,6 +36,7 @@ class AudioChannel(private val context: Context, messenger: BinaryMessenger) {
                 "pause" -> { player?.pause(); send(); result.success(null) }
                 "seek" -> { player?.seekTo((call.argument<Number>("ms") ?: 0).toLong()); send(); result.success(null) }
                 "stop" -> { release(); result.success(null) }
+                "position" -> result.success(player?.currentPosition ?: 0L)
                 else -> result.notImplemented()
             }
         }

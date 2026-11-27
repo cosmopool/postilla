@@ -3,7 +3,7 @@ import Flutter
 
 /// The `audio` channel (ARQ-28, ARQ-73): narration playback with AVAudioPlayer, which plays the
 /// Ogg Opus narration (checked on macOS 26 Core Audio). Methods on `postilla/audio`:
-/// `load(path)` → duration in ms, `play`, `pause`, `seek(ms)`, `stop`. Events on
+/// `load(path)` → duration in ms, `play`, `pause`, `seek(ms)`, `stop`, `position` → ms. Events on
 /// `postilla/audio/events`, every 100 ms while playing and on every change: `position` (ms),
 /// `playing` and `ended`.
 final class AudioChannel: NSObject, FlutterStreamHandler, AVAudioPlayerDelegate {
@@ -56,6 +56,8 @@ final class AudioChannel: NSObject, FlutterStreamHandler, AVAudioPlayerDelegate 
     case "stop":
       stop()
       result(nil)
+    case "position":
+      result(Int((player?.currentTime ?? 0) * 1000))
     default:
       result(FlutterMethodNotImplemented)
     }

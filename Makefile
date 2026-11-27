@@ -7,7 +7,7 @@
 
 CONTENT ?= ../postilla-content
 
-.PHONY: all seed fetch test test-content test-app analyze build build-ios build-android run clean
+.PHONY: all seed fetch test test-content test-app test-device analyze build build-ios build-android run clean
 
 all: test
 
@@ -26,6 +26,11 @@ test-content:
 
 test-app: fetch analyze
 	flutter test
+
+# On a simulator or device with the real platform channels: `make test-device DEVICE=<id>`
+# (`flutter devices` lists them). Narration's sound against the marked text (LEI-15).
+test-device: fetch
+	flutter test integration_test --flavor dev -d $(DEVICE)
 
 analyze:
 	dart analyze

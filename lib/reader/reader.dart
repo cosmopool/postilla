@@ -119,6 +119,11 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   final _titleKey = GlobalKey();
   List<GlobalKey> _itKeys = const [];
   List<GlobalKey> _ptKeys = const [];
+
+  /// Each paragraph's last widget and what it was built from: a rebuild of the page reuses
+  /// the same instance, which Flutter skips, so a new focus or narrated sentence rebuilds only
+  /// the paragraphs whose marks changed.
+  List<(Object, Widget)?> _itMemo = const [], _ptMemo = const [];
   bool _titleOff = false;
   bool _sheetOpen = false;
   final _focus = FocusNode();
@@ -159,8 +164,11 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     setState(() {
       _paras = paras;
       _lemmas = lemmas;
+      _topsCache.clear(); // new paragraphs, new keys
       _itKeys = [for (final _ in paras) GlobalKey()];
       _ptKeys = [for (final _ in paras) GlobalKey()];
+      _itMemo = List.filled(paras.length, null);
+      _ptMemo = List.filled(paras.length, null);
       _loaded = true;
     });
     // The first-read hint shows once (LEI-11).
@@ -303,28 +311,44 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     }
   }
 
-  /// Top and height of each paragraph in a half's scrollable content.
+  /// Each half's paragraph tops and heights, and the column size they were measured at (ARQ-52).
+  final _topsCache = <GlobalKey, (Size, List<(double, double)>)>{};
+
+  /// Top and height of each paragraph in a half's scrollable content, measured once per layout:
+  /// again only when the column's size changes (text size, rotation, the split ratio).
   List<(double, double)> _tops(GlobalKey col, List<GlobalKey> keys) {
     final colBox = col.currentContext?.findRenderObject() as RenderBox?;
-    if (colBox == null) return const [];
-    return [
-      for (final k in keys)
-        if (k.currentContext?.findRenderObject() case final RenderBox b when b.attached)
-          (b.localToGlobal(Offset.zero, ancestor: colBox).dy, b.size.height)
-        else
-          (0, 0),
-    ];
+    if (colBox == null || !colBox.hasSize) return const [];
+    final cached = _topsCache[col];
+    if (cached != null && cached.$1 == colBox.size && cached.$2.length == keys.length) return cached.$2;
+    final tops = <(double, double)>[];
+    for (final k in keys) {
+      final b = k.currentContext?.findRenderObject() as RenderBox?;
+      if (b == null || !b.attached || !b.hasSize) return const []; // not laid out yet: measure next time
+      tops.add((b.localToGlobal(Offset.zero, ancestor: colBox).dy, b.size.height));
+    }
+    _topsCache[col] = (colBox.size, tops);
+    return tops;
+  }
+
+  /// The last paragraph whose top is at or above `y`, by binary search; 0 above the first.
+  static int _paraAt(List<(double, double)> tops, double y) {
+    var lo = 0, hi = tops.length - 1, i = 0;
+    while (lo <= hi) {
+      final mid = (lo + hi) >> 1;
+      if (tops[mid].$1 <= y) {
+        i = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return i;
   }
 
   int _paraAtLine(GlobalKey col, List<GlobalKey> keys, ScrollController sc) {
     if (!sc.hasClients) return 0;
-    final line = sc.offset + _readingLine;
-    final tops = _tops(col, keys);
-    var i = 0;
-    for (var j = 0; j < tops.length; j++) {
-      if (tops[j].$1 <= line) i = j;
-    }
-    return i;
+    return _paraAt(_tops(col, keys), sc.offset + _readingLine);
   }
 
   /// The leading half reports the paragraph on the reading line and the fraction
@@ -337,10 +361,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final src = _tops(srcCol, srcKeys), dst = _tops(dstCol, dstKeys);
     if (src.isEmpty || dst.length != src.length) return;
     final line = srcSc.offset + _readingLine;
-    var i = 0;
-    for (var j = 0; j < src.length; j++) {
-      if (src[j].$1 <= line) i = j;
-    }
+    final i = _paraAt(src, line);
     final frac = src[i].$2 <= 0 ? 0.0 : ((line - src[i].$1) / src[i].$2).clamp(0.0, 1.0);
     final target = (dst[i].$1 + frac * dst[i].$2 - _readingLine).clamp(0.0, dstSc.position.maxScrollExtent);
     _syncing = true;
@@ -824,40 +845,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                             child: Text(ui.firstReadHint, style: T.meta.copyWith(color: t.inkMuted)),
                           ),
                         const SizedBox(height: 32),
-                        for (var i = 0; i < _paras.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: ParagraphGestures(
-                              onDown: (pos) => _down(i, pos),
-                              onCancel: _cancel,
-                              onTapUp: (pos) => _tapIt(i, pos),
-                              onLongStart: (pos) => _longStart(i, pos),
-                              onLongMove: (pos) => _longMove(i, pos),
-                              onLongEnd: _longEnd,
-                              child: ParagraphText(
-                                key: _itKeys[i],
-                                text: _paras[i].it,
-                                style: style,
-                                words: _paras[i].words,
-                                sentences: _paras[i].itSents,
-                                locale: const Locale('it'),
-                                colors: colors,
-                                marks: ParagraphMarks(
-                                  selStart: _selP == i ? _selS : -1,
-                                  selEnd: _selP == i ? _selE : -1,
-                                  handles: _handles && _selP == i,
-                                  pressedWord: _pressed?.p == i ? _pressed!.w : -1,
-                                  sentence: (split || _cur >= 0) && _actP == i ? _actS : -1,
-                                  pressedSentence: _pressedSentence != null && !_pressedSentence!.pt && _pressedSentence!.p == i
-                                      ? _pressedSentence!.s
-                                      : -1,
-                                  focusWord: _focusWord?.p == i ? _focusWord!.w : -1,
-                                  gutter: split && _focusPara == i,
-                                ),
-                                onActivateWord: (w) => _openWord(i, w, w),
-                              ),
-                            ),
-                          ),
+                        for (var i = 0; i < _paras.length; i++) _itPara(i, style, colors, split),
                         _end(t, s),
                         // Room for the last paragraph to reach the reading line.
                         if (split) const SizedBox(height: 240),
@@ -955,34 +943,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                     key: _ptCol,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < _paras.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: ParagraphGestures(
-                            onDown: (pos) {
-                              final box = _box(_ptKeys, i);
-                              if (box != null) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
-                            },
-                            onCancel: _cancel,
-                            onTapUp: (pos) => _tapPt(i, pos),
-                            child: ParagraphText(
-                              key: _ptKeys[i],
-                              text: _paras[i].pt,
-                              style: style,
-                              words: const [],
-                              sentences: _paras[i].ptSents,
-                              locale: const Locale('pt', 'BR'),
-                              colors: colors,
-                              marks: ParagraphMarks(
-                                sentence: _actP == i ? _actS : -1,
-                                pressedSentence: _pressedSentence != null && _pressedSentence!.pt && _pressedSentence!.p == i
-                                    ? _pressedSentence!.s
-                                    : -1,
-                                gutter: _focusPara == i,
-                              ),
-                            ),
-                          ),
-                        ),
+                      for (var i = 0; i < _paras.length; i++) _ptPara(i, style, colors),
                       const SizedBox(height: 240),
                     ],
                   ),
@@ -993,6 +954,78 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
         ],
       ),
     );
+  }
+
+  static Widget _memo(List<(Object, Widget)?> memo, int i, Object from, Widget Function() build) {
+    final m = memo[i];
+    if (m != null && m.$1 == from) return m.$2;
+    final w = build();
+    memo[i] = (from, w);
+    return w;
+  }
+
+  Widget _itPara(int i, TextStyle style, ParagraphColors colors, bool split) {
+    final marks = ParagraphMarks(
+      selStart: _selP == i ? _selS : -1,
+      selEnd: _selP == i ? _selE : -1,
+      handles: _handles && _selP == i,
+      pressedWord: _pressed?.p == i ? _pressed!.w : -1,
+      sentence: (split || _cur >= 0) && _actP == i ? _actS : -1,
+      pressedSentence: _pressedSentence != null && !_pressedSentence!.pt && _pressedSentence!.p == i ? _pressedSentence!.s : -1,
+      focusWord: _focusWord?.p == i ? _focusWord!.w : -1,
+      gutter: split && _focusPara == i,
+    );
+    return _memo(_itMemo, i, (marks, style, colors), () => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ParagraphGestures(
+        onDown: (pos) => _down(i, pos),
+        onCancel: _cancel,
+        onTapUp: (pos) => _tapIt(i, pos),
+        onLongStart: (pos) => _longStart(i, pos),
+        onLongMove: (pos) => _longMove(i, pos),
+        onLongEnd: _longEnd,
+        child: ParagraphText(
+          key: _itKeys[i],
+          text: _paras[i].it,
+          style: style,
+          words: _paras[i].words,
+          sentences: _paras[i].itSents,
+          locale: const Locale('it'),
+          colors: colors,
+          marks: marks,
+          onActivateWord: (w) => _openWord(i, w, w),
+        ),
+      ),
+    ));
+  }
+
+  Widget _ptPara(int i, TextStyle style, ParagraphColors colors) {
+    final marks = ParagraphMarks(
+      sentence: _actP == i ? _actS : -1,
+      pressedSentence: _pressedSentence != null && _pressedSentence!.pt && _pressedSentence!.p == i ? _pressedSentence!.s : -1,
+      gutter: _focusPara == i,
+    );
+    return _memo(_ptMemo, i, (marks, style, colors), () => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: ParagraphGestures(
+        onDown: (pos) {
+          final box = _box(_ptKeys, i);
+          if (box != null) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
+        },
+        onCancel: _cancel,
+        onTapUp: (pos) => _tapPt(i, pos),
+        child: ParagraphText(
+          key: _ptKeys[i],
+          text: _paras[i].pt,
+          style: style,
+          words: const [],
+          sentences: _paras[i].ptSents,
+          locale: const Locale('pt', 'BR'),
+          colors: colors,
+          marks: marks,
+        ),
+      ),
+    ));
   }
 
   late final bool _splitHintSeenAtOpen = settings.value.hints.contains('split');

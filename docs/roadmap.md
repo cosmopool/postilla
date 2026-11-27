@@ -276,8 +276,8 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-48 | done | |
 | ARQ-49 | done | |
 | ARQ-50 | done | `parseTilla` turns each sentence's UTF-8 spans into UTF-16 indices with one table per sentence; `dbParagraphs` joins a paragraph's sentences by a space (sync slice). |
-| ARQ-51 | done | |
-| ARQ-52 | partial | Paragraph tops are recomputed on each call and scanned linearly. |
+| ARQ-51 | done | Each paragraph is its own repaint boundary, and the Portuguese active sentence's two-ink text is laid out once per mark, not on every paint (reader scroll cost slice). |
+| ARQ-52 | done | Each half keeps its paragraph tops in an array, measured again only when its column's size changes; the paragraph on the reading line is a binary search (`test/split_test.dart`, 2026-11-27). |
 | ARQ-53 | done | |
 | ARQ-56 | done | |
 | ARQ-60 | done | |
@@ -311,7 +311,8 @@ In order. A slice moves its ids to `in progress` when it starts.
 5. **Focus.** ACE-02. Done 2026-11-27.
 6. **Retire postilla-content's stories.** Its `stories/*.txt`, `src/stories.zig`, the `stories` command and `pack` entry, the `stories-v*` release tags, its `CONTRACT.md` sections, and the obsolete `docs/TILLA.md` and `docs/tilla.ksy` (the backend's `docs/tilla.md` replaced them). Left for later by the owner on 2026-11-27; that repo has uncommitted work of theirs in `docs/TILLA.md`.
 7. **Narration seek on iOS.** LEI-15, ARQ-28. AVAudioPlayer → AVAudioEngine in `ios/Runner/AudioChannel.swift`, same `audio` channel. Done 2026-11-27: `ios/Runner/NarrationPlayer.swift`, checked on macOS with the engine rendering offline (after a seek, while playing or paused, the samples played are the file's from the target, lag 0 ms past Opus's 100 ms warm-up; pause, resume, the end and starting over too) and by the device test on the iOS Simulator. Integration tests (`test/narration_test.dart`) check that both buttons seek to the marked sentence's `start_ms`; the device test reads the player's own position, so it could not see this bug.
-8. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
+8. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
+9. **Reader scroll cost.** ARQ-51, ARQ-52. Scrolling repainted the whole story's text every frame (no repaint boundary inside `SingleChildScrollView`), and the Portuguese paragraph with the marked sentence laid its text out twice on every paint; both fixed 2026-11-27 in `lib/reader/paragraph.dart` and checked in a profile build on a device (paint 4.6 ms, raster 5.1 ms on a janky frame). A focus or narrated-sentence change now rebuilds only the paragraphs whose marks changed (each paragraph's widget is reused while what it was built from is equal), and `ParagraphColors ==` compares all nine colors; still to check in a profile build. Left: `_onItScroll` and `_sync` measure every paragraph on every scroll tick (the cached tops of ARQ-52, with a binary search); the page's other widgets (bar, title page, end card, dock) still rebuild on each change; the Library under the Reader was seen rebuilding (6 `StoryCard` builds) while a story was open.
 
 ---
 

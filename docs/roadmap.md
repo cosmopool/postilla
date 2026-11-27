@@ -148,7 +148,7 @@ How to read:
 
 What the app does today for each v1 id, judged against the spec as narrowed by "How it looks in v1". Status: `done` · `partial` (what's missing) · `in progress` (slice) · `not started`. Audit of 2026-11-27; every slice updates its rows in the commit that delivers them (AGENTS.md).
 
-Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 done, 16 partial, 11 not started; ARQ-02 and the pipeline live in `postilla-content`.
+Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3 not started; architecture 40 done, 11 partial, 6 not started; ARQ-02 and the pipeline live in `postilla-content`. At the audit: 66/10/9 and 30/16/11.
 
 #### Offline
 
@@ -164,7 +164,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-12 | done | |
 | OFF-13 | done | |
 | OFF-20 | partial | The Library syncs on cold start, tab return, back from the Reader and foreground (`_visit`, `currentTab`); no dictionary pointer check (slice 2). |
-| OFF-21 | in progress (sync slice) | Every `.tilla` is checked against its sha256 and the reader rules before use; the dictionary and narration checks come with their slices. |
+| OFF-21 | partial | Every `.tilla` is checked against its sha256 and the reader rules before use (sync slice); the dictionary (slice 2) and narration (slice 4) checks come with their slices. |
 | OFF-22 | done | `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction (sync slice). |
 | OFF-23 | partial | Cards appear or change as each story applies (`indexChanged`); an open Reader keeps its version. The dictionary half comes with slice 2. |
 | OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
@@ -227,7 +227,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | Id | Status | Notes |
 |---|---|---|
 | AJU-01..04 | done | |
-| AJU-08 | in progress (sync slice) | Picker and stored pair; `GET /languages` is fetched by `dbRefreshLists`, but nothing calls it until sync; no resync. |
+| AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice). |
 
 #### Accessibility
 
@@ -244,11 +244,11 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-01 | done | |
 | ARQ-02 | other repo | `postilla-content`. |
 | ARQ-03 | done | |
-| ARQ-04 | in progress (sync slice) | `.tilla.gz` from `<bucket>/stories/…`; `dict/…` with slice 2. |
+| ARQ-04 | partial | `.tilla.gz` from `<bucket>/stories/…` (sync slice); `dict/…` with slice 2. |
 | ARQ-06 | done | Built in, passed to `dbOpen`; `dev` uses staging's hosts, `prod` production's (sync slice). |
-| ARQ-07 | in progress (sync slice) | `dict.db` and `.tilla` (`lib/db/tilla.dart`, every reader rule of the backend's tilla.md); no feed or list reader. |
+| ARQ-07 | done | `dict.db`, `.tilla` (`lib/db/tilla.dart`), the feed and the four list bodies (`lib/db/sync.dart`), each read as its owner documents it (sync slice). |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
-| ARQ-10 | in progress (sync slice) | Stories are read from `.tilla`; `dbSync` downloads them; no `.opus` yet (slice 4). |
+| ARQ-10 | partial | Stories are `.tilla` files that `dbSync` downloads on their own (sync slice); no `.opus` yet (slice 4), and the dictionary doesn't update yet (slice 2). |
 | ARQ-11 | partial | Checks the sha of the `.db`, not of the `.gz`. |
 | ARQ-12 | partial | `meta.version` is read for display only. |
 | ARQ-13 | not started | |
@@ -261,9 +261,9 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-24 | not started | |
 | ARQ-25 | not started | |
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
-| ARQ-27 | in progress (sync slice) | `dbRefreshLists` fetches all four and replaces the `list` rows in one transaction when all four parse; nothing triggers it after a feed yet. |
+| ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
 | ARQ-28 | not started | |
-| ARQ-29 | in progress (sync slice) | List bodies are parsed at the boundary (an unknown version sets the flag), 4xx reasons go to the log, a 429 is held in memory; no feed parsing, and nothing clears the flag yet. |
+| ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
 | ARQ-36 | done | |
@@ -274,7 +274,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-47 | partial | Paragraph index and offsets are plain `int`s. |
 | ARQ-48 | done | |
 | ARQ-49 | done | |
-| ARQ-50 | in progress (sync slice) | `parseTilla` turns each sentence's UTF-8 spans into UTF-16 indices with one table per sentence; `dbParagraphs` joins each paragraph's sentences by a space and moves the spans to paragraph offsets. |
+| ARQ-50 | done | `parseTilla` turns each sentence's UTF-8 spans into UTF-16 indices with one table per sentence; `dbParagraphs` joins a paragraph's sentences by a space (sync slice). |
 | ARQ-51 | done | |
 | ARQ-52 | partial | Paragraph tops are recomputed on each call and scanned linearly. |
 | ARQ-53 | done | |
@@ -296,7 +296,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 
 In order. A slice moves its ids to `in progress` when it starts.
 
-1. **Sync and the `.tilla` reader.** OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
+1. **Sync and the `.tilla` reader.** Done in the app 2026-11-27 (local commits `2e8c2e0`..`18ad89d`), on staging; only the production publish is left. OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
    - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
    - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` — owner's call, 2026-11-27; nothing in the app reads postilla-content's stories any more (`make content` builds only `dict`); list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply (done: `dbSync`, with the cold-start sweep; the dictionary pointer waits for slice 2); sync on every Library visit (done: tab switches are tracked by `currentTab`, since `IndexedStack` keeps hidden tabs' tickers running; `indexChanged` reloads the Library and a waiting Reader);

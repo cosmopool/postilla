@@ -828,33 +828,36 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
               child: SingleChildScrollView(
                 controller: _itScroll,
                 padding: EdgeInsets.fromLTRB(20, 8, 20, split ? 0 : 32),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 34 * style.fontSize!),
-                    child: Column(
-                      key: _itCol,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        KeyedSubtree(
-                          key: _titleKey,
-                          child: TitlePage(
-                            story: story,
-                            meta: meta,
-                            split: split,
-                            below: Colophon(story: story, lists: widget.lists, narrated: _audio),
+                // Its own layer: a scroll moves it instead of painting the title page and the end again.
+                child: RepaintBoundary(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 34 * style.fontSize!),
+                      child: Column(
+                        key: _itCol,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          KeyedSubtree(
+                            key: _titleKey,
+                            child: TitlePage(
+                              story: story,
+                              meta: meta,
+                              split: split,
+                              below: Colophon(story: story, lists: widget.lists, narrated: _audio),
+                            ),
                           ),
-                        ),
-                        if (!_hintSeenAtOpen)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(ui.firstReadHint, style: T.meta.copyWith(color: t.inkMuted)),
-                          ),
-                        const SizedBox(height: 32),
-                        for (var i = 0; i < _paras.length; i++) _itPara(i, style, colors, split),
-                        _end(t, s),
-                        // Room for the last paragraph to reach the reading line.
-                        if (split) const SizedBox(height: 240),
-                      ],
+                          if (!_hintSeenAtOpen)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(ui.firstReadHint, style: T.meta.copyWith(color: t.inkMuted)),
+                            ),
+                          const SizedBox(height: 32),
+                          for (var i = 0; i < _paras.length; i++) _itPara(i, style, colors, split),
+                          _end(t, s),
+                          // Room for the last paragraph to reach the reading line.
+                          if (split) const SizedBox(height: 240),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -944,13 +947,15 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                 child: SingleChildScrollView(
                   controller: _ptScroll,
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: Column(
-                    key: _ptCol,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < _paras.length; i++) _ptPara(i, style, colors),
-                      const SizedBox(height: 240),
-                    ],
+                  child: RepaintBoundary(
+                    child: Column(
+                      key: _ptCol,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < _paras.length; i++) _ptPara(i, style, colors),
+                        const SizedBox(height: 240),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -9,11 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
+import 'package:postilla/dictionary/dictionary.dart';
 import 'package:postilla/main.dart';
 import 'package:postilla/reader/narration.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
+import 'package:postilla/strings.dart';
 
 import 'app_test.dart' show settle;
 import 'content.dart';
@@ -21,10 +23,11 @@ import 'content.dart';
 const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
 
 /// The fake player: the calls it got, and the sink positions go back through. Like the native
-/// side (AudioChannel.kt, AudioChannel.swift) it is one player for the whole app: `load`
-/// replaces what it holds, `stop` unloads it (`play` does nothing until the next `load`). It keeps a position like the real ones:
-/// `seek` sets it, `play` and `pause` start and stop it, `position` reports it, and `advance`
-/// moves it while playing, sending the events ExoPlayer and AVAudioEngine send.
+/// side (AudioChannel.kt, AudioChannel.swift) it is one player for the whole app with one event
+/// sink: `load` replaces what it holds, `stop` unloads it (`play` does nothing until the next
+/// `load`), and a cancelled event stream drops the sink. It keeps a position like the real
+/// ones: `seek` sets it, `play` and `pause` start and stop it, `position` reports it, and
+/// `advance` moves it while playing, sending the events ExoPlayer and AVAudioEngine send.
 class FakePlayer {
   final calls = <String>[];
   MockStreamHandlerEventSink? sink;
@@ -62,7 +65,7 @@ class FakePlayer {
     });
     m.setMockStreamHandler(const EventChannel('postilla/audio/events'), MockStreamHandler.inline(onListen: (_, s) {
       sink = s;
-    }));
+    }, onCancel: (_) => sink = null));
   }
 
   void at(int ms, {bool playing = true}) => sink?.success({'position': ms, 'playing': playing, 'ended': false});
@@ -327,12 +330,15 @@ void main() {
     expect(player.playing, isFalse);
   }
 
-  /// Play: the player holds this story's narration and plays from its first sentence.
+  /// Play: the player holds this story's narration and plays from its first sentence, and the
+  /// mark follows the sound for 2 s.
   Future<void> expectPlays(WidgetTester t, FakePlayer player, Story story, List<Paragraph> paras) async {
     await t.tap(label('Ouvir narração a partir daqui'));
     await settle(t);
     expect(player.loaded, contains(story.id.v), reason: 'the player holds ${story.title}');
     expect((player.pos, player.playing), (paras[0].times[0].$1, true), reason: '${story.title} plays from its start');
+    await heardIsMarked(t, player, paras, 2000);
+    expect(label('Pausar narração'), findsOneWidget);
   }
 
   /// The end card's "Próxima história", while the current story plays.
@@ -358,7 +364,7 @@ void main() {
         await applyTestSeed();
       });
 
-  testWidgets('the story "Próxima história" opens plays its narration', (t) async {
+  testWidgets('the story "Próxima história" opens plays its narration; the translation and the highlight work', (t) async {
     final s = t.ensureSemantics();
     await seedOnly(t);
     await openTreno(t);
@@ -366,6 +372,34 @@ void main() {
     final (story, paras) = await top(t);
     expectFresh(t, player);
     await expectPlays(t, player, story, paras);
+
+    // The translation opens while it plays.
+    await t.tap(find.text('Mostrar tradução'));
+    await settle(t);
+    expect(find.text(ui.portuguese.toUpperCase()), findsOneWidget);
+    expect(player.playing, isTrue, reason: 'the translation does not stop the narration');
+
+    // A tap on a word highlights it, pauses and opens the entry.
+    // Past the title page, the first Italian paragraph whose first word a finger can reach.
+    await t.dragFrom(const Offset(200, 300), const Offset(0, -300));
+    await settle(t);
+    final italian = find.byWidgetPredicate((w) => w is ParagraphText && w.locale.languageCode == 'it');
+    Finder para = italian.first;
+    late Offset at;
+    for (var i = 0; i < italian.evaluate().length; i++) {
+      final box = t.renderObject<RenderParagraphBox>(italian.at(i));
+      at = t.getTopLeft(italian.at(i)) + box.wordRect(0).center;
+      if (t.hitTestOnBinding(at).path.any((e) => e.target == box)) {
+        para = italian.at(i);
+        break;
+      }
+    }
+    await t.tapAt(at);
+    await t.pump();
+    expect(t.widget<ParagraphText>(para).marks.selStart, 0, reason: 'the tapped word is highlighted');
+    await settle(t);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget, reason: 'the entry opens');
+    expect(player.playing, isFalse, reason: 'a tap on a word pauses the narration');
     s.dispose();
   });
 

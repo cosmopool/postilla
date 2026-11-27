@@ -170,7 +170,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-24 | in progress (sync slice) | Status line, "Chegou agora" and the reset exist; only the fixture sets the count. |
 | OFF-25 | in progress (sync slice) | |
 | OFF-26 | in progress (sync slice) | The notice exists; nothing sets the unknown-format flag. |
-| OFF-27 | in progress (sync slice) | |
+| OFF-27 | in progress (sync slice) | A 429 holds every backend call until its `Retry-After` (lists only, until feed apply). |
 | OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
 | OFF-31 | done | |
 | OFF-33 | done | |
@@ -227,7 +227,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | Id | Status | Notes |
 |---|---|---|
 | AJU-01..04 | done | |
-| AJU-08 | in progress (sync slice) | Picker and stored pair; no `GET /languages`, no resync. |
+| AJU-08 | in progress (sync slice) | Picker and stored pair; `GET /languages` is fetched by `dbRefreshLists`, but nothing calls it until sync; no resync. |
 
 #### Accessibility
 
@@ -245,7 +245,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-02 | other repo | `postilla-content`. |
 | ARQ-03 | done | |
 | ARQ-04 | in progress (sync slice) | |
-| ARQ-06 | in progress (sync slice) | |
+| ARQ-06 | in progress (sync slice) | `dbOpen` takes `apiUrl` and `filesUrl`; startup passes production's for both flavors until step 6. |
 | ARQ-07 | in progress (sync slice) | `dict.db` and `.tilla` (`lib/db/tilla.dart`, every reader rule of the backend's tilla.md); no feed or list reader. |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
 | ARQ-10 | in progress (sync slice) | Stories are read from `.tilla`; nothing downloads them, and no `.opus` yet. |
@@ -261,9 +261,9 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-24 | not started | |
 | ARQ-25 | not started | |
 | ARQ-26 | in progress (sync slice) | `arrival`, delete on open, count reset; no apply adds to them. |
-| ARQ-27 | in progress (sync slice) | `list` rows; no fetch. |
+| ARQ-27 | in progress (sync slice) | `dbRefreshLists` fetches all four and replaces the `list` rows in one transaction when all four parse; nothing triggers it after a feed yet. |
 | ARQ-28 | not started | |
-| ARQ-29 | in progress (sync slice) | Only the flag shown in the status line; no parsing or 429 handling. |
+| ARQ-29 | in progress (sync slice) | List bodies are parsed at the boundary (an unknown version sets the flag), 4xx reasons go to the log, a 429 is held in memory; no feed parsing, and nothing clears the flag yet. |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
 | ARQ-36 | done | |
@@ -285,7 +285,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
 | ARQ-73 (audio) | not started | |
-| ARQ-90 | in progress (sync slice) | Staging's published bytes are in `test/fixtures/staging/` (`tool/fetch_fixtures.dart`); no fake-server sync tests yet; one temporary database per file, not per test. |
+| ARQ-90 | in progress (sync slice) | Staging's published bytes are in `test/fixtures/staging/` (`tool/fetch_fixtures.dart`); `test/fake_server.dart` serves them, with per-path overrides (bad bodies, 500, 429, dropped connections); the list tests open one database per test, the older files one per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
 | ARQ-93 | partial | The index comes from the dev fixture, not a seed. |
@@ -299,7 +299,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 1. **Sync and the `.tilla` reader.** OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
    - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
-   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` (BIB-12 wait comes with step 5, which knows file presence) — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs; feed apply; sync on every Library visit;
+   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` (BIB-12 wait comes with step 5, which knows file presence) — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply; sync on every Library visit;
    - dev flavor always on staging, prod on production; the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
    - sync tests against an in-process fake server serving committed published bytes.
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.

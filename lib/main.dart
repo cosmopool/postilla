@@ -77,6 +77,8 @@ class _BootState extends State<_Boot> {
       dictPath: state.dictPath,
       indexPath: '${support.path}/stories-index.db',
       filesPath: support.path,
+      apiUrl: 'https://api.postilla.kaiodelphino.com',
+      filesUrl: 'https://content.postilla.kaiodelphino.com',
     );
     // Until sync exists, the `dev` flavor fills an empty index from the fixture,
     // which only that flavor bundles; `prod` starts empty and waits for sync.

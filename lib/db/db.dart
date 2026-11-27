@@ -9,12 +9,15 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'tilla.dart';
 import 'trie.dart';
+
+part 'sync.dart';
 
 /// App log (v1: console only; the `log` database returns with diagnostics).
 void appLog(String msg) => debugPrint('[postilla] $msg');
@@ -258,17 +261,21 @@ class ContentInfo {
 
 /// What lives on the database isolate.
 class Dbs {
-  Dbs(this.user, this.dict, this.index, this.files);
+  Dbs(this.user, this.dict, this.index, this.files, this.api, this.bucket);
   final Database user;
   final Database dict;
   final Database index; // story index (ARQ-23), read-write
   final String files; // where `stories/<id>/<lang>/<sha256>.tilla` live (ARQ-23)
+  final String api; // backend base URL, no trailing slash (ARQ-06)
+  final String bucket; // public bucket base URL (ARQ-06)
+  final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  DateTime retryAfter = DateTime(0); // a 429's Retry-After: no backend call before it (ARQ-29)
   Trie? trie; // "Did you mean", built on first use (ARQ-66)
 }
 
 class _Request {
   _Request(this.fn, this.reply);
-  final Object? Function(Dbs) fn;
+  final FutureOr<Object?> Function(Dbs) fn;
   final SendPort reply;
 }
 
@@ -276,32 +283,38 @@ SendPort? _port;
 
 /// Opens the databases on the isolate: `user.db` and the story index
 /// (`indexPath`, created on first open), plus the already-decompressed package
-/// `dictPath`. Story files are read under `filesPath`.
+/// `dictPath`. Story files are read under `filesPath`; sync talks to `apiUrl` and
+/// downloads from `filesUrl` (ARQ-06).
 Future<void> dbOpen({
   required String userPath,
   required String dictPath,
   required String indexPath,
   required String filesPath,
+  required String apiUrl,
+  required String filesUrl,
 }) async {
   final ready = ReceivePort();
-  await Isolate.spawn(_main, (ready.sendPort, userPath, dictPath, indexPath, filesPath), debugName: 'db');
+  await Isolate.spawn(_main, (ready.sendPort, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl), debugName: 'db');
   _port = await ready.first as SendPort;
 }
 
-void _main((SendPort, String, String, String, String) args) {
-  final (ready, userPath, dictPath, indexPath, filesPath) = args;
+void _main((SendPort, String, String, String, String, String, String) args) {
+  final (ready, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl) = args;
   final user = sqlite3.open(userPath);
   _migrate(user, _migrations);
   final index = sqlite3.open(indexPath);
   _migrate(index, _indexMigrations);
   final dict = sqlite3.open('file:$dictPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
-  final dbs = Dbs(user, dict, index, filesPath);
+  final dbs = Dbs(user, dict, index, filesPath, apiUrl, filesUrl);
   final requests = ReceivePort();
   ready.send(requests.sendPort);
-  requests.listen((msg) {
+  // A request may wait on the network (sync); its writes happen in one synchronous
+  // transaction after the waits, so other requests run meanwhile and never see half of one.
+  requests.listen((msg) async {
     final r = msg as _Request;
     try {
-      r.reply.send(r.fn(dbs));
+      final v = r.fn(dbs);
+      r.reply.send(v is Future ? await v : v);
     } catch (e, st) {
       appLog('db: $e\n$st');
       r.reply.send(_Failed());
@@ -312,7 +325,7 @@ void _main((SendPort, String, String, String, String) args) {
 class _Failed {}
 
 /// Runs `fn` on the database isolate. On failure, returns `zero`.
-Future<T> _run<T>(T Function(Dbs) fn, T zero) async {
+Future<T> _run<T>(FutureOr<T> Function(Dbs) fn, T zero) async {
   final port = _port;
   if (port == null) return zero;
   final reply = ReceivePort();

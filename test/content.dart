@@ -38,8 +38,9 @@ Map<(String, String), String> _installStories(Directory files) {
 
 /// Opens the database isolate with the production dictionary, a fresh `user` and a fresh
 /// story index filled from the debug fixture (assets/dev/), whose real stories point at the
-/// files staging publishes, installed beside the index.
-Future<void> openTestDbs() async {
+/// files staging publishes, installed beside the index. The backend and the bucket are
+/// `api` and `files` (a FakeServer's); by default nothing listens there.
+Future<void> openTestDbs({String api = 'http://127.0.0.1:9/api', String files = 'http://127.0.0.1:9/files'}) async {
   final cache = Directory('${Directory.systemTemp.path}/postilla-test-content')..createSync(recursive: true);
   final run = Directory.systemTemp.createTempSync('postilla-run');
   await dbOpen(
@@ -47,6 +48,8 @@ Future<void> openTestDbs() async {
     dictPath: _inflate('dict', cache),
     indexPath: '${run.path}/stories-index.db',
     filesPath: run.path,
+    apiUrl: api,
+    filesUrl: files,
   );
   final shas = _installStories(run);
   final fixture = jsonDecode(File('assets/dev/index_fixture.json').readAsStringSync()) as Map<String, dynamic>;

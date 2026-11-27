@@ -234,7 +234,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | Id | Status | Notes |
 |---|---|---|
 | ACE-01 | done | |
-| ACE-02 | not started | Focus isn't moved to back on push or restored on pop. |
+| ACE-02 | done | A pushed page's focus starts on its back button (the shared header's, `autofocus`); a tapped control takes focus first, so going back returns it there; keyboard reading moves focus into the Reader (focus slice). Checked with Flutter's focus in tests; what VoiceOver and TalkBack do with it isn't checked on a device. |
 | ACE-03..06 | done | ACE-03 not checked on a device. |
 
 #### Architecture
@@ -307,7 +307,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13. Done 2026-11-27 (`dbSync`'s dictionary step, `test/dict_update_test.dart`); ARQ-11's check of the bundled `.gz` comes with the seed.
 3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93, ARQ-96. Done 2026-11-27: both flavors ship their environment's seed; the invented catalogue is test-only. A `dev` install made before the seed keeps the old fixture's invented stories (a reinstall clears them).
 4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line. Done 2026-11-27; played on the iOS Simulator, still to hear on an Android phone.
-5. **Focus.** ACE-02.
+5. **Focus.** ACE-02. Done 2026-11-27.
 6. **Retire postilla-content's stories.** Its `stories/*.txt`, `src/stories.zig`, the `stories` command and `pack` entry, the `stories-v*` release tags, its `CONTRACT.md` sections, and the obsolete `docs/TILLA.md` and `docs/tilla.ksy` (the backend's `docs/tilla.md` replaced them). Left for later by the owner on 2026-11-27; that repo has uncommitted work of theirs in `docs/TILLA.md`.
 7. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
 

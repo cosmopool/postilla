@@ -23,9 +23,11 @@ class Pressable extends StatefulWidget {
     this.selected,
     this.button = true,
     this.scaleOnPress = false,
+    this.autofocus = false,
   });
   final Widget child;
   final VoidCallback? onTap;
+  final bool autofocus; // a pushed page's back button (ACE-02)
   final double radius;
   final Color? color, hoverColor, pressedColor;
   final String? semanticLabel;
@@ -39,6 +41,20 @@ class Pressable extends StatefulWidget {
 
 class _PressableState extends State<Pressable> {
   bool _pressed = false, _hover = false, _focus = false;
+  final _node = FocusNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  /// A tap focuses the control before it acts, so a page it pushes gives focus back to it on
+  /// pop (ACE-02). With touch no ring shows: the ring is for keyboard highlight mode only.
+  void _tap() {
+    _node.requestFocus();
+    widget.onTap?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +84,8 @@ class _PressableState extends State<Pressable> {
       label: widget.semanticLabel,
       child: FocusableActionDetector(
         enabled: enabled,
+        focusNode: _node,
+        autofocus: widget.autofocus,
         onShowFocusHighlight: (v) => setState(() => _focus = v),
         onShowHoverHighlight: (v) => setState(() => _hover = v),
         actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call())},
@@ -76,7 +94,7 @@ class _PressableState extends State<Pressable> {
           onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-          onTap: widget.onTap,
+          onTap: enabled ? _tap : null,
           child: CustomPaint(foregroundPainter: _focus ? _FocusRing(t.focus, widget.radius) : null, child: box),
         ),
       ),
@@ -106,7 +124,8 @@ class _FocusRing extends CustomPainter {
 
 /// 44×44 icon button (24 glyph). `selected` paints the ink disc.
 class IconBtn extends StatelessWidget {
-  const IconBtn(this.glyph, {super.key, required this.label, this.onTap, this.selected = false, this.filled = false, this.child});
+  const IconBtn(this.glyph, {super.key, required this.label, this.onTap, this.selected = false, this.filled = false, this.child, this.autofocus = false});
+  final bool autofocus;
   final Glyphs glyph;
   final String label;
   final VoidCallback? onTap;
@@ -120,6 +139,7 @@ class IconBtn extends StatelessWidget {
     final fg = onTap == null ? t.inkFaint : (selected ? t.onInk : t.ink);
     return Pressable(
       onTap: onTap,
+      autofocus: autofocus,
       semanticLabel: label,
       selected: selected ? true : null,
       color: selected ? t.ink : (filled ? t.surface : null),
@@ -595,7 +615,8 @@ class CompactBar extends StatelessWidget {
             width: 44,
             child: backLabel == null
                 ? null
-                : IconBtn(Glyphs.chevronLeft, label: backLabel!, onTap: () => Navigator.of(context).maybePop()),
+                // A pushed page's focus starts on its back button (ACE-02).
+                : IconBtn(Glyphs.chevronLeft, label: backLabel!, autofocus: true, onTap: () => Navigator.of(context).maybePop()),
           ),
           const SizedBox(width: 4),
           Expanded(

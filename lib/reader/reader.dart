@@ -616,6 +616,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       return KeyEventResult.handled;
     }
     if (next == null) return KeyEventResult.ignored;
+    _focus.requestFocus(); // so Enter opens the word, not whatever button had focus
     setState(() => _focusWord = next);
     final box = _box(_itKeys, next.p);
     if (box != null) {
@@ -690,9 +691,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final split = _split;
     return Scaffold(
       body: SafeArea(
+        // No autofocus: a pushed page's focus starts on its back button (ACE-02). Keys still reach
+        // this node from any focused child, and moving through words brings focus here (LEI-12).
         child: Focus(
           focusNode: _focus,
-          autofocus: true,
           onKeyEvent: _key,
           child: Column(
             children: [

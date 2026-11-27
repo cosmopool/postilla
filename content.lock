@@ -6,12 +6,6 @@
       "gz_sha256": "dfae4ada0ce83474d802e5a55af4d178c3900e488fb28f519c3217483e67cada",
       "db_sha256": "4ed32b6fb914289de6971568c9e597732ca318b87ab2ecf437a2dec66bef47cb",
       "db_size": 88629248
-    },
-    "stories": {
-      "version": "2.0.0",
-      "gz_sha256": "c127621b1823ded418e55baa65e92e7c24bfe440847a2bb9aba7640ecf17e669",
-      "db_sha256": "49862c74b4c31087630c74aef6f02e889988ec4244a37f124757b8cc89616099",
-      "db_size": 188416
     }
   }
 }

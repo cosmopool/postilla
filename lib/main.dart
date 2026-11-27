@@ -75,8 +75,8 @@ class _BootState extends State<_Boot> {
     await dbOpen(
       userPath: '${support.path}/user.db',
       dictPath: state.dictPath,
-      storiesPath: state.storiesPath,
       indexPath: '${support.path}/stories-index.db',
+      filesPath: support.path,
     );
     // Until sync exists, the `dev` flavor fills an empty index from the fixture,
     // which only that flavor bundles; `prod` starts empty and waits for sync.

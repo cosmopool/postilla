@@ -1,16 +1,19 @@
-// App databases: `user` (settings), `stories` and `dict` (read-only).
+// App databases: `user` (settings), the story index and `dict` (read-only); story text is
+// in `.tilla` files beside the index (ARQ-23).
 // Every query runs on a dedicated isolate (ARQ-31); the screen calls one
 // `db…` function per query, which returns ready structs (ARQ-40, ARQ-48).
 // No function returns null or throws: failure becomes a zero value and goes to the
 // log (ARQ-49).
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'tilla.dart';
 import 'trie.dart';
 
 /// App log (v1: console only; the `log` database returns with diagnostics).
@@ -126,7 +129,7 @@ class IndexState {
   static const nil = IndexState();
 }
 
-/// Span in UTF-16 units of the paragraph text.
+/// Span in UTF-16 units of a text.
 class Span {
   const Span(this.start, this.end);
   final int start;
@@ -245,22 +248,21 @@ class SearchHit {
 }
 
 class ContentInfo {
-  const ContentInfo(this.dictVersion, this.storiesVersion, this.dumpDate);
+  const ContentInfo(this.dictVersion, this.dumpDate);
   final String dictVersion;
-  final String storiesVersion;
   final String dumpDate; // YYYY-MM-DD
-  static const nil = ContentInfo('', '', '');
+  static const nil = ContentInfo('', '');
 }
 
 // ---------------------------------------------------------------- isolate
 
 /// What lives on the database isolate.
 class Dbs {
-  Dbs(this.user, this.stories, this.dict, this.index);
+  Dbs(this.user, this.dict, this.index, this.files);
   final Database user;
-  final Database stories; // bundled package: paragraph text until the .tilla reader
   final Database dict;
   final Database index; // story index (ARQ-23), read-write
+  final String files; // where `stories/<id>/<lang>/<sha256>.tilla` live (ARQ-23)
   Trie? trie; // "Did you mean", built on first use (ARQ-66)
 }
 
@@ -273,28 +275,27 @@ class _Request {
 SendPort? _port;
 
 /// Opens the databases on the isolate: `user.db` and the story index
-/// (`indexPath`, created on first open), plus the already-decompressed
-/// packages `dictPath` and `storiesPath`.
+/// (`indexPath`, created on first open), plus the already-decompressed package
+/// `dictPath`. Story files are read under `filesPath`.
 Future<void> dbOpen({
   required String userPath,
   required String dictPath,
-  required String storiesPath,
   required String indexPath,
+  required String filesPath,
 }) async {
   final ready = ReceivePort();
-  await Isolate.spawn(_main, (ready.sendPort, userPath, dictPath, storiesPath, indexPath), debugName: 'db');
+  await Isolate.spawn(_main, (ready.sendPort, userPath, dictPath, indexPath, filesPath), debugName: 'db');
   _port = await ready.first as SendPort;
 }
 
 void _main((SendPort, String, String, String, String) args) {
-  final (ready, userPath, dictPath, storiesPath, indexPath) = args;
+  final (ready, userPath, dictPath, indexPath, filesPath) = args;
   final user = sqlite3.open(userPath);
   _migrate(user, _migrations);
   final index = sqlite3.open(indexPath);
   _migrate(index, _indexMigrations);
-  final stories = sqlite3.open('file:$storiesPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
   final dict = sqlite3.open('file:$dictPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
-  final dbs = Dbs(user, stories, dict, index);
+  final dbs = Dbs(user, dict, index, filesPath);
   final requests = ReceivePort();
   ready.send(requests.sendPort);
   requests.listen((msg) {
@@ -436,8 +437,8 @@ Future<bool> dbSettingSet(String key, Object? value) => _run((d) {
 
 // ---------------------------------------------------------------- stories
 
-// The Library and the Reader read stories from the index (ARQ-23); paragraph
-// text still comes from the bundled stories.db until the .tilla reader exists.
+// The Library reads stories from the index (ARQ-23); the Reader's text comes from the
+// `.tilla` files beside it.
 
 /// `state` keys.
 const _stCursor = 'cursor', _stTarget = 'target', _stNative = 'native';
@@ -597,27 +598,57 @@ bool _loadIndexFixture(Database index, String json) {
   }
 }
 
-List<Span> _spans(Uint8List blob) {
-  final bd = ByteData.sublistView(blob);
-  return [
-    for (var i = 0; i + 4 <= blob.length; i += 4) Span(bd.getUint16(i), bd.getUint16(i + 2)),
-  ];
+/// A translation's `.tilla`, read and checked; `Tilla.nil` when it isn't on the device or
+/// breaks a reader rule.
+Tilla _readTilla(Dbs d, StoryId id, LangId lang) {
+  final rs = d.index.select('SELECT sha256 FROM translation WHERE story_id = ? AND lang = ?', [id.v, lang.v]);
+  if (rs.isEmpty) return Tilla.nil;
+  final f = File('${d.files}/stories/${id.v}/${lang.v}/${rs.first['sha256']}.tilla');
+  if (!f.existsSync()) return Tilla.nil;
+  return parseTilla(f.readAsBytesSync());
 }
 
-Future<List<Paragraph>> dbParagraphs(StoryId id) => _run(
-      (d) => [
-        for (final r in d.stories.select(
-            'SELECT it, pt, it_words, it_sents, pt_sents FROM paragraph WHERE story_id = ? ORDER BY pos', [id.v]))
-          Paragraph(
-            r['it'] as String,
-            r['pt'] as String,
-            _spans(r['it_words'] as Uint8List),
-            _spans(r['it_sents'] as Uint8List),
-            _spans(r['pt_sents'] as Uint8List),
-          ),
-      ],
-      const [],
-    );
+/// A paragraph's sentences as one text, joined by a space, with each sentence's span and
+/// its words moved to the paragraph's offsets.
+(String, List<Span>, List<Span>) _joined(List<Sentence> sentences) {
+  final text = StringBuffer();
+  final sents = <Span>[], words = <Span>[];
+  for (final s in sentences) {
+    if (text.isNotEmpty) text.write(' ');
+    final at = text.length;
+    for (final w in s.words) {
+      words.add(Span(at + w.start, at + w.end));
+    }
+    text.write(s.text);
+    sents.add(Span(at, text.length));
+  }
+  return (text.toString(), sents, words);
+}
+
+/// The Reader's text: the target translation, paired with the native one when its file is
+/// here and lines up paragraph by paragraph and sentence by sentence (TRA-08). Without the
+/// target's file, nothing (BIB-12); without a native one that lines up, `pt` is empty.
+Future<List<Paragraph>> dbParagraphs(StoryId id) => _run((d) {
+      final st = _indexState(d.index);
+      final target = _readTilla(d, id, st.target);
+      if (target.paragraphs.isEmpty) return const <Paragraph>[];
+      var native = _readTilla(d, id, st.native);
+      final aligned = native.paragraphs.length == target.paragraphs.length &&
+          [for (var i = 0; i < native.paragraphs.length; i++) native.paragraphs[i].length == target.paragraphs[i].length]
+              .every((ok) => ok);
+      if (native.paragraphs.isNotEmpty && !aligned) {
+        appLog('reader: ${id.v} ${st.native.v} does not line up with ${st.target.v}');
+        native = Tilla.nil;
+      }
+      return [
+        for (var i = 0; i < target.paragraphs.length; i++)
+          () {
+            final (it, itSents, words) = _joined(target.paragraphs[i]);
+            final (pt, ptSents, _) = native.paragraphs.isEmpty ? ('', const <Span>[], const <Span>[]) : _joined(native.paragraphs[i]);
+            return Paragraph(it, pt, words, itSents, ptSents);
+          }(),
+      ];
+    }, const []);
 
 Future<ContentInfo> dbContentInfo() => _run((d) {
       String meta(Database db, String key) {
@@ -625,7 +656,7 @@ Future<ContentInfo> dbContentInfo() => _run((d) {
         return rs.isEmpty ? '' : rs.first['value'] as String;
       }
 
-      return ContentInfo(meta(d.dict, 'version'), meta(d.stories, 'version'), meta(d.dict, 'wiktionary_dump'));
+      return ContentInfo(meta(d.dict, 'version'), meta(d.dict, 'wiktionary_dump'));
     }, ContentInfo.nil);
 
 // ---------------------------------------------------------------- dict: form → lemma

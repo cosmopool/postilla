@@ -22,12 +22,11 @@ class ContentPackage {
 
 /// What startup needs to know: where the databases are, or why they aren't.
 class ContentState {
-  const ContentState({this.dictPath = '', this.storiesPath = '', this.missingBytes = 0, this.failed = false});
+  const ContentState({this.dictPath = '', this.missingBytes = 0, this.failed = false});
   final String dictPath;
-  final String storiesPath;
   final int missingBytes; // > 0: ran out of space (OFF-12)
   final bool failed;
-  bool get ready => dictPath.isNotEmpty && storiesPath.isNotEmpty;
+  bool get ready => dictPath.isNotEmpty;
 }
 
 Future<List<ContentPackage>> loadLock(AssetBundle bundle) async {
@@ -66,7 +65,7 @@ Future<ContentState> prepareContent(AssetBundle bundle, Directory dir, List<Cont
     }
   }
   String path(String name) => '${dir.path}/${lock.firstWhere((p) => p.name == name).fileName()}';
-  return ContentState(dictPath: path('dict'), storiesPath: path('stories'));
+  return ContentState(dictPath: path('dict'));
 }
 
 enum _Inflate { ok, noSpace, failed }

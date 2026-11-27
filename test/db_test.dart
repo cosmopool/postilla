@@ -65,6 +65,34 @@ void main() {
     await dbSetLanguages(const LangId('it'), const LangId('pt-BR'));
   });
 
+  test('reader text: the target .tilla, paired sentence by sentence with the native one', () async {
+    final paras = await dbParagraphs(const StoryId('d0159518-99cc-46f0-bef2-b5b6f6f9a76d')); // il treno
+    expect(paras.length, 5);
+    expect(paras.map((p) => p.itSents.length), [3, 2, 4, 4, 4]);
+    for (final p in paras) {
+      expect(p.ptSents.length, p.itSents.length);
+      // Sentences joined by one space, each span over its sentence.
+      expect([for (final s in p.itSents) p.it.substring(s.start, s.end)].join(' '), p.it);
+      expect([for (final s in p.ptSents) p.pt.substring(s.start, s.end)].join(' '), p.pt);
+      for (final w in p.words) {
+        expect(p.it.substring(w.start, w.end), isNot(contains(' ')));
+      }
+    }
+    expect(paras.first.it, startsWith('Marta arriva in stazione alle sette.'));
+    final binario = paras.expand((p) => [for (final w in p.words) p.it.substring(w.start, w.end)]).skipWhile((w) => w != 'binario');
+    expect(binario.take(7), ['binario', 'è', 'quasi', 'vuoto', 'e', "l'aria", 'sa']);
+
+    // The index has no native translation of "Lettera da Trieste": the target alone.
+    final trieste = await dbParagraphs(const StoryId('92bf590f-8a4d-4857-9701-68851b3e6e97'));
+    expect(trieste, isNotEmpty);
+    expect(trieste.every((p) => p.pt.isEmpty && p.ptSents.isEmpty), isTrue);
+
+    // A story with no file on the device has no text yet (BIB-12).
+    final invented = (await dbStories()).firstWhere((s) => s.title == 'Il gatto di Marco');
+    expect(await dbParagraphs(invented.id), isEmpty);
+    expect(await dbParagraphs(const StoryId('00000000-0000-0000-0000-000000000000')), isEmpty);
+  });
+
   test('forma → lema: clítico, elisão, maiúscula e plural', () async {
     expect((await dbLemmas('si siede')).first.lemma, 'sedersi');
     expect((await dbLemmas("l'aria")).first.lemma, 'aria');

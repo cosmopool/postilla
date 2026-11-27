@@ -159,7 +159,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-03 | done | |
 | OFF-04 | done | |
 | OFF-05 | done | Holds only because there is no network code yet. |
-| OFF-10 | partial | Only `dict.db` and `stories.db` are bundled. No seed index, narration, lists or cursor. |
+| OFF-10 | partial | Only `dict.db` is bundled. No seed index, story files, narration, lists or cursor. |
 | OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
 | OFF-12 | done | |
 | OFF-13 | done | |
@@ -174,7 +174,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
 | OFF-31 | done | |
 | OFF-33 | done | |
-| OFF-34 | in progress (sync slice) | A fourth database, the bundled `stories.db`, still holds paragraph text; no story files beside the index. |
+| OFF-34 | in progress (sync slice) | Three databases (`user`, the index, `dict`); story text is read from `.tilla` files beside the index, but nothing puts them there yet (only the tests). |
 
 #### Navigation
 
@@ -212,7 +212,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 |---|---|---|
 | TRA-01..06 | done | |
 | TRA-07 | partial | Not resynced on a text size change or rotation. |
-| TRA-08 | in progress (sync slice) | Pairs from `stories.db` until the `.tilla` reader. |
+| TRA-08 | in progress (sync slice) | Pairs come from the target and native `.tilla`, dropped when they don't line up; no file arrives on a device yet. |
 | TRA-09 | done | |
 | TRA-10 | done | |
 
@@ -248,7 +248,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-06 | in progress (sync slice) | |
 | ARQ-07 | in progress (sync slice) | `dict.db` and `.tilla` (`lib/db/tilla.dart`, every reader rule of the backend's tilla.md); no feed or list reader. |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
-| ARQ-10 | in progress (sync slice) | Stories are one bundled `stories.db`, not `.tilla` + `.opus`. |
+| ARQ-10 | in progress (sync slice) | Stories are read from `.tilla`; nothing downloads them, and no `.opus` yet. |
 | ARQ-11 | partial | Checks the sha of the `.db`, not of the `.gz`. |
 | ARQ-12 | partial | `meta.version` is read for display only. |
 | ARQ-13 | not started | |
@@ -274,7 +274,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-47 | partial | Paragraph index and offsets are plain `int`s. |
 | ARQ-48 | done | |
 | ARQ-49 | done | |
-| ARQ-50 | in progress (sync slice) | `parseTilla` turns each sentence's UTF-8 spans into UTF-16 indices with one table per sentence; the Reader still reads `stories.db`'s pre-made offsets. |
+| ARQ-50 | in progress (sync slice) | `parseTilla` turns each sentence's UTF-8 spans into UTF-16 indices with one table per sentence; `dbParagraphs` joins each paragraph's sentences by a space and moves the spans to paragraph offsets. |
 | ARQ-51 | done | |
 | ARQ-52 | partial | Paragraph tops are recomputed on each call and scanned linearly. |
 | ARQ-53 | done | |
@@ -299,7 +299,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 1. **Sync and the `.tilla` reader.** OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
    - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
-   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla`, and `stories.db` and the `.txt` sources are retired; list bodies and base URLs; feed apply; sync on every Library visit;
+   - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` (BIB-12 wait comes with step 5, which knows file presence) — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs; feed apply; sync on every Library visit;
    - dev flavor always on staging, prod on production; the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
    - sync tests against an in-process fake server serving committed published bytes.
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.

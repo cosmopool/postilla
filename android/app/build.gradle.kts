@@ -28,11 +28,11 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "Postilla" // the launcher's name
     }
 
-    // `dev` carries the debug story fixture (assets/dev/, flavored in pubspec.yaml)
-    // until sync fills the index; `prod` is what ships. Same application id, so
-    // only one is installed at a time.
+    // `dev` carries the debug story fixture (assets/dev/, flavored in pubspec.yaml) and syncs
+    // from staging; `prod` is what ships. `dev` has its own id and name, so both install.
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
@@ -41,6 +41,7 @@ android {
             // allowed in a package name.
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            manifestPlaceholders["appName"] = "Postilla-dev"
         }
         create("prod") {
             dimension = "env"

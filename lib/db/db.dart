@@ -11,6 +11,7 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -270,6 +271,7 @@ class Dbs {
   final String bucket; // public bucket base URL (ARQ-06)
   final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   DateTime retryAfter = DateTime(0); // a 429's Retry-After: no backend call before it (ARQ-29)
+  bool syncing = false; // one sync at a time (ARQ-20)
   Trie? trie; // "Did you mean", built on first use (ARQ-66)
 }
 
@@ -306,6 +308,7 @@ void _main((SendPort, String, String, String, String, String, String) args) {
   _migrate(index, _indexMigrations);
   final dict = sqlite3.open('file:$dictPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
   final dbs = Dbs(user, dict, index, filesPath, apiUrl, filesUrl);
+  _sweep(dbs);
   final requests = ReceivePort();
   ready.send(requests.sendPort);
   // A request may wait on the network (sync); its writes happen in one synchronous

@@ -34,6 +34,42 @@ class FakeServer {
   /// The fixture body for a request path, as staging served it.
   static Uint8List fixture(String path) => File('test/fixtures/staging$path').readAsBytesSync();
 
+  /// The feed's records (61 bytes each). By default staging's; a test may add or replace them.
+  /// `/api/stories` answers like the backend: the records above `since` in the asked languages.
+  List<Uint8List> feed = [
+    for (var b = fixture('/api/stories'), r = 9; r + 61 <= b.length; r += 61) Uint8List.sublistView(b, r, r + 61),
+  ];
+
+  /// Every `since` the feed was asked for, in order.
+  final sinces = <int>[];
+
+  static Uint8List feedBody(Iterable<Uint8List> records, {int version = 1}) {
+    final list = records.toList();
+    final b = BytesBuilder()
+      ..add('FEED'.codeUnits)
+      ..addByte(version)
+      ..add([list.length >> 24 & 0xff, list.length >> 16 & 0xff, list.length >> 8 & 0xff, list.length & 0xff]);
+    list.forEach(b.add);
+    return b.toBytes();
+  }
+
+  /// One feed record: `id` as written, `lang`, `change` (1 published, 2 removed), `sha` in hex
+  /// (all zero when empty), `cursor`.
+  static Uint8List record(String id, String lang, int change, String sha, int cursor) {
+    final hex = id.replaceAll('-', '');
+    final sh = sha.isEmpty ? '0' * 64 : sha;
+    return Uint8List.fromList([
+      for (var i = 0; i < 32; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
+      ...lang.codeUnits, ...List.filled(8 - lang.length, 0),
+      change,
+      for (var i = 0; i < 64; i += 2) int.parse(sh.substring(i, i + 2), radix: 16),
+      cursor >> 24 & 0xff, cursor >> 16 & 0xff, cursor >> 8 & 0xff, cursor & 0xff,
+    ]);
+  }
+
+  static int cursorOf(Uint8List record) => ByteData.sublistView(record).getUint32(57);
+  static String langOf(Uint8List record) => String.fromCharCodes(record.sublist(16, 24).where((c) => c != 0));
+
   Future<void> _serve(HttpRequest req) async {
     final path = req.uri.path;
     hits.add(path);
@@ -41,6 +77,11 @@ class FakeServer {
     Answer? a;
     if (override != null) {
       a = override();
+    } else if (path == '/api/stories') {
+      final since = int.parse(req.uri.queryParameters['since'] ?? '0');
+      final langs = (req.uri.queryParameters['lang'] ?? '').split(',');
+      sinces.add(since);
+      a = ok(feedBody(feed.where((r) => cursorOf(r) > since && langs.contains(langOf(r)))));
     } else {
       final f = File('test/fixtures/staging$path');
       a = f.existsSync() ? ok(f.readAsBytesSync()) : (status: 404, body: 'no such key\n'.codeUnits, headers: const {});

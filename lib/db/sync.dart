@@ -156,3 +156,264 @@ Future<_Format> _refreshLists(Dbs d) async {
 /// Refreshes the genre, tag, author and language lists now (sync calls the same code after a
 /// feed that returned records). False when anything kept the cached lists.
 Future<bool> dbRefreshLists() => _run((d) async => await _refreshLists(d) == _Format.ok, false);
+
+// ---------------------------------------------------------------- the feed
+
+/// One `FEED` record: one translation (ARQ-21).
+class _Rec {
+  const _Rec(this.id, this.lang, this.removed, this.sha, this.cursor);
+  final String id; // UUID as written
+  final String lang;
+  final bool removed; // change 2; otherwise 1, published
+  final String sha; // hex; all zero when removed
+  final int cursor;
+}
+
+String _uuid(Uint8List b) {
+  final h = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+}
+
+(_Format, List<_Rec>) _parseFeed(Uint8List body) {
+  final r = _Body(body);
+  try {
+    if (body.length < 5 || String.fromCharCodes(Uint8List.sublistView(body, 0, 4)) != 'FEED') {
+      throw const _Broken('not a feed');
+    }
+    r.p = 4;
+    final version = r.u8();
+    if (version != 1) {
+      appLog('sync: FEED version $version');
+      return (_Format.unknown, const []);
+    }
+    final count = r.u32();
+    if (body.length != 9 + 61 * count) throw _Broken('${body.length} bytes for $count records');
+    final recs = <_Rec>[];
+    for (var i = 0; i < count; i++) {
+      final at = r._take(61);
+      final rec = Uint8List.sublistView(body, at, at + 61);
+      final lang = String.fromCharCodes(rec.sublist(16, 24).where((c) => c != 0));
+      final change = rec[24];
+      if (change != 1 && change != 2) {
+        appLog('sync: FEED change $change');
+        return (_Format.unknown, const []);
+      }
+      recs.add(_Rec(_uuid(rec.sublist(0, 16)), lang, change == 2,
+          [for (final x in rec.sublist(25, 57)) x.toRadixString(16).padLeft(2, '0')].join(), r.bd.getUint32(at + 57)));
+    }
+    return (_Format.ok, recs);
+  } on _Broken catch (e) {
+    appLog('sync: FEED: ${e.reason}');
+    return (_Format.broken, const []);
+  }
+}
+
+// ---------------------------------------------------------------- applying a story
+
+String _tillaPath(String id, String lang, String sha) => 'stories/$id/$lang/$sha.tilla';
+
+/// What became of one story in a sync.
+enum _Story { applied, failed, unknown }
+
+/// Downloads, checks and parses a story's published translations, moves the files into
+/// place and writes the story in one transaction (OFF-22, ARQ-23). `removed` takes the
+/// story off the device. False from `stillPair` (the language pair changed) stops before
+/// any write.
+Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() stillPair) async {
+  final remove = recs.last.removed; // the latest record decides
+  final had = d.index.select('SELECT lang, sha256 FROM translation WHERE story_id = ?', [id]);
+  final onDevice = {for (final r in had) r['lang'] as String: r['sha256'] as String};
+
+  if (remove) {
+    if (onDevice.isEmpty) return _Story.applied; // never had it: ignored (ARQ-21)
+    if (!stillPair()) return _Story.failed;
+    _tx(d.index, () {
+      for (final t in ['translation', 'translation_tag', 'arrival']) {
+        d.index.execute('DELETE FROM $t WHERE story_id = ?', [id]);
+      }
+    });
+    _deleteQuietly(Directory('${d.files}/stories/$id'));
+    return _Story.applied;
+  }
+
+  // The published translations this story still needs; same sha and file here: applied.
+  final latest = <String, _Rec>{for (final r in recs.where((r) => !r.removed)) r.lang: r};
+  final needed = [
+    for (final r in latest.values)
+      if (onDevice[r.lang] != r.sha || !File('${d.files}/${_tillaPath(id, r.lang, r.sha)}').existsSync()) r,
+  ];
+  if (needed.isEmpty) return _Story.applied;
+
+  final tmp = Directory('${d.files}/tmp')..createSync(recursive: true);
+  final got = <(_Rec, Tilla, File)>[];
+  try {
+    for (final r in needed) {
+      final res = await _get(d, '${d.bucket}/stories/$id/${r.lang}/${r.sha}.tilla.gz', backend: false);
+      if (res.status != 200) return _Story.failed;
+      final Uint8List bytes;
+      try {
+        bytes = Uint8List.fromList(gzip.decode(res.body));
+      } on FormatException catch (e) {
+        appLog('sync: $id ${r.lang}: not gzip: $e');
+        return _Story.failed;
+      }
+      if (sha256.convert(bytes).toString() != r.sha) {
+        appLog('sync: $id ${r.lang}: sha256 mismatch');
+        return _Story.failed;
+      }
+      // A .tilla version the app doesn't read is an unknown format, not a bad file (ARQ-29).
+      if (bytes.length >= 6 && String.fromCharCodes(bytes.sublist(0, 5)) == 'TILLA' && bytes[5] != 1) {
+        appLog('sync: $id ${r.lang}: .tilla version ${bytes[5]}');
+        return _Story.unknown;
+      }
+      final t = parseTilla(bytes);
+      if (t.paragraphs.isEmpty || t.id.v != id || t.lang.v != r.lang) {
+        appLog('sync: $id ${r.lang}: rejected (${t.id.v} ${t.lang.v})');
+        return _Story.failed;
+      }
+      final f = File('${tmp.path}/$id.${r.lang}.${r.sha}.tilla')..writeAsBytesSync(bytes);
+      got.add((r, t, f));
+    }
+    if (!stillPair()) return _Story.failed;
+
+    // Every file checked: move them into place together, then one transaction.
+    for (final (r, _, f) in got) {
+      final to = File('${d.files}/${_tillaPath(id, r.lang, r.sha)}')..parent.createSync(recursive: true);
+      f.renameSync(to.path);
+    }
+    final isNew = onDevice.isEmpty;
+    _tx(d.index, () {
+      final ins = d.index.prepare('''INSERT OR REPLACE INTO translation (story_id, lang, sha256, file, title, subtitle,
+          level, genre, work, part, author, adapted, license, words, band0, band1, band2, band3, audio_ms,
+          opus_sha256, opus_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''');
+      for (final (r, t, _) in got) {
+        ins.execute([
+          id, r.lang, r.sha, _tillaPath(id, r.lang, r.sha), t.title, t.subtitle, t.level.v, t.genre.v, t.work, //
+          t.part, t.author.v, t.adapted ? 1 : 0, t.license, t.words, ...t.bandWords, t.audioMs, t.opusSha256, t.opusSize,
+        ]);
+      }
+      ins.close();
+      // Tags are story-level: every translation carries the same ones.
+      d.index.execute('DELETE FROM translation_tag WHERE story_id = ?', [id]);
+      for (final tag in got.first.$2.tags) {
+        d.index.execute('INSERT OR IGNORE INTO translation_tag (story_id, tag) VALUES (?, ?)', [id, tag.v]);
+      }
+      if (isNew) {
+        d.index.execute('INSERT OR IGNORE INTO arrival (story_id) VALUES (?)', [id]);
+        final n = d.index.select('SELECT value FROM state WHERE key = ?', [_stNewCount]);
+        _setState(d.index, _stNewCount, (n.isEmpty ? 0 : int.tryParse(n.first['value'] as String) ?? 0) + 1);
+      }
+    });
+    // Superseded files go after the commit (ARQ-23).
+    for (final (r, _, _) in got) {
+      final old = onDevice[r.lang];
+      if (old != null && old != r.sha) _deleteQuietly(File('${d.files}/${_tillaPath(id, r.lang, old)}'));
+    }
+    return _Story.applied;
+  } finally {
+    for (final (_, _, f) in got) {
+      _deleteQuietly(f);
+    }
+  }
+}
+
+void _tx(Database db, void Function() body) {
+  db.execute('BEGIN');
+  try {
+    body();
+    db.execute('COMMIT');
+  } catch (_) {
+    db.execute('ROLLBACK');
+    rethrow;
+  }
+}
+
+void _deleteQuietly(FileSystemEntity f) {
+  try {
+    if (f.existsSync()) f.deleteSync(recursive: true);
+  } catch (e) {
+    appLog('sync: failed to delete ${f.path}: $e');
+  }
+}
+
+/// At start: deletes `tmp/` and every story file the index doesn't name (ARQ-23), what a
+/// crash between moving files and the commit leaves behind.
+void _sweep(Dbs d) {
+  _deleteQuietly(Directory('${d.files}/tmp'));
+  final root = Directory('${d.files}/stories');
+  if (!root.existsSync()) return;
+  final named = {for (final r in d.index.select('SELECT story_id, lang, sha256 FROM translation')) _tillaPath(r['story_id'] as String, r['lang'] as String, r['sha256'] as String)};
+  for (final f in root.listSync(recursive: true).whereType<File>()) {
+    if (!named.contains(f.path.substring(d.files.length + 1))) _deleteQuietly(f);
+  }
+}
+
+// ---------------------------------------------------------------- the sync
+
+/// One sync (OFF-20): the feed since the stored cursor in the current language pair, each
+/// story applied on its own, the cursor moved past what applied (ARQ-22), then the lists
+/// when the feed returned records (ARQ-27). A trigger while one runs is dropped (ARQ-20).
+/// True when the index changed.
+Future<bool> dbSync() => _run((d) async {
+      if (d.syncing) return false;
+      d.syncing = true;
+      try {
+        return await _sync(d);
+      } finally {
+        d.syncing = false;
+      }
+    }, false);
+
+Future<bool> _sync(Dbs d) async {
+  final st = _indexState(d.index);
+  bool stillPair() {
+    final now = _indexState(d.index);
+    return now.target == st.target && now.native == st.native;
+  }
+
+  final got = await _get(d, '${d.api}/stories?since=${st.cursor}&lang=${st.target.v},${st.native.v}');
+  if (got.status != 200) return false;
+  final (format, recs) = _parseFeed(got.body);
+  if (format == _Format.unknown) _setState(d.index, _stUnknownFormat, 1);
+  if (format != _Format.ok) return false;
+
+  final byStory = <String, List<_Rec>>{};
+  for (final r in recs) {
+    (byStory[r.id] ??= []).add(r);
+  }
+  final done = <String>{};
+  var changed = false, allApplied = true;
+  for (final MapEntry(key: id, value: rs) in byStory.entries) {
+    final before = d.index.select('SELECT 1 FROM translation WHERE story_id = ? LIMIT 1', [id]).isNotEmpty;
+    final outcome = await _applyStory(d, id, rs, stillPair);
+    if (!stillPair()) return changed; // a language switch: its own sync starts from 0
+    if (outcome == _Story.unknown) {
+      _setState(d.index, _stUnknownFormat, 1);
+      return changed;
+    }
+    if (outcome == _Story.failed) {
+      allApplied = false;
+      continue;
+    }
+    done.add(id);
+    final after = d.index.select('SELECT 1 FROM translation WHERE story_id = ? LIMIT 1', [id]).isNotEmpty;
+    changed = changed || before != after || rs.any((r) => !r.removed);
+    // ARQ-22: the highest cursor at or below which every record applied.
+    var cursor = st.cursor;
+    for (final r in recs) {
+      if (!done.contains(r.id)) break;
+      cursor = r.cursor;
+    }
+    _setState(d.index, _stCursor, cursor);
+  }
+
+  var unknown = false;
+  if (recs.isNotEmpty) {
+    final lists = await _refreshLists(d);
+    unknown = lists == _Format.unknown;
+    changed = changed || lists == _Format.ok;
+  }
+  if (!unknown) _setState(d.index, _stUnknownFormat, 0);
+  if (allApplied && stillPair()) _setState(d.index, _stResync, 0);
+  return changed;
+}

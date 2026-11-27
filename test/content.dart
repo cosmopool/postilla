@@ -37,12 +37,19 @@ Map<(String, String), String> _installStories(Directory files) {
 }
 
 /// Opens the database isolate with the production dictionary, a fresh `user` and a fresh
-/// story index filled from the debug fixture (assets/dev/), whose real stories point at the
-/// files staging publishes, installed beside the index. The backend and the bucket are
-/// `api` and `files` (a FakeServer's); by default nothing listens there.
-Future<void> openTestDbs({String api = 'http://127.0.0.1:9/api', String files = 'http://127.0.0.1:9/files'}) async {
+/// story index, in `dir` (a new temporary folder by default; pass the returned one to reopen
+/// the same databases). With `fixture`, the index is filled from the debug fixture
+/// (assets/dev/), whose real stories point at the files staging publishes, installed beside
+/// the index. The backend and the bucket are `api` and `files` (a FakeServer's); by default
+/// nothing listens there.
+Future<Directory> openTestDbs({
+  String api = 'http://127.0.0.1:9/api',
+  String files = 'http://127.0.0.1:9/files',
+  bool fixture = true,
+  Directory? dir,
+}) async {
   final cache = Directory('${Directory.systemTemp.path}/postilla-test-content')..createSync(recursive: true);
-  final run = Directory.systemTemp.createTempSync('postilla-run');
+  final run = dir ?? Directory.systemTemp.createTempSync('postilla-run');
   await dbOpen(
     userPath: '${run.path}/user.db',
     dictPath: _inflate('dict', cache),
@@ -51,14 +58,16 @@ Future<void> openTestDbs({String api = 'http://127.0.0.1:9/api', String files = 
     apiUrl: api,
     filesUrl: files,
   );
+  if (!fixture) return run;
   final shas = _installStories(run);
-  final fixture = jsonDecode(File('assets/dev/index_fixture.json').readAsStringSync()) as Map<String, dynamic>;
-  for (final s in fixture['stories'] as List) {
+  final json = jsonDecode(File('assets/dev/index_fixture.json').readAsStringSync()) as Map<String, dynamic>;
+  for (final s in json['stories'] as List) {
     final story = s as Map<String, dynamic>;
     for (final t in story['translations'] as List) {
       final tr = t as Map<String, dynamic>;
       tr['sha256'] = shas[(story['id'], tr['lang'])] ?? tr['sha256'];
     }
   }
-  await dbLoadIndexFixture(jsonEncode(fixture));
+  await dbLoadIndexFixture(jsonEncode(json));
+  return run;
 }

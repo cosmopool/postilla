@@ -37,6 +37,9 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
+            // Its own package (com.kaiodelphino.postilla.dev), installed beside prod; `-` isn't
+            // allowed in a package name.
+            applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
         }
         create("prod") {

@@ -8,6 +8,10 @@ project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,
   'Release' => :release,
+  # The `dev` flavor (scheme `dev`, bundle id com.kaiodelphino.postilla.dev).
+  'Debug-dev' => :debug,
+  'Profile-dev' => :release,
+  'Release-dev' => :release,
 }
 
 def flutter_root

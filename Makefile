@@ -38,7 +38,7 @@ build-android: fetch
 build-ios: fetch
 	flutter build ios --release --no-codesign
 
-# Android only: iOS has no `dev` scheme yet, so `flutter run` there shows an empty Library.
+# The `dev` flavor (staging, the fixture) installs beside prod as com.kaiodelphino.postilla.dev.
 run: fetch
 	flutter run --flavor dev
 

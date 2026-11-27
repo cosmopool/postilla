@@ -62,9 +62,18 @@ class ParagraphColors {
 
   @override
   bool operator ==(Object other) =>
-      other is ParagraphColors && other.ink == ink && other.sentenceInk == sentenceInk && other.selectedBg == selectedBg && other.focus == focus;
+      other is ParagraphColors &&
+      other.ink == ink &&
+      other.sentenceInk == sentenceInk &&
+      other.selectedBg == selectedBg &&
+      other.selectedLine == selectedLine &&
+      other.hoverBg == hoverBg &&
+      other.sentenceBg == sentenceBg &&
+      other.sentencePressBg == sentencePressBg &&
+      other.gutter == gutter &&
+      other.focus == focus;
   @override
-  int get hashCode => Object.hash(ink, sentenceInk, selectedBg, focus);
+  int get hashCode => Object.hash(ink, sentenceInk, selectedBg, selectedLine, hoverBg, sentenceBg, sentencePressBg, gutter, focus);
 }
 
 class ParagraphText extends LeafRenderObjectWidget {

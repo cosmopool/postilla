@@ -20,15 +20,17 @@ import 'content.dart';
 
 const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
 
-/// The fake player: the calls it got, and the sink positions go back through. It keeps a
-/// position like the real ones: `seek` sets it, `play` and `pause` start and stop it, `position`
-/// reports it, and `advance` moves it while playing, sending the events ExoPlayer and
-/// AVAudioPlayer send.
+/// The fake player: the calls it got, and the sink positions go back through. Like the native
+/// side (AudioChannel.kt, AudioChannel.swift) it is one player for the whole app: `load`
+/// replaces what it holds, `stop` unloads it (`play` does nothing until the next `load`). It keeps a position like the real ones:
+/// `seek` sets it, `play` and `pause` start and stop it, `position` reports it, and `advance`
+/// moves it while playing, sending the events ExoPlayer and AVAudioEngine send.
 class FakePlayer {
   final calls = <String>[];
   MockStreamHandlerEventSink? sink;
   int pos = 0;
   bool playing = false;
+  String loaded = ''; // the file the player holds; '' once stopped
 
   void install() {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -37,13 +39,21 @@ class FakePlayer {
       calls.add(ms == null ? call.method : '${call.method} $ms');
       switch (call.method) {
         case 'load':
+          loaded = (call.arguments as Map)['path'] as String;
+          pos = 0;
+          playing = false;
           return 41924;
         case 'seek':
           pos = ms as int;
         case 'play':
-          playing = true;
+          playing = loaded.isNotEmpty;
         case 'pause':
           playing = false;
+        case 'stop':
+          loaded = '';
+          pos = 0;
+          playing = false;
+          return null;
         case 'position':
           return pos;
       }
@@ -293,6 +303,96 @@ void main() {
     expect(player.calls, isNot(contains('load')));
     expect(label('Ouvir narração a partir daqui'), findsNothing);
     expect(find.textContaining('narração de'), findsNothing);
+    s.dispose();
+  });
+  // One Reader after another (LEI-10, LEI-15): the one that leaves must not stop the next one's
+  // narration or cut its position events; every Reader opens with a fresh transport and plays its
+  // own story.
+
+  /// The Reader on top: its story and its paragraphs.
+  Future<(Story, List<Paragraph>)> top(WidgetTester t) async {
+    final story = t.widget<ReaderPage>(find.byType(ReaderPage)).story;
+    return (story, (await t.runAsync(() => dbParagraphs(story.id)))!);
+  }
+
+  /// A Reader that just opened: the transport on Play, both side buttons off, nothing marked,
+  /// nothing playing.
+  void expectFresh(WidgetTester t, FakePlayer player) {
+    expect(find.byType(ReaderPage), findsOneWidget);
+    expect(label('Ouvir narração a partir daqui'), findsOneWidget);
+    expect(label('Pausar narração'), findsNothing);
+    expect(t.getSemantics(label('Ouvir de novo')).flagsCollection.isEnabled, Tristate.isFalse);
+    expect(t.getSemantics(label('Frase anterior')).flagsCollection.isEnabled, Tristate.isFalse);
+    expect(marks(t).every((m) => m == -1), isTrue);
+    expect(player.playing, isFalse);
+  }
+
+  /// Play: the player holds this story's narration and plays from its first sentence.
+  Future<void> expectPlays(WidgetTester t, FakePlayer player, Story story, List<Paragraph> paras) async {
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    expect(player.loaded, contains(story.id.v), reason: 'the player holds ${story.title}');
+    expect((player.pos, player.playing), (paras[0].times[0].$1, true), reason: '${story.title} plays from its start');
+  }
+
+  /// The end card's "Próxima história", while the current story plays.
+  Future<Story> playThenNext(WidgetTester t, FakePlayer player) async {
+    final first = t.widget<ReaderPage>(find.byType(ReaderPage));
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    player.advance(500);
+    final next = nextStory(first.story, first.catalog);
+    expect(next.audioMs, greaterThan(0), reason: 'the recommended story is narrated');
+    await t.ensureVisible(find.text('Começar a ler').last);
+    await settle(t);
+    await t.tap(find.text('Começar a ler').last);
+    await settle(t);
+    expect(t.widget<ReaderPage>(find.byType(ReaderPage)).story.id, next.id);
+    return next;
+  }
+
+  /// The production seed alone: every story in the catalogue has its text and narration here,
+  /// so "Próxima história" leads to a narrated one.
+  Future<void> seedOnly(WidgetTester t) => t.runAsync(() async {
+        await openTestDbs(fixture: false);
+        await applyTestSeed();
+      });
+
+  testWidgets('the story "Próxima história" opens plays its narration', (t) async {
+    final s = t.ensureSemantics();
+    await seedOnly(t);
+    await openTreno(t);
+    await playThenNext(t, player);
+    final (story, paras) = await top(t);
+    expectFresh(t, player);
+    await expectPlays(t, player, story, paras);
+    s.dispose();
+  });
+
+  testWidgets('back to the Library while it plays, another story opens fresh and plays its own narration', (t) async {
+    final s = t.ensureSemantics();
+    await seedOnly(t);
+    await openTreno(t);
+    final next = await playThenNext(t, player);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    player.advance(800);
+    await settle(t);
+
+    await t.binding.handlePopRoute();
+    await settle(t);
+    expect(find.byType(ReaderPage), findsNothing);
+    expect(player.playing, isFalse, reason: 'leaving the Reader stops playback');
+
+    final third = (await t.runAsync(dbStories))!.firstWhere((x) => x.audioMs > 0 && x.id.v != treno && x.id != next.id);
+    await t.enterText(find.byType(TextField), third.title);
+    await settle(t);
+    await t.tap(find.text(third.title).last);
+    await settle(t);
+    final (story, paras) = await top(t);
+    expect(story.id, third.id);
+    expectFresh(t, player);
+    await expectPlays(t, player, story, paras);
     s.dispose();
   });
 }

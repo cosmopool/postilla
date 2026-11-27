@@ -10,15 +10,21 @@ import '../ui/icons.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 
-/// The `audio` channel: Kotlin's ExoPlayer, Swift's AVAudioPlayer. A failed call is logged by
+/// The `audio` channel: Kotlin's ExoPlayer, Swift's AVAudioEngine. A failed call is logged by
 /// its caller and leaves the transport hidden; nothing here throws.
+///
+/// The platform has one player for the whole app: the `Narration` that loaded last owns it. A
+/// Reader replaced by "Próxima história" is disposed after the next one loaded, so only the
+/// owner may stop it.
 class Narration {
   static const _methods = MethodChannel('postilla/audio');
   static const _events = EventChannel('postilla/audio/events');
+  static Narration? _owner;
   StreamSubscription<Object?>? _sub;
 
-  /// Loads `path`; its duration in ms, or 0 when it couldn't be loaded.
+  /// Loads `path` and takes the player; its duration in ms, or 0 when it couldn't be loaded.
   Future<int> load(String path) async {
+    _owner = this;
     try {
       return await _methods.invokeMethod<int>('load', {'path': path}) ?? 0;
     } on PlatformException {
@@ -63,8 +69,11 @@ class Narration {
     });
   }
 
+  /// Stops the player, if this one still owns it.
   Future<void> dispose() async {
     await _sub?.cancel();
+    if (_owner != this) return;
+    _owner = null;
     await stop();
   }
 }

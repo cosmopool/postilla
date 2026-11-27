@@ -126,13 +126,17 @@ const _nameLangs = ['it', 'pt-BR', 'en'];
 
 /// Fetches the four lists and replaces the cached ones in one transaction (ARQ-27), only when
 /// all four came back whole. An unknown version sets the unknown-format flag (ARQ-29).
-Future<_Format> _refreshLists(Dbs d) async {
+Future<_Format> _refreshLists(Dbs d, [Future<Uint8List?> Function(String path)? body]) async {
+  body ??= (path) async {
+    final got = await _get(d, '${d.api}/$path');
+    return got.status == 200 ? got.body : null;
+  };
   const lists = [('languages', 'LANG', 'language'), ('genres', 'GNRS', 'genre'), ('tags', 'TAGS', 'tag'), ('authors', 'AUTH', 'author')];
   final rows = <List<Object>>[];
   for (final (path, magic, kind) in lists) {
-    final got = await _get(d, '${d.api}/$path');
-    if (got.status != 200) return _Format.broken;
-    final (format, r) = _parseList(got.body, magic, kind);
+    final got = await body(path);
+    if (got == null) return _Format.broken;
+    final (format, r) = _parseList(got, magic, kind);
     if (format == _Format.unknown) _setState(d.index, _stUnknownFormat, 1);
     if (format != _Format.ok) return format;
     rows.addAll(r);
@@ -215,11 +219,21 @@ String _tillaPath(String id, String lang, String sha) => 'stories/$id/$lang/$sha
 /// What became of one story in a sync.
 enum _Story { applied, failed, unknown }
 
-/// Downloads, checks and parses a story's published translations, moves the files into
-/// place and writes the story in one transaction (OFF-22, ARQ-23). `removed` takes the
-/// story off the device. False from `stillPair` (the language pair changed) stops before
-/// any write.
-Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() stillPair) async {
+/// Where a story's `.tilla.gz` bytes come from: the bucket (a sync) or the bundled seed. Null
+/// when they couldn't be had.
+typedef _Fetch = Future<Uint8List?> Function(String id, String lang, String sha);
+
+/// From `<bucket>/stories/<id>/<lang>/<sha256>.tilla.gz` (ARQ-20).
+_Fetch _fromBucket(Dbs d) => (id, lang, sha) async {
+      final res = await _get(d, '${d.bucket}/stories/$id/$lang/$sha.tilla.gz', backend: false);
+      return res.status == 200 ? res.body : null;
+    };
+
+/// Gets, checks and parses a story's published translations, moves the files into place and
+/// writes the story in one transaction (OFF-22, ARQ-23). `removed` takes the story off the
+/// device. False from `stillPair` (the language pair changed) stops before any write. A story
+/// new to the device counts as arrived (ARQ-26) unless `arrive` is false (the seed).
+Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() stillPair, _Fetch fetch, {bool arrive = true}) async {
   final remove = recs.last.removed; // the latest record decides
   final had = d.index.select('SELECT lang, sha256 FROM translation WHERE story_id = ?', [id]);
   final onDevice = {for (final r in had) r['lang'] as String: r['sha256'] as String};
@@ -248,11 +262,11 @@ Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() st
   final got = <(_Rec, Tilla, File)>[];
   try {
     for (final r in needed) {
-      final res = await _get(d, '${d.bucket}/stories/$id/${r.lang}/${r.sha}.tilla.gz', backend: false);
-      if (res.status != 200) return _Story.failed;
+      final gz = await fetch(id, r.lang, r.sha);
+      if (gz == null) return _Story.failed;
       final Uint8List bytes;
       try {
-        bytes = Uint8List.fromList(gzip.decode(res.body));
+        bytes = Uint8List.fromList(gzip.decode(gz));
       } on FormatException catch (e) {
         appLog('sync: $id ${r.lang}: not gzip: $e');
         return _Story.failed;
@@ -298,7 +312,7 @@ Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() st
       for (final tag in got.first.$2.tags) {
         d.index.execute('INSERT OR IGNORE INTO translation_tag (story_id, tag) VALUES (?, ?)', [id, tag.v]);
       }
-      if (isNew) {
+      if (isNew && arrive) {
         d.index.execute('INSERT OR IGNORE INTO arrival (story_id) VALUES (?)', [id]);
         final n = d.index.select('SELECT value FROM state WHERE key = ?', [_stNewCount]);
         _setState(d.index, _stNewCount, (n.isEmpty ? 0 : int.tryParse(n.first['value'] as String) ?? 0) + 1);
@@ -336,15 +350,22 @@ void _deleteQuietly(FileSystemEntity f) {
   }
 }
 
-/// At start: deletes `tmp/` and every story file the index doesn't name (ARQ-23), what a
-/// crash between moving files and the commit leaves behind.
+/// At start: deletes `tmp/` and every story and narration file the index doesn't name (ARQ-23),
+/// what a crash between moving files and the commit leaves behind.
 void _sweep(Dbs d) {
   _deleteQuietly(Directory('${d.files}/tmp'));
-  final root = Directory('${d.files}/stories');
-  if (!root.existsSync()) return;
-  final named = {for (final r in d.index.select('SELECT story_id, lang, sha256 FROM translation')) _tillaPath(r['story_id'] as String, r['lang'] as String, r['sha256'] as String)};
-  for (final f in root.listSync(recursive: true).whereType<File>()) {
-    if (!named.contains(f.path.substring(d.files.length + 1))) _deleteQuietly(f);
+  final named = <String>{};
+  for (final r in d.index.select('SELECT story_id, lang, sha256, opus_sha256 FROM translation')) {
+    final id = r['story_id'] as String, lang = r['lang'] as String, opus = r['opus_sha256'] as String;
+    named.add(_tillaPath(id, lang, r['sha256'] as String));
+    if (opus.isNotEmpty) named.add('audio/$id/$lang/$opus.opus');
+  }
+  for (final dir in ['stories', 'audio']) {
+    final root = Directory('${d.files}/$dir');
+    if (!root.existsSync()) continue;
+    for (final f in root.listSync(recursive: true).whereType<File>()) {
+      if (!named.contains(f.path.substring(d.files.length + 1))) _deleteQuietly(f);
+    }
   }
 }
 
@@ -386,7 +407,7 @@ Future<bool> _sync(Dbs d) async {
   var changed = false, allApplied = true;
   for (final MapEntry(key: id, value: rs) in byStory.entries) {
     final before = d.index.select('SELECT 1 FROM translation WHERE story_id = ? LIMIT 1', [id]).isNotEmpty;
-    final outcome = await _applyStory(d, id, rs, stillPair);
+    final outcome = await _applyStory(d, id, rs, stillPair, _fromBucket(d));
     if (!stillPair()) return changed; // a language switch: its own sync starts from 0
     if (outcome == _Story.unknown) {
       _setState(d.index, _stUnknownFormat, 1);
@@ -549,3 +570,59 @@ String _stateOf(Database index, String key) {
   final rs = index.select('SELECT value FROM state WHERE key = ?', [key]);
   return rs.isEmpty ? '' : rs.first['value'] as String;
 }
+
+// ---------------------------------------------------------------- the seed
+
+/// Applies the seed the app ships (ARQ-25, OFF-11): `seed` is its `seed.json` (the cursor and
+/// every record's sha256 and narration), `files` its bytes by name: `lists/<list>`,
+/// `stories/<id>.<lang>.<sha256>.tilla.gz`, `audio/<id>.<lang>.<opus_sha256>.opus`. Records above
+/// the stored cursor go in like a feed page, through the same apply as a sync, but count as no
+/// arrival (ARQ-26); every `.opus` is checked by size and sha256 (OFF-21) and kept under
+/// `audio/<id>/<lang>/` (ARQ-23). A seed at or below the stored cursor changes nothing, so an app
+/// update never takes content back. True when it applied every record.
+Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) async {
+      final s = jsonDecode(seed) as Map<String, dynamic>;
+      final cursor = s['cursor'] as int;
+      final st = _indexState(d.index);
+      if (cursor <= st.cursor && st.cursor > 0) return true;
+      final recs = [
+        for (final r in (s['stories'] as List).cast<Map<String, dynamic>>())
+          if (r['cursor'] as int > st.cursor) (rec: _Rec(r['id'] as String, r['lang'] as String, false, r['sha256'] as String, r['cursor'] as int), opus: r['opus_sha256'] as String, opusSize: r['opus_size'] as int),
+      ]..sort((a, b) => a.rec.cursor.compareTo(b.rec.cursor));
+      final lists = await _refreshLists(d, (path) async => files['lists/$path']);
+      if (lists != _Format.ok) appLog('seed: lists not applied ($lists)');
+
+      final byStory = <String, List<_Rec>>{};
+      for (final r in recs) {
+        (byStory[r.rec.id] ??= []).add(r.rec);
+      }
+      Future<Uint8List?> local(String id, String lang, String sha) async => files['stories/$id.$lang.$sha.tilla.gz'];
+      final done = <String>{};
+      for (final MapEntry(key: id, value: rs) in byStory.entries) {
+        if (await _applyStory(d, id, rs, () => true, local, arrive: false) == _Story.applied) done.add(id);
+      }
+      // ARQ-22's rule: the cursor stops below the first record whose story didn't apply.
+      var applied = st.cursor;
+      for (final r in recs) {
+        if (!done.contains(r.rec.id)) break;
+        applied = r.rec.cursor;
+      }
+      if (recs.every((r) => done.contains(r.rec.id))) applied = cursor;
+      _setState(d.index, _stCursor, applied);
+
+      var narrations = true;
+      for (final r in recs) {
+        if (r.opus.isEmpty || !done.contains(r.rec.id)) continue;
+        final bytes = files['audio/${r.rec.id}.${r.rec.lang}.${r.opus}.opus'];
+        if (bytes == null || bytes.length != r.opusSize || sha256.convert(bytes).toString() != r.opus) {
+          appLog('seed: ${r.rec.id} ${r.rec.lang}: narration missing or not its sha256');
+          narrations = false;
+          continue;
+        }
+        File('${d.files}/audio/${r.rec.id}/${r.rec.lang}/${r.opus}.opus')
+          ..parent.createSync(recursive: true)
+          ..writeAsBytesSync(bytes);
+      }
+      d.events.send(null);
+      return lists == _Format.ok && narrations && done.length == byStory.length;
+    }, false);

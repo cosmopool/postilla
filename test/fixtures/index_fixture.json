@@ -1,8 +1,5 @@
 {
  "state": {
-  "target": "it",
-  "native": "pt-BR",
-  "cursor": 16,
   "new_count": 3
  },
  "lists": [
@@ -2018,12 +2015,6 @@
   ],
   [
    "author",
-   "collodi",
-   "",
-   "Carlo Collodi"
-  ],
-  [
-   "author",
    "carlo-collodi",
    "",
    "Carlo Collodi"
@@ -2349,103 +2340,6 @@
      "title": "La foto sul frigorifero",
      "subtitle": "Chi sono queste persone al mare?",
      "words": 105,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
-   "id": "edb652ff-3c82-490a-96c2-a5c24eebd9f9",
-   "level": 1,
-   "genre": "quotidiano",
-   "tags": [
-    "caffe",
-    "citta"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "9b32c567597523b2abfe85a457d8703fe2212dcdb10178b1bc078589389173b7",
-     "title": "Un caffè al banco",
-     "subtitle": "Come si ordina un caffè in un bar italiano.",
-     "words": 310,
-     "band_words": [
-      187,
-      114,
-      8,
-      1
-     ],
-     "audio_ms": 93977,
-     "opus_sha256": "a1743ff56dc519dc7727390edc7dda6846428fb592ab853504535bc6ca11cd33",
-     "opus_size": 196482
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "918efc8760f12a33652cfd28f5b5576197e4f429923cf7345389ca60babd8cb1",
-     "title": "Um café no balcão",
-     "subtitle": "Como se pede um café num bar italiano.",
-     "words": 326,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
-   "id": "4558fb9a-f088-4302-a289-dfeefcfb71f3",
-   "level": 1,
-   "genre": "famiglia",
-   "tags": [
-    "nonna",
-    "cucina",
-    "famiglia"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "3c16c57821c75a83a1e5532c2d3bafe970be36952b826d26832eac40e95ebae6",
-     "title": "La nonna e il basilico",
-     "subtitle": "Un vaso sul balcone e una ricetta di famiglia.",
-     "words": 282,
-     "band_words": [
-      158,
-      106,
-      10,
-      8
-     ],
-     "audio_ms": 82713,
-     "opus_sha256": "ae2296f02732b890d93a73117f195107acdea192da16f5a75271b7c9ddcd33de",
-     "opus_size": 174051
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "d85184f9a80896fb08d7e6e6c7f001a187aa913fcd0117d55a57dc9dfe7098cc",
-     "title": "A avó e o manjericão",
-     "subtitle": "Um vaso na varanda e uma receita de família.",
-     "words": 295,
      "band_words": [
       0,
       0,
@@ -3411,54 +3305,6 @@
      "title": "La moka",
      "subtitle": "Il rumore del caffè che sale.",
      "words": 201,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
-   "id": "d0159518-99cc-46f0-bef2-b5b6f6f9a76d",
-   "level": 2,
-   "genre": "viaggio",
-   "tags": [
-    "treno",
-    "emilia-romagna"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "4090ddc5f1d50db5d1af25766de2459bfe58243c5c14ddac6e5bdd46ecc86180",
-     "title": "Il treno per Bologna",
-     "subtitle": "Marta va a trovare la nonna dopo due anni.",
-     "words": 149,
-     "band_words": [
-      87,
-      56,
-      3,
-      3
-     ],
-     "audio_ms": 41924,
-     "opus_sha256": "84009b940165285d4fa4acd54f9d2aefc7e6906c7ca3b99334346295d121ff56",
-     "opus_size": 89756
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "7a3751156eefe7bd3b09cb95c94cfbf57127ce3d3f3b7dda3226e07ca539f1fb",
-     "title": "O trem para Bolonha",
-     "subtitle": "Marta vai visitar a avó depois de dois anos.",
-     "words": 154,
      "band_words": [
       0,
       0,
@@ -4641,55 +4487,6 @@
    ]
   },
   {
-   "id": "157dc248-aedd-4439-ae9f-eb53b3165a50",
-   "level": 2,
-   "genre": "mistero",
-   "tags": [
-    "vicini",
-    "casa",
-    "segreto"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "aac55d845d874fcc41d20524cd974a3f99fbbadb1e006575f0fbcd365995ab4c",
-     "title": "La chiave sotto il vaso",
-     "subtitle": "Una porta chiusa, un vicino curioso.",
-     "words": 577,
-     "band_words": [
-      329,
-      229,
-      16,
-      3
-     ],
-     "audio_ms": 170094,
-     "opus_sha256": "d22662db10440c67402294e1482afeb3846f8831f43486386b66849cc1a47155",
-     "opus_size": 356884
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "52f3fd94c7e6c938c3442a32469132a0eb34f0540142bd6453f2ec22190910b0",
-     "title": "A chave debaixo do vaso",
-     "subtitle": "Uma porta fechada, um vizinho curioso.",
-     "words": 592,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
    "id": "9b6c002c-3724-4380-aaae-e66c1b1a5121",
    "level": 2,
    "genre": "mistero",
@@ -5077,55 +4874,6 @@
    ]
   },
   {
-   "id": "1a28d377-a67c-4447-bbb5-1aa13498d13d",
-   "level": 3,
-   "genre": "viaggio",
-   "tags": [
-    "cibo",
-    "sicilia",
-    "mercato"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "608976432dfaca4e957471fd942bc93edd79bf3164e5a8b35d7dfbae94c23102",
-     "title": "Il mercato di Ballarò",
-     "subtitle": "Colori, voci e odori di Palermo.",
-     "words": 600,
-     "band_words": [
-      353,
-      213,
-      22,
-      12
-     ],
-     "audio_ms": 176409,
-     "opus_sha256": "24ce8b381a2395043f4e8ed47b7208c060eae3f86d64c63ed3c9e86ae8532a4f",
-     "opus_size": 375045
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "42cc739353f5728e61af9eb8be4e5299abc2bddda8171d785dc935ed21431950",
-     "title": "O mercado de Ballarò",
-     "subtitle": "Cores, vozes e cheiros de Palermo.",
-     "words": 606,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
    "id": "762e4e83-e80c-4b8f-9d16-783193b3fe78",
    "level": 3,
    "genre": "cronaca",
@@ -5468,38 +5216,6 @@
    ]
   },
   {
-   "id": "92bf590f-8a4d-4857-9701-68851b3e6e97",
-   "level": 3,
-   "genre": "lettere",
-   "tags": [
-    "famiglia",
-    "trieste"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "6e601e3329af92d9e96e885d6df85ecc40a39419b3e95f14b751008875099f63",
-     "title": "Lettera da Trieste",
-     "subtitle": "Una lettera al fratello, tra vento e caffè.",
-     "words": 671,
-     "band_words": [
-      424,
-      232,
-      13,
-      2
-     ],
-     "audio_ms": 192622,
-     "opus_sha256": "4604bc2b073d088e5ef4e478b2bf08551eaa0823da8683dd8b17af66e40c8075",
-     "opus_size": 407713
-    }
-   ]
-  },
-  {
    "id": "33440c47-cc58-45bc-9b86-5fe2f359ff60",
    "level": 3,
    "genre": "classici",
@@ -5827,51 +5543,6 @@
      "title": "Giuseppe Verdi a Busseto",
      "subtitle": "Il ragazzo che suonava l’organo della chiesa.",
      "words": 837,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
-   "id": "f16c1a4c-fbf8-4434-8c2e-1fc10ccf99a5",
-   "level": 3,
-   "genre": "classici",
-   "tags": [],
-   "work": "Pinocchio",
-   "part": 1,
-   "author": "collodi",
-   "adapted": 1,
-   "license": "public-domain",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "24a9dc280dbac6a94192ef3a5be13b3adb97e0c1657df6848abff4abbf0ad270",
-     "title": "Pinocchio, capitolo primo (adattato)",
-     "subtitle": "Mastro Ciliegia trova un pezzo di legno che parla.",
-     "words": 618,
-     "band_words": [
-      354,
-      253,
-      8,
-      3
-     ],
-     "audio_ms": 181457,
-     "opus_sha256": "9311da322035d5da355303836167abb5ecbd90b26f16f732c0342c0d23315061",
-     "opus_size": 384790
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "4399049f231bab0f88f0bceb652176a7775fca9075a6d61bda67093ddbd06f63",
-     "title": "Pinóquio, capítulo um (adaptado)",
-     "subtitle": "Mestre Cereja encontra um pedaço de madeira que fala.",
-     "words": 587,
      "band_words": [
       0,
       0,
@@ -6906,54 +6577,6 @@
      "title": "La biblioteca chiusa",
      "subtitle": "Un libro restituito con quarant’anni di ritardo.",
      "words": 1080,
-     "band_words": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "audio_ms": 0,
-     "opus_sha256": "",
-     "opus_size": 0
-    }
-   ]
-  },
-  {
-   "id": "2e639b8a-1d30-4b69-845e-a60d174577e2",
-   "level": 4,
-   "genre": "racconto",
-   "tags": [
-    "citta",
-    "notte"
-   ],
-   "work": "",
-   "part": 0,
-   "author": "",
-   "adapted": 0,
-   "license": "LicenseRef-Postilla",
-   "translations": [
-    {
-     "lang": "it",
-     "sha256": "35bb36e901f4e427bcaf1f64118a42c37d9db09d2321ed4720281860bb9f0c99",
-     "title": "L'ultimo autobus",
-     "subtitle": "Mezzanotte, una fermata vuota, un autista che aspetta.",
-     "words": 910,
-     "band_words": [
-      547,
-      321,
-      33,
-      9
-     ],
-     "audio_ms": 291950,
-     "opus_sha256": "bcc2c6ae86a4044189ab106b76e873d3be8db11416339b3831ec0df6f0e1ad74",
-     "opus_size": 612724
-    },
-    {
-     "lang": "pt-BR",
-     "sha256": "ebab94339aa8f8ac239ebe9eaff43429b9fbca89e5f9ba3f75900953bcda2131",
-     "title": "O último ônibus",
-     "subtitle": "Meia-noite, um ponto vazio, um motorista que espera.",
-     "words": 1007,
      "band_words": [
       0,
       0,
@@ -9404,22 +9027,5 @@
   "1a28d377-a67c-4447-bbb5-1aa13498d13d",
   "f16c1a4c-fbf8-4434-8c2e-1fc10ccf99a5",
   "2e639b8a-1d30-4b69-845e-a60d174577e2"
- ],
- "files": [
-  "edb652ff-3c82-490a-96c2-a5c24eebd9f9.it.9b32c567597523b2abfe85a457d8703fe2212dcdb10178b1bc078589389173b7.tilla.gz",
-  "edb652ff-3c82-490a-96c2-a5c24eebd9f9.pt-BR.918efc8760f12a33652cfd28f5b5576197e4f429923cf7345389ca60babd8cb1.tilla.gz",
-  "4558fb9a-f088-4302-a289-dfeefcfb71f3.it.3c16c57821c75a83a1e5532c2d3bafe970be36952b826d26832eac40e95ebae6.tilla.gz",
-  "4558fb9a-f088-4302-a289-dfeefcfb71f3.pt-BR.d85184f9a80896fb08d7e6e6c7f001a187aa913fcd0117d55a57dc9dfe7098cc.tilla.gz",
-  "d0159518-99cc-46f0-bef2-b5b6f6f9a76d.it.4090ddc5f1d50db5d1af25766de2459bfe58243c5c14ddac6e5bdd46ecc86180.tilla.gz",
-  "d0159518-99cc-46f0-bef2-b5b6f6f9a76d.pt-BR.7a3751156eefe7bd3b09cb95c94cfbf57127ce3d3f3b7dda3226e07ca539f1fb.tilla.gz",
-  "157dc248-aedd-4439-ae9f-eb53b3165a50.it.aac55d845d874fcc41d20524cd974a3f99fbbadb1e006575f0fbcd365995ab4c.tilla.gz",
-  "157dc248-aedd-4439-ae9f-eb53b3165a50.pt-BR.52f3fd94c7e6c938c3442a32469132a0eb34f0540142bd6453f2ec22190910b0.tilla.gz",
-  "1a28d377-a67c-4447-bbb5-1aa13498d13d.it.608976432dfaca4e957471fd942bc93edd79bf3164e5a8b35d7dfbae94c23102.tilla.gz",
-  "1a28d377-a67c-4447-bbb5-1aa13498d13d.pt-BR.42cc739353f5728e61af9eb8be4e5299abc2bddda8171d785dc935ed21431950.tilla.gz",
-  "92bf590f-8a4d-4857-9701-68851b3e6e97.it.6e601e3329af92d9e96e885d6df85ecc40a39419b3e95f14b751008875099f63.tilla.gz",
-  "f16c1a4c-fbf8-4434-8c2e-1fc10ccf99a5.it.24a9dc280dbac6a94192ef3a5be13b3adb97e0c1657df6848abff4abbf0ad270.tilla.gz",
-  "f16c1a4c-fbf8-4434-8c2e-1fc10ccf99a5.pt-BR.4399049f231bab0f88f0bceb652176a7775fca9075a6d61bda67093ddbd06f63.tilla.gz",
-  "2e639b8a-1d30-4b69-845e-a60d174577e2.it.35bb36e901f4e427bcaf1f64118a42c37d9db09d2321ed4720281860bb9f0c99.tilla.gz",
-  "2e639b8a-1d30-4b69-845e-a60d174577e2.pt-BR.ebab94339aa8f8ac239ebe9eaff43429b9fbca89e5f9ba3f75900953bcda2131.tilla.gz"
  ]
 }

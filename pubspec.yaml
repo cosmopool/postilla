@@ -20,13 +20,23 @@ dev_dependencies:
 
 flutter:
   assets:
-    - assets/content/
-    - path: assets/dev/ # debug story fixture, `dev` flavor only
-      flavors:
-        - dev
-    - path: assets/dev/stories/ # the fixture's real stories, as staging publishes them
-      flavors:
-        - dev
+    # Each flavor's seed (OFF-10, ARQ-14): `make fetch` downloads it from that flavor's bucket.
+    - path: assets/seed/prod/
+      flavors: [prod]
+    - path: assets/seed/prod/lists/
+      flavors: [prod]
+    - path: assets/seed/prod/stories/
+      flavors: [prod]
+    - path: assets/seed/prod/audio/
+      flavors: [prod]
+    - path: assets/seed/dev/
+      flavors: [dev]
+    - path: assets/seed/dev/lists/
+      flavors: [dev]
+    - path: assets/seed/dev/stories/
+      flavors: [dev]
+    - path: assets/seed/dev/audio/
+      flavors: [dev]
   fonts:
     - family: Literata
       fonts:

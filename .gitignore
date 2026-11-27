@@ -1,5 +1,4 @@
 content/
-assets/content/
 .DS_Store
 
 # Flutter/Dart
@@ -33,3 +32,4 @@ assets/content/
 **/ios/Flutter/flutter_export_environment.sh
 **/ios/Runner/GeneratedPluginRegistrant.*
 **/xcuserdata/
+assets/seed/

@@ -1,0 +1,101 @@
+// The seed (OFF-10, OFF-11, ARQ-14, ARQ-25): first launch applies the stories, narrations, lists
+// and cursor the build ships, through the sync's apply; a later, newer seed goes in like a feed
+// page; an older one changes nothing.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:postilla/db/db.dart';
+
+import 'content.dart';
+
+const seedDir = 'assets/seed/prod';
+
+Map<String, dynamic> seed() => jsonDecode(File('$seedDir/seed.json').readAsStringSync()) as Map<String, dynamic>;
+
+Map<String, Uint8List> files() => {
+      for (final sub in ['lists', 'stories', 'audio'])
+        for (final f in Directory('$seedDir/$sub').listSync().whereType<File>()) '$sub/${f.uri.pathSegments.last}': f.readAsBytesSync(),
+    };
+
+/// The seed cut at `cursor`: what an older build shipped.
+String olderSeed(int cursor) {
+  final s = seed();
+  return jsonEncode({
+    ...s,
+    'cursor': cursor,
+    'stories': [for (final r in (s['stories'] as List).cast<Map<String, dynamic>>()) if (r['cursor'] as int <= cursor) r],
+  });
+}
+
+Set<String> filesUnder(Directory dir, String sub) {
+  final root = Directory('${dir.path}/$sub');
+  if (!root.existsSync()) return {};
+  return {for (final f in root.listSync(recursive: true).whereType<File>()) f.path.substring(root.path.length + 1)};
+}
+
+void main() {
+  late Directory dir;
+  setUp(() async => dir = await openTestDbs(fixture: false));
+
+  test('first launch: every story, narration and list of the seed, at its cursor, none of them "new"', () async {
+    expect(await dbApplySeed(jsonEncode(seed()), files()), isTrue);
+    final stories = await dbStories();
+    expect(stories.length, 8);
+    expect(stories.every((s) => s.targetFile && s.nativeFile && s.hasNative), isTrue);
+    expect(stories.any((s) => s.arrived), isFalse);
+    final st = await dbIndexState();
+    expect((st.cursor, st.newCount, st.unknownFormat), (seed()['cursor'], 0, false));
+    expect((await dbLists()).tags.length, 15);
+    for (final s in stories) {
+      expect(await dbParagraphs(s.id), isNotEmpty, reason: s.title);
+    }
+    // Every .tilla and every narration under ARQ-23's names.
+    final recs = (seed()['stories'] as List).cast<Map<String, dynamic>>();
+    expect(filesUnder(dir, 'stories'), {for (final r in recs) '${r['id']}/${r['lang']}/${r['sha256']}.tilla'});
+    expect(filesUnder(dir, 'audio'), {
+      for (final r in recs)
+        if ((r['opus_sha256'] as String).isNotEmpty) '${r['id']}/${r['lang']}/${r['opus_sha256']}.opus',
+    });
+  });
+
+  test('the same seed again, or an older one, changes nothing (an app update never goes back)', () async {
+    await dbApplySeed(jsonEncode(seed()), files());
+    final before = (await dbStories()).map((s) => s.title).toList();
+    expect(await dbApplySeed(jsonEncode(seed()), files()), isTrue);
+    expect(await dbApplySeed(olderSeed(6), files()), isTrue);
+    expect((await dbStories()).map((s) => s.title).toList(), before);
+    expect((await dbIndexState()).cursor, seed()['cursor']);
+  });
+
+  test('a newer seed after an app update goes in like a feed page: only the records above the cursor', () async {
+    await dbApplySeed(olderSeed(10), files());
+    expect((await dbStories()).length, 5);
+    expect((await dbIndexState()).cursor, 10);
+    await dbApplySeed(jsonEncode(seed()), files());
+    expect((await dbStories()).length, 8);
+    expect((await dbIndexState()).cursor, seed()['cursor']);
+    expect((await dbStories()).any((s) => s.arrived), isFalse);
+  });
+
+  test("a narration that isn't its sha256 isn't installed; its story still is", () async {
+    final f = files();
+    final key = f.keys.firstWhere((k) => k.startsWith('audio/'));
+    f[key] = Uint8List.fromList([...f[key]!.sublist(1), 0]);
+    expect(await dbApplySeed(jsonEncode(seed()), f), isFalse);
+    expect((await dbStories()).length, 8);
+    expect(filesUnder(dir, 'audio').length, f.keys.where((k) => k.startsWith('audio/')).length - 1);
+  });
+
+  test('a restart keeps what the seed installed: the sweep deletes only files the index does not name', () async {
+    await dbApplySeed(jsonEncode(seed()), files());
+    final stories = filesUnder(dir, 'stories'), audio = filesUnder(dir, 'audio');
+    File('${dir.path}/audio/stray/it/${'0' * 64}.opus')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('left by a crash');
+    await openTestDbs(fixture: false, dir: dir);
+    expect(filesUnder(dir, 'stories'), stories);
+    expect(filesUnder(dir, 'audio'), audio);
+  });
+}

@@ -1,7 +1,7 @@
-// Bundled content (OFF-10, OFF-11): on first launch, each package
-// `assets/content/<name>.db.gz` is decompressed into `<support>/content/` and the
-// `.db`'s sha256 is checked. The file only gets its final name after being
-// checked, so a `.db` that is present is always complete.
+// The bundled seed (OFF-10, OFF-11, ARQ-25): on first launch the dictionary in
+// `assets/seed/<flavor>/dict.db.gz` is decompressed into `<support>/content/`, checked by the
+// sha256 of the `.gz` and of the `.db`; the file only gets its final name after being checked,
+// so a `.db` that is present is always complete. The seed's stories go in through dbApplySeed.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -10,18 +10,24 @@ import 'package:flutter/services.dart';
 
 import 'db.dart';
 
-class ContentPackage {
-  const ContentPackage(this.name, this.version, this.gzSha256, this.dbSha256, this.dbSize);
-  final String name;
-  final String version;
-  final String gzSha256; // names the build in the bucket and in `state` (ARQ-24)
-  final String dbSha256;
-  final int dbSize;
+/// The seed this build ships (OFF-10, ARQ-14): `assets/seed/<flavor>/seed.json`, which
+/// `tool/fetch_content.dart` writes from `content.lock`.
+class Seed {
+  const Seed(this.flavor, this.json, this.cursor, this.dictGzSha, this.dictVersion, this.dictDbSha, this.dictDbSize, this.files);
+  final String flavor;
+  final String json; // seed.json as it is, for dbApplySeed
+  final int cursor;
+  final String dictGzSha; // names the build in the bucket and in `state` (ARQ-24)
+  final String dictVersion;
+  final String dictDbSha;
+  final int dictDbSize; // the space it takes unpacked (OFF-12)
+  final List<String> files; // `lists/…`, `stories/…`, `audio/…`, as dbApplySeed names them
 
-  String fileName() => '$name-$version.db';
+  String get dir => 'assets/seed/$flavor';
+  String dictFileName() => 'dict-$dictGzSha.db';
 }
 
-/// What startup needs to know: where the databases are, or why they aren't.
+/// What startup needs to know: where the dictionary is, or why it isn't.
 class ContentState {
   const ContentState({this.dictPath = '', this.missingBytes = 0, this.failed = false});
   final String dictPath;
@@ -30,51 +36,68 @@ class ContentState {
   bool get ready => dictPath.isNotEmpty;
 }
 
-Future<List<ContentPackage>> loadLock(AssetBundle bundle) async {
-  final m = jsonDecode(await bundle.loadString('assets/content/lock.json')) as Map<String, dynamic>;
-  return [
-    for (final MapEntry(key: name, value: p as Map<String, dynamic>) in m.entries)
-      ContentPackage(name, p['version'] as String, p['gz_sha256'] as String, p['db_sha256'] as String, p['db_size'] as int),
-  ];
+Future<Seed> loadSeed(AssetBundle bundle, String flavor) async {
+  final json = await bundle.loadString('assets/seed/$flavor/seed.json');
+  final m = jsonDecode(json) as Map<String, dynamic>;
+  final d = m['dict'] as Map<String, dynamic>;
+  return Seed(flavor, json, m['cursor'] as int, d['gz_sha256'] as String, d['version'] as String, d['db_sha256'] as String, d['db_size'] as int, [
+    for (final l in ['languages', 'genres', 'tags', 'authors']) 'lists/$l',
+    for (final r in (m['stories'] as List).cast<Map<String, dynamic>>()) ...[
+      'stories/${r['id']}.${r['lang']}.${r['sha256']}.tilla.gz',
+      if ((r['opus_sha256'] as String).isNotEmpty) 'audio/${r['id']}.${r['lang']}.${r['opus_sha256']}.opus',
+    ],
+  ]);
 }
 
-/// Packages not yet decompressed in `dir`.
-List<ContentPackage> missingPackages(Directory dir, List<ContentPackage> lock) =>
-    [for (final p in lock) if (!File('${dir.path}/${p.fileName()}').existsSync()) p];
+/// The seed's story, narration and list files, for dbApplySeed.
+Future<Map<String, Uint8List>> seedFiles(AssetBundle bundle, Seed seed) async => {
+      for (final f in seed.files) f: (await bundle.load('${seed.dir}/$f')).buffer.asUint8List(),
+    };
 
-/// Decompresses what is missing and deletes old versions. Runs off the UI isolate.
-Future<ContentState> prepareContent(AssetBundle bundle, Directory dir, List<ContentPackage> lock) async {
+/// Whether a build of `version` is newer than one of `than` (SemVer, numbers only).
+bool newerVersion(String version, String than) {
+  final a = [for (final x in version.split('.')) int.tryParse(x) ?? 0], b = [for (final x in than.split('.')) int.tryParse(x) ?? 0];
+  for (var i = 0; i < 3; i++) {
+    final x = i < a.length ? a[i] : 0, y = i < b.length ? b[i] : 0;
+    if (x != y) return x > y;
+  }
+  return false;
+}
+
+/// Unpacks the seed's `dict.db` into `dir` when it isn't there, checking the `.gz`'s sha256
+/// first (ARQ-11) and the database's after, and deletes older builds. Runs off the UI isolate.
+Future<ContentState> prepareContent(AssetBundle bundle, Directory dir, Seed seed) async {
   dir.createSync(recursive: true);
-  for (final p in missingPackages(dir, lock)) {
-    final gz = await bundle.load('assets/content/${p.name}.db.gz');
+  final target = '${dir.path}/${seed.dictFileName()}';
+  if (!File(target).existsSync()) {
+    final gz = await bundle.load('${seed.dir}/dict.db.gz');
     final bytes = TransferableTypedData.fromList([gz.buffer.asUint8List(gz.offsetInBytes, gz.lengthInBytes)]);
-    final target = '${dir.path}/${p.fileName()}';
-    final result = await Isolate.run(() => _inflate(bytes, target, p.dbSha256));
-    if (result == _Inflate.noSpace) return ContentState(missingBytes: p.dbSize);
+    final result = await Isolate.run(() => _inflate(bytes, target, seed.dictGzSha, seed.dictDbSha));
+    if (result == _Inflate.noSpace) return ContentState(missingBytes: seed.dictDbSize);
     if (result == _Inflate.failed) return const ContentState(failed: true);
   }
-  // Previous versions of the same package are removed right away (ARQ-24).
-  final keep = {for (final p in lock) p.fileName()};
+  // Earlier builds go right away (ARQ-24).
   for (final f in dir.listSync().whereType<File>()) {
-    final name = f.uri.pathSegments.last;
-    if (!keep.contains(name)) {
-      try {
-        f.deleteSync();
-      } catch (e) {
-        appLog('content: failed to delete $name: $e');
-      }
+    if (f.path == target) continue;
+    try {
+      f.deleteSync();
+    } catch (e) {
+      appLog('content: failed to delete ${f.path}: $e');
     }
   }
-  String path(String name) => '${dir.path}/${lock.firstWhere((p) => p.name == name).fileName()}';
-  return ContentState(dictPath: path('dict'));
+  return ContentState(dictPath: target);
 }
 
 enum _Inflate { ok, noSpace, failed }
 
-_Inflate _inflate(TransferableTypedData gz, String target, String sha) {
+_Inflate _inflate(TransferableTypedData gz, String target, String gzSha, String sha) {
   final part = File('$target.part');
   try {
     final input = gz.materialize().asUint8List();
+    if (sha256.convert(input).toString() != gzSha) {
+      appLog('content: sha256 mismatch for the bundled $target.gz');
+      return _Inflate.failed;
+    }
     final out = part.openSync(mode: FileMode.write);
     final digest = _DigestSink();
     final hash = sha256.startChunkedConversion(digest);

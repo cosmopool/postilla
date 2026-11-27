@@ -31,7 +31,7 @@ android {
         manifestPlaceholders["appName"] = "Postilla" // the launcher's name
     }
 
-    // `dev` carries the debug story fixture (assets/dev/, flavored in pubspec.yaml) and syncs
+    // `dev` carries staging's seed (assets/seed/dev/, flavored in pubspec.yaml) and syncs
     // from staging; `prod` is what ships. `dev` has its own id and name, so both install.
     flavorDimensions += "env"
     productFlavors {

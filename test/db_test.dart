@@ -30,10 +30,9 @@ void main() {
     final pinocchio = stories.firstWhere((s) => s.id.v == 'f16c1a4c-fbf8-4434-8c2e-1fc10ccf99a5');
     expect((pinocchio.work, pinocchio.part, pinocchio.adapted, pinocchio.license), ('Pinocchio', 1, true, 'public-domain'));
     expect(pinocchio.arrived, isTrue);
-    expect(stories.where((s) => !s.hasNative).length, 3);
+    // The real stories all have their Portuguese; two invented ones have none.
+    expect(stories.where((s) => !s.hasNative).map((s) => s.title).toSet(), {'Il tamburino sardo', 'La roba'});
     expect(stories.where((s) => s.arrived).length, 3);
-    // A non-empty index is never refilled.
-    expect(await dbLoadIndexFixture('{}'), isFalse);
   });
 
   test('index: lists and state', () async {
@@ -82,8 +81,10 @@ void main() {
     final binario = paras.expand((p) => [for (final w in p.words) p.it.substring(w.start, w.end)]).skipWhile((w) => w != 'binario');
     expect(binario.take(7), ['binario', 'è', 'quasi', 'vuoto', 'e', "l'aria", 'sa']);
 
-    // The index has no native translation of "Lettera da Trieste": the target alone.
+    // A native language the story isn't translated into: the target alone.
+    await dbSetLanguages(const LangId('it'), const LangId('en'));
     final trieste = await dbParagraphs(const StoryId('92bf590f-8a4d-4857-9701-68851b3e6e97'));
+    await dbSetLanguages(const LangId('it'), const LangId('pt-BR'));
     expect(trieste, isNotEmpty);
     expect(trieste.every((p) => p.pt.isEmpty && p.ptSents.isEmpty), isTrue);
 

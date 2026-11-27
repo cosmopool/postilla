@@ -1,8 +1,8 @@
-// Builds the debug-only fixture for the stories index (ARQ-23, ARQ-96) from the
-// Library book's catalogue (docs/design/book-biblioteca.html, the RAW block) and the
-// real stories staging publishes (test/fixtures/staging/, from tool/fetch_fixtures.dart).
-// The `dev` flavor loads it into an empty index on first launch, installs the real
-// stories' files from assets/dev/stories/, and syncs from staging's cursor on.
+// Builds the tests' invented catalogue (ARQ-93's one exception) from the Library book's
+// catalogue (docs/design/book-biblioteca.html, the RAW block): every story the book lists that
+// isn't a real one (test/fixtures/staging/), with the cases the real catalogue lacks: every level,
+// an unknown genre and tag, authors and licences, stories without a translation. The tests load it
+// on top of the production seed with dbLoadIndexFixture; the app never bundles it.
 //
 //   dart run tool/make_index_fixture.dart
 //
@@ -225,19 +225,15 @@ class Header {
   late final List<int> bands;
 }
 
-/// The real stories by Italian title key: each one's translations by language. Their files are
-/// copied flat into assets/dev/stories/, which the `dev` flavor bundles.
+/// The real stories (staging's, test/fixtures/staging/) by Italian title key: each one's
+/// translations by language, so the catalogue leaves them to the seed.
 Map<String, Map<String, Header>> readReal() {
   final out = <String, Map<String, Header>>{};
-  final assets = Directory('assets/dev/stories');
-  if (assets.existsSync()) assets.deleteSync(recursive: true);
-  assets.createSync(recursive: true);
   final byId = <String, Map<String, Header>>{};
   for (final f in Directory('$staging/files/stories').listSync(recursive: true).whereType<File>()) {
     final [id, lang, name] = f.uri.pathSegments.sublist(f.uri.pathSegments.length - 3);
     final sha = name.substring(0, 64);
     final file = '$id.$lang.$sha.tilla.gz';
-    f.copySync('${assets.path}/$file');
     final h = Header(file, sha, Uint8List.fromList(gzip.decode(f.readAsBytesSync())));
     (byId[id] ??= {})[lang] = h;
   }
@@ -247,11 +243,6 @@ Map<String, Map<String, Header>> readReal() {
   return out;
 }
 
-/// Staging's highest cursor when the fixtures were fetched: the fixture syncs on from it.
-int stagingCursor() {
-  final b = File('$staging/api/stories').readAsBytesSync();
-  return b.length < 70 ? 0 : ByteData.sublistView(b).getUint32(b.length - 4);
-}
 
 void main(List<String> args) {
   final html = File('docs/design/book-biblioteca.html').readAsStringSync();
@@ -284,7 +275,6 @@ void main(List<String> args) {
   final stories = <Map<String, Object>>[];
   final arrivals = <String>[];
   final usedReal = <String>{};
-  final files = <String>[]; // bundled real files, assets/dev/stories/<id>.<lang>.<sha256>.tilla.gz
   var row = 0;
   for (final line in rows) {
     final p = line.split('|');
@@ -292,7 +282,14 @@ void main(List<String> args) {
     final rt = real[titleKey(p[4])];
     final r = rt?['it'];
     final id = r?.id ?? uuidOf(p[4]);
-    if (r != null) usedReal.add(r.id);
+    if (r != null) {
+      // A real story comes from the seed, with its published header; the catalogue only marks
+      // it arrived when the book does.
+      usedReal.add(r.id);
+      if (flags.containsKey('N')) arrivals.add(id);
+      row++;
+      continue;
+    }
     final lv = r?.level ?? levels.indexOf(p[0]) + 1;
     final minutes = int.parse(p[1]);
     final words = r?.words ?? (minutes - 1) * wpm[lv - 1] + 1 + seed(id) % wpm[lv - 1];
@@ -309,28 +306,17 @@ void main(List<String> args) {
     // Coverage: the share of NVdB words drops with the level.
     final covered = (words * (0.97 - 0.03 * lv - (seed('$id:c') % 4) / 100)).floor();
     final b1 = (covered * 0.75).floor(), b2 = (covered * 0.17).floor(), b3 = covered - b1 - b2;
-    Map<String, Object> translation(String lang, int w, List<int> bands) {
-      // A real story's translation is the published one: its sha256 names its bundled file.
-      final h = rt?[lang];
-      if (h != null) {
-        files.add(h.file);
-        return {
-          'lang': lang, 'sha256': h.sha, 'title': h.title, 'subtitle': h.subtitle, 'words': h.words, //
-          'band_words': h.bands, 'audio_ms': h.audioMs, 'opus_sha256': h.opusSha, 'opus_size': h.opusSize,
-        };
-      }
-      return {
+    Map<String, Object> translation(String lang, int w, List<int> bands) => {
           'lang': lang,
           'sha256': hex('$id:$lang'),
-          'title': r?.title ?? p[4],
-          'subtitle': r?.subtitle ?? p[5],
+          'title': p[4],
+          'subtitle': p[5],
           'words': w,
           'band_words': bands,
           'audio_ms': lang == 'it' ? audioMs : 0,
           'opus_sha256': lang == 'it' && audioMs > 0 ? hex('$id:$lang:opus') : '',
           'opus_size': lang == 'it' ? audioMs * 3 : 0,
         };
-    }
 
     stories.add({
       'id': id,
@@ -360,14 +346,13 @@ void main(List<String> args) {
   }
 
   final out = {
-    'state': {'target': 'it', 'native': 'pt-BR', 'cursor': stagingCursor(), 'new_count': arrivals.length},
+    'state': {'new_count': arrivals.length},
     'lists': lists,
     'stories': stories,
     'arrivals': arrivals,
-    'files': files,
   };
-  File('assets/dev/index_fixture.json')
+  File('test/fixtures/index_fixture.json')
     ..createSync(recursive: true)
     ..writeAsStringSync('${const JsonEncoder.withIndent(' ').convert(out)}\n');
-  stdout.writeln('${stories.length} stories, ${usedReal.length} real, ${arrivals.length} arrived → assets/dev/index_fixture.json');
+  stdout.writeln('${stories.length} invented stories, ${usedReal.length} real ones left to the seed, ${arrivals.length} arrived → test/fixtures/index_fixture.json');
 }

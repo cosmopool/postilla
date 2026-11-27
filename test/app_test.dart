@@ -66,8 +66,8 @@ void main() {
     expect(find.text('Carlo Collodi'), findsOneWidget);
     expect(find.text('3:01'), findsOneWidget);
     expect(find.text('Chegou agora'), findsWidgets);
-    // Lettera da Trieste: no Portuguese translation (TRA-10).
-    await t.enterText(find.byType(TextField), 'lettera da trieste');
+    // La roba (an invented story): no Portuguese translation (TRA-10).
+    await t.enterText(find.byType(TextField), 'la roba');
     await settle(t);
     expect(find.text('Sem tradução'), findsOneWidget);
     // La nonna e il basilico: genre + the first 2 of 3 tags by id (cucina,

@@ -132,7 +132,7 @@ How to read:
 | ARQ-49, ARQ-70 | Failures go to the console. No `log` database. |
 | ARQ-51, ARQ-53 | No dotted underline. The batch's lemmas only serve taps. |
 | ARQ-64 | Only the NVdB band, for search suggestions and "Você quis dizer". No rank within the band. |
-| ARQ-93 | Tests use the seed pinned by the lock (ARQ-14). |
+| ARQ-93 | Tests use the seed pinned by the lock (ARQ-14), plus the invented catalogue in `test/fixtures/` for the cases the real one lacks. |
 | ARQ-94 | No CI. `dart analyze` and `flutter test` run on the machine. |
 
 ### Pipeline
@@ -159,8 +159,8 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-03 | done | |
 | OFF-04 | done | |
 | OFF-05 | done | Holds only because there is no network code yet. |
-| OFF-10 | partial | Only `dict.db` is bundled. No seed index, story files, narration, lists or cursor. |
-| OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
+| OFF-10 | done | Each flavor ships its seed: dictionary, every published story in `it` and `pt-BR` with its narration, the lists and the cursor (seed slice). |
+| OFF-11 | done | First launch unpacks the dictionary while "Preparando o dicionário" shows, then applies the seed; the first sync starts from its cursor (seed slice). |
 | OFF-12 | done | |
 | OFF-13 | done | |
 | OFF-20 | done | The Library syncs on cold start, tab return, back from the Reader and foreground: the feed, then the dictionary pointer, then the lists (dictionary slice). |
@@ -249,17 +249,17 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-07 | done | `dict.db`, `.tilla` (`lib/db/tilla.dart`), the feed and the four list bodies (`lib/db/sync.dart`), each read as its owner documents it (sync slice). |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
 | ARQ-10 | partial | Stories and the dictionary update apart: `.tilla` files per story (sync slice), `dict.db` from `dict/latest` (dictionary slice); no `.opus` yet (slice 4). |
-| ARQ-11 | partial | A downloaded `dict.db.gz` is checked by its sha256, then kept unpacked (dictionary slice); the bundled package is still checked by the `.db`'s sha (the seed, slice 3). |
+| ARQ-11 | done | `dict.db.gz` checked by the `.gz`'s sha256, bundled or downloaded, then kept unpacked; a `.tilla.gz` by its `.tilla`'s sha256 (seed slice). |
 | ARQ-12 | done | `meta.version`'s major decides whether a downloaded build is used (dictionary slice). |
 | ARQ-13 | done | One `dict` major (1) and one version of each format; anything else keeps what the app has and sets the OFF-26 flag; a rejected build isn't downloaded again (dictionary slice). |
-| ARQ-14 | partial | The lock pins packages from `../postilla-content/out`, not from the bucket. |
+| ARQ-14 | done | `content.lock` per flavor, `make seed` and `make fetch`, list bodies in `seed/<flavor>/` (seed slice). |
 | ARQ-15 | done | |
 | ARQ-20 | done | `dbSync` on the database isolate with `HttpClient`; a second trigger is dropped (sync slice). |
 | ARQ-21 | done | Same sha with its file present downloads nothing; the latest record of a story decides removal (sync slice). |
 | ARQ-22 | done | Cursor rule; a language switch mid-sync stops it before any write for the old pair; a sync that applies every record clears resync (sync slice). |
 | ARQ-23 | done | Apply and the cold-start sweep (`lib/db/sync.dart`); the dev fixture installs its real stories' files the same way (sync slice). `file` is filled by sync, but the Reader finds files by sha. |
 | ARQ-24 | done | `dict/latest`, a resumable download (`<files>/dict/<sha256>.db.gz.part`, Range), size and sha256, unpack, major check, live swap, the bundled copy deleted (dictionary slice). |
-| ARQ-25 | not started | |
+| ARQ-25 | done | `dbApplySeed` through the sync's apply, no arrivals; a newer seed applies like a feed page; a downloaded `dict.db` stays unless the seed's `meta.version` is higher (seed slice). |
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
 | ARQ-28 | not started | |
@@ -288,9 +288,9 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-90 | partial | The reader also reads the backend's golden `.tilla` files (`test/fixtures/golden/`, copied by `tool/fetch_fixtures.dart`), so both repos test the same bytes. Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
-| ARQ-93 | partial | The index comes from the dev fixture, not a seed. |
+| ARQ-93 | done | Tests apply the production seed; the invented catalogue is the written exception, test-only (seed slice). |
 | ARQ-95 | done | |
-| ARQ-96 | done | Temporary: goes away with the seed (ARQ-25). Its 8 real stories are staging's published files (`assets/dev/stories/`) with their real headers, at staging's cursor (16), so a `dev` install syncs on from staging. |
+| ARQ-96 | done | Both flavors stay, each with its own environment's seed; the invented fixture left the app (owner's call, 2026-11-27) (seed slice). |
 
 ### Next slices
 
@@ -305,7 +305,7 @@ In order. A slice moves its ids to `in progress` when it starts.
    - end-to-end against staging (done 2026-11-27: `test/live/staging_test.dart`, on demand with `flutter test --run-skipped -t live test/live/`; a fresh install and a `dev` install both sync and read every story; no device run: no Android emulator, and iOS has no `dev` scheme);
    - publish the 8 stories to production (done 2026-11-27: backend `v0.2.4` on both servers, the same 16 records on production as on staging; the R2 token rotation stays deferred, backend roadmap).
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13. Done 2026-11-27 (`dbSync`'s dictionary step, `test/dict_update_test.dart`); ARQ-11's check of the bundled `.gz` comes with the seed.
-3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93; retires the dev fixture and the flavors (ARQ-96).
+3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93, ARQ-96. Done 2026-11-27: both flavors ship their environment's seed; the invented catalogue is test-only. A `dev` install made before the seed keeps the old fixture's invented stories (a reinstall clears them).
 4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line.
 5. **Focus.** ACE-02.
 6. **Retire postilla-content's stories.** Its `stories/*.txt`, `src/stories.zig`, the `stories` command and `pack` entry, the `stories-v*` release tags, its `CONTRACT.md` sections, and the obsolete `docs/TILLA.md` and `docs/tilla.ksy` (the backend's `docs/tilla.md` replaced them). Left for later by the owner on 2026-11-27; that repo has uncommitted work of theirs in `docs/TILLA.md`.

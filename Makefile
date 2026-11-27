@@ -1,23 +1,23 @@
-# Comandos do app. O conteúdo vem de ../postilla-content (pipeline em Zig).
+# The app's commands. Content is each flavor's seed, pinned in content.lock (ARQ-14).
 #
-#   make test      testes do pipeline e do app (analyze + flutter test)
-#   make build     builds de release do Android e do iOS (sem assinatura)
-#   make content   regera os pacotes no postilla-content e copia para cá
+#   make seed      pins both seeds from the live environments (content.lock, seed/<flavor>/)
+#   make fetch     downloads and checks the pinned seeds into assets/seed/
+#   make test      the dictionary pipeline's tests and the app's (analyze + flutter test)
+#   make build     release builds for Android and iOS (unsigned)
 
 CONTENT ?= ../postilla-content
 
-.PHONY: all fetch content test test-content test-app analyze build build-ios build-android run clean
+.PHONY: all seed fetch test test-content test-app analyze build build-ios build-android run clean
 
 all: test
 
-# Copia os pacotes fixados no content.lock e confere o sha256.
+# Pins prod from production and dev from staging: the feed, dict/latest, the list bodies.
+seed:
+	dart run tool/make_seed.dart
+
+# Downloads exactly what content.lock pins, checking every sha256.
 fetch:
 	dart run tool/fetch_content.dart
-
-# Regera o dict. Se o sha256 mudar, atualize o content.lock com out/SHA256SUMS.
-content:
-	cd $(CONTENT) && zig build run -- dict && zig build run -- pack dict
-	$(MAKE) fetch
 
 test: test-content test-app
 
@@ -38,10 +38,11 @@ build-android: fetch
 build-ios: fetch
 	flutter build ios --release --no-codesign
 
-# The `dev` flavor (staging, the fixture) installs beside prod as com.kaiodelphino.postilla.dev.
+# The `dev` flavor (staging's seed, syncing from staging) installs beside prod as
+# com.kaiodelphino.postilla.dev.
 run: fetch
 	flutter run --flavor dev
 
 clean:
 	flutter clean
-	rm -rf assets/content
+	rm -rf assets/seed

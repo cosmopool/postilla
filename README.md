@@ -4,22 +4,14 @@ Histórias em italiano com dicionário monolíngue, offline. App Flutter (iOS e 
 
 ## Conteúdo
 
-O dicionário vem do repositório irmão `../postilla-content` (pipeline em Zig). O `content.lock` fixa versão e sha256 do pacote. As histórias vêm do `postilla-backend` pela sincronização (`.tilla` no bucket público); o flavor `dev` sincroniza com o staging e traz o fixture em `assets/dev/` (`dart run tool/make_index_fixture.dart`, a partir de `test/fixtures/staging/`, que `dart run tool/fetch_fixtures.dart` baixa).
+Cada flavor traz um seed fixado no `content.lock` (ARQ-14): o `prod`, de produção; o `dev`, do staging. O seed tem o dicionário, cada história publicada em `it` e `pt-BR` com a narração, as listas e o cursor do feed; na primeira abertura o app o aplica e a sincronização segue dali. O dicionário vem do `postilla-content` pelo bucket (`dict/latest`); as histórias, do `postilla-backend`.
 
 ```
-cd ../postilla-content
-zig build run -- fetch     # fontes em data/
-zig build run -- dict
-zig build run -- pack dict # out/dict-*.db.gz e out/SHA256SUMS
+make seed     # fixa os dois seeds a partir dos ambientes no ar (content.lock, seed/<flavor>/)
+make fetch    # baixa e confere o que o content.lock fixa, em assets/seed/
 ```
 
-Depois, aqui:
-
-```
-dart run tool/fetch_content.dart   # copia para assets/content/ e confere o sha256
-```
-
-Um pacote novo pede atualizar o `content.lock` com os valores de `out/SHA256SUMS`.
+`make seed` só quando o conteúdo publicado muda; o `content.lock` e o `seed/` vão para o git, o `assets/seed/` não. Os testes leem o seed de produção e, para os casos que o catálogo real não tem, o catálogo inventado em `test/fixtures/index_fixture.json` (`dart run tool/make_index_fixture.dart`).
 
 ## Rodar e testar
 
@@ -29,4 +21,4 @@ dart analyze
 flutter test
 ```
 
-Os testes usam os mesmos pacotes de `assets/content/` (ARQ-93): rode o `fetch_content` antes.
+Os testes usam o seed de produção de `assets/seed/prod/` (ARQ-93): rode o `make fetch` antes.

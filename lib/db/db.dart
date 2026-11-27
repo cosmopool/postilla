@@ -318,9 +318,27 @@ String _downloadedDict(String files) {
   return '';
 }
 
-/// Whether a downloaded dictionary build is on the device, so startup can skip unpacking the
-/// bundled one (ARQ-24).
-bool dictDownloaded(String filesPath) => _downloadedDict(filesPath).isNotEmpty;
+/// The `meta.version` of the dictionary build a sync downloaded, or '' when there is none
+/// (ARQ-24, ARQ-25: startup unpacks the seed's build only when it is newer).
+String downloadedDictVersion(String filesPath) {
+  final sha = _downloadedDict(filesPath);
+  if (sha.isEmpty) return '';
+  try {
+    final db = _openDict('$filesPath/dict/$sha.db');
+    final rs = db.select("SELECT value FROM meta WHERE key = 'version'");
+    db.close();
+    return rs.isEmpty ? '0' : rs.first['value'] as String;
+  } catch (e) {
+    appLog('content: downloaded dict: $e');
+    return '0';
+  }
+}
+
+/// Deletes the downloaded dictionary build, for a newer one in the seed (ARQ-25).
+void dropDownloadedDict(String filesPath) {
+  final sha = _downloadedDict(filesPath);
+  if (sha.isNotEmpty) File('$filesPath/dict/$sha.db').deleteSync();
+}
 
 /// Opens the databases on the isolate: `user.db` and the story index
 /// (`indexPath`, created on first open), plus `dict.db`: the build a sync downloaded into
@@ -620,30 +638,13 @@ Future<bool> dbSetLanguages(LangId target, LangId native) => _run((d) {
       return true;
     }, false);
 
-/// `dev` flavor only: fills an empty index from `assets/dev/index_fixture.json`
-/// (written by `tool/make_index_fixture.dart`) and installs the real stories' files it
-/// lists (`files`: `<id>.<lang>.<sha256>.tilla.gz` → its bytes), each checked against its
-/// sha256. Does nothing once the index has a story, so the fixture never overwrites what a
-/// sync brought; from then on sync carries on from the fixture's cursor. Returns whether
-/// it loaded.
-Future<bool> dbLoadIndexFixture(String json, {Map<String, Uint8List> files = const {}}) => _run((d) {
-      if (!_loadIndexFixture(d.index, json)) return false;
-      for (final MapEntry(key: name, value: gz) in files.entries) {
-        final [id, lang, sha, ...] = name.split('.');
-        final tilla = gzip.decode(gz);
-        if (sha256.convert(tilla).toString() != sha) {
-          appLog('fixture: $name: sha256 mismatch');
-          continue;
-        }
-        File('${d.files}/stories/$id/$lang/$sha.tilla')
-          ..parent.createSync(recursive: true)
-          ..writeAsBytesSync(tilla);
-      }
-      return true;
-    }, false);
+/// Tests only (ARQ-93's one exception): adds the invented catalogue in `json`
+/// (`test/fixtures/index_fixture.json`, written by `tool/make_index_fixture.dart`) to the index,
+/// on top of the seed: its stories, its extra list rows, its arrivals and new-stories count. The
+/// stories have no files, so they open on ReaderError. The app never calls it.
+Future<bool> dbLoadIndexFixture(String json) => _run((d) => _loadIndexFixture(d.index, json), false);
 
 bool _loadIndexFixture(Database index, String json) {
-  if (index.select('SELECT 1 FROM translation LIMIT 1').isNotEmpty) return false;
   final m = jsonDecode(json) as Map<String, dynamic>;
   index.execute('BEGIN');
   try {

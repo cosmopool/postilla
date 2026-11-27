@@ -1,7 +1,6 @@
 // Postilla: startup (bundled content, OFF-11), theme, Immersion and the shell with
 // the three v1 tabs (Library · Dictionary · Settings). Hand-rolled navigation
 // (ARQ-44): one Navigator per tab in an IndexedStack, and the root one for the Reader.
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -67,38 +66,33 @@ class _BootState extends State<_Boot> {
   Future<void> _start() async {
     setState(() => _state = null);
     final support = await getApplicationSupportDirectory();
-    final lock = await loadLock(rootBundle);
-    final bundled = lock.firstWhere((p) => p.name == 'dict');
-    // A build a sync downloaded replaces the bundled one (ARQ-24): nothing to unpack then.
+    // `dev` ships staging's seed and talks to staging, `prod` production's (ARQ-06, ARQ-96).
+    final dev = appFlavor == 'dev';
+    final seed = await loadSeed(rootBundle, dev ? 'dev' : 'prod');
+    // A build a sync downloaded stays unless the seed's is newer (ARQ-24, ARQ-25): then there
+    // is nothing to unpack.
+    final downloaded = downloadedDictVersion(support.path);
+    if (downloaded.isNotEmpty && newerVersion(seed.dictVersion, downloaded)) dropDownloadedDict(support.path);
     var state = const ContentState(dictPath: '-');
-    if (!dictDownloaded(support.path)) {
-      state = await prepareContent(rootBundle, Directory('${support.path}/content'), lock);
+    if (downloaded.isEmpty || newerVersion(seed.dictVersion, downloaded)) {
+      state = await prepareContent(rootBundle, Directory('${support.path}/content'), seed);
       if (!state.ready) {
         setState(() => _state = state);
         return;
       }
     }
-    // `dev` talks to staging, `prod` to production (ARQ-06).
-    final dev = appFlavor == 'dev';
     await dbOpen(
       userPath: '${support.path}/user.db',
       dictPath: state.dictPath,
-      dictSha: bundled.gzSha256,
+      dictSha: seed.dictGzSha,
       indexPath: '${support.path}/stories-index.db',
       filesPath: support.path,
       apiUrl: dev ? 'https://staging-api.postilla.kaiodelphino.com' : 'https://api.postilla.kaiodelphino.com',
       filesUrl: dev ? 'https://staging-content.postilla.kaiodelphino.com' : 'https://content.postilla.kaiodelphino.com',
     );
-    // The `dev` flavor fills an empty index from the fixture, which only it bundles, and then
-    // syncs like any install; `prod` starts empty and waits for sync (until the seed, ARQ-25).
-    if (dev) {
-      final json = await rootBundle.loadString('assets/dev/index_fixture.json');
-      final files = {
-        for (final f in ((jsonDecode(json) as Map<String, dynamic>)['files'] as List? ?? const []).cast<String>())
-          f: (await rootBundle.load('assets/dev/stories/$f')).buffer.asUint8List(),
-      };
-      await dbLoadIndexFixture(json, files: files);
-    }
+    // First launch, or an app update whose seed is newer: the seed goes in like a sync page
+    // (OFF-11, ARQ-25); the first sync starts from its cursor.
+    if ((await dbIndexState()).cursor < seed.cursor) await dbApplySeed(seed.json, await seedFiles(rootBundle, seed));
     await loadSettings();
     if (mounted) setState(() => _ready = true);
   }

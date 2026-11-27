@@ -21,4 +21,4 @@ dart analyze
 flutter test
 ```
 
-Os testes usam o seed de produção de `assets/seed/prod/` (ARQ-93): rode o `make fetch` antes.
+Os testes usam o seed de produção de `assets/seed/prod/` (ARQ-93): rode o `make fetch` antes. Os testes de integração (`test/`, `flutter test`) rodam no computador; os testes de dispositivo (`integration_test/`, `make test-device DEVICE=<id>`) rodam o app inteiro num simulador ou aparelho, com os canais nativos reais (ARQ-92).

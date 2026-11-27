@@ -27,8 +27,8 @@ test-content:
 test-app: fetch analyze
 	flutter test
 
-# On a simulator or device with the real platform channels: `make test-device DEVICE=<id>`
-# (`flutter devices` lists them). Narration's sound against the marked text (LEI-15).
+# Device tests (ARQ-92): integration_test/ on a simulator or phone, with the real platform
+# channels: `make test-device DEVICE=<id>` (`flutter devices` lists them).
 test-device: fetch
 	flutter test integration_test --flavor dev -d $(DEVICE)
 

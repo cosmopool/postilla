@@ -287,7 +287,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-73 (audio) | done | `postilla/audio`: Kotlin with Media3 ExoPlayer 1.11.1, Swift with AVAudioPlayer (Ogg Opus plays and seeks on macOS 26 and on the iOS 26.5 Simulator) (narration slice). |
 | ARQ-90 | partial | The reader also reads the backend's golden `.tilla` files (`test/fixtures/golden/`, copied by `tool/fetch_fixtures.dart`), so both repos test the same bytes. Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
-| ARQ-92 | done | |
+| ARQ-92 | done | Device tests in `integration_test/` (`make test-device`): narration's sound against the marked text, run on the iOS 26.5 Simulator 2026-11-27. |
 | ARQ-93 | done | Tests apply the production seed; the invented catalogue is the written exception, test-only (seed slice). |
 | ARQ-95 | done | |
 | ARQ-96 | done | Both flavors stay, each with its own environment's seed; the invented fixture left the app (owner's call, 2026-11-27) (seed slice). |

@@ -1,4 +1,5 @@
-// Narration against the real player (LEI-15, ARQ-28), on a simulator or device:
+// Device test (ARQ-92, testing rules): narration against the real player (LEI-15, ARQ-28), on a
+// simulator or phone:
 //
 //   flutter test integration_test/narration_test.dart --flavor dev -d <device>
 //

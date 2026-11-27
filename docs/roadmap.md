@@ -144,6 +144,168 @@ How to read:
 - From architecture section 10, everything goes in, except what is in v2 below.
 - Stories come from `postilla-backend`, not from the pipeline.
 
+### Progress
+
+What the app does today for each v1 id, judged against the spec as narrowed by "How it looks in v1". Status: `done` · `partial` (what's missing) · `in progress` (slice) · `not started`. Audit of 2026-11-27; every slice updates its rows in the commit that delivers them (AGENTS.md).
+
+Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 done, 16 partial, 11 not started; ARQ-02 and the pipeline live in `postilla-content`.
+
+#### Offline
+
+| Id | Status | Notes |
+|---|---|---|
+| OFF-01 | done | No network code, so nothing waits on it. The narration exception has nothing to apply to yet. |
+| OFF-02 | done | |
+| OFF-03 | done | |
+| OFF-04 | done | |
+| OFF-05 | done | Holds only because there is no network code yet. |
+| OFF-10 | partial | Only `dict.db` and `stories.db` are bundled. No seed index, narration, lists or cursor. |
+| OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
+| OFF-12 | done | |
+| OFF-13 | done | |
+| OFF-20 | not started | |
+| OFF-21 | not started | |
+| OFF-22 | not started | |
+| OFF-23 | not started | |
+| OFF-24 | partial | Status line, "Chegou agora" and the reset exist; only the fixture sets the count. |
+| OFF-25 | not started | |
+| OFF-26 | partial | The notice exists; nothing sets the unknown-format flag. |
+| OFF-27 | not started | |
+| OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
+| OFF-31 | done | |
+| OFF-33 | done | |
+| OFF-34 | partial | A fourth database, the bundled `stories.db`, still holds paragraph text; no story files beside the index. |
+
+#### Navigation
+
+| Id | Status | Notes |
+|---|---|---|
+| NAV-01..06 | done | |
+
+#### Library
+
+| Id | Status | Notes |
+|---|---|---|
+| BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. |
+| BIB-04..11 | done | |
+| BIB-12 | partial | The wait exists, but file presence is hard-coded, with no progress, and the text doesn't open by itself. |
+| BIB-13 | done | |
+| BIB-14 | done | |
+
+#### Reader
+
+| Id | Status | Notes |
+|---|---|---|
+| LEI-01 | partial | No narration transport in the dock. |
+| LEI-02..04 | done | |
+| LEI-05 | partial | No tap-to-jump in the narration; no double-tap guard. |
+| LEI-06 | done | |
+| LEI-08 | done | |
+| LEI-10..13 | done | LEI-13's narration line waits on LEI-14. |
+| LEI-14 | not started | |
+| LEI-15 | not started | |
+| LEI-16 | done | |
+
+#### Reader with translation
+
+| Id | Status | Notes |
+|---|---|---|
+| TRA-01..06 | done | |
+| TRA-07 | partial | Not resynced on a text size change or rotation. |
+| TRA-08..10 | done | TRA-08 pairs from `stories.db` until the `.tilla` reader. |
+
+#### Dictionary
+
+| Id | Status | Notes |
+|---|---|---|
+| DIC-01..11 | done | |
+
+#### Settings
+
+| Id | Status | Notes |
+|---|---|---|
+| AJU-01..04 | done | |
+| AJU-08 | partial | Picker and stored pair; no `GET /languages`, no resync. |
+
+#### Accessibility
+
+| Id | Status | Notes |
+|---|---|---|
+| ACE-01 | done | |
+| ACE-02 | not started | Focus isn't moved to back on push or restored on pop. |
+| ACE-03..06 | done | ACE-03 not checked on a device. |
+
+#### Architecture
+
+| Id | Status | Notes |
+|---|---|---|
+| ARQ-01 | done | |
+| ARQ-02 | other repo | `postilla-content`. |
+| ARQ-03 | done | |
+| ARQ-04 | not started | |
+| ARQ-06 | not started | |
+| ARQ-07 | partial | `dict.db` only; no feed, list or `.tilla` reader. |
+| ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
+| ARQ-10 | partial | Stories are one bundled `stories.db`, not `.tilla` + `.opus`. |
+| ARQ-11 | partial | Checks the sha of the `.db`, not of the `.gz`. |
+| ARQ-12 | partial | `meta.version` is read for display only. |
+| ARQ-13 | not started | |
+| ARQ-14 | partial | The lock pins packages from `../postilla-content/out`, not from the bucket. |
+| ARQ-15 | done | |
+| ARQ-20 | not started | |
+| ARQ-21 | not started | |
+| ARQ-22 | partial | Only the language switch (cursor 0, resync flag). |
+| ARQ-23 | partial | Schema only: `file` is empty; no files, apply or cold-start sweep. |
+| ARQ-24 | not started | |
+| ARQ-25 | not started | |
+| ARQ-26 | partial | `arrival`, delete on open, count reset; no apply adds to them. |
+| ARQ-27 | partial | `list` rows; no fetch. |
+| ARQ-28 | not started | |
+| ARQ-29 | partial | Only the flag shown in the status line; no parsing or 429 handling. |
+| ARQ-30..32 | done | |
+| ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
+| ARQ-36 | done | |
+| ARQ-38 | done | |
+| ARQ-39 | done | |
+| ARQ-40..42 | done | |
+| ARQ-44..46 | done | |
+| ARQ-47 | partial | Paragraph index and offsets are plain `int`s. |
+| ARQ-48 | done | |
+| ARQ-49 | done | |
+| ARQ-50 | not started | Spans are pre-made UTF-16 offsets in `stories.db`. |
+| ARQ-51 | done | |
+| ARQ-52 | partial | Paragraph tops are recomputed on each call and scanned linearly. |
+| ARQ-53 | done | |
+| ARQ-56 | done | |
+| ARQ-60 | done | |
+| ARQ-61 | done | |
+| ARQ-62 | partial | Falls back to lowercase, not to `form_norm` with the backend's generated table (handoff §5). |
+| ARQ-63..66 | done | |
+| ARQ-70 | done | |
+| ARQ-73 (audio) | not started | |
+| ARQ-90 | partial | No fake-server sync tests; one temporary database per file, not per test. |
+| ARQ-91 | done | |
+| ARQ-92 | done | |
+| ARQ-93 | partial | The index comes from the dev fixture, not a seed. |
+| ARQ-95 | done | |
+| ARQ-96 | done | Temporary: goes away with the seed (ARQ-25). |
+
+### Next slices
+
+In order. A slice moves its ids to `in progress` when it starts.
+
+1. **Sync and the `.tilla` reader.** OFF-20..27 (stories and lists), OFF-34, BIB-12, AJU-08, TRA-08, ARQ-04, ARQ-06, ARQ-07, ARQ-10, ARQ-20..23, ARQ-26, ARQ-27, ARQ-29, ARQ-50, ARQ-90. Plan of 2026-11-27:
+   - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
+   - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
+   - app: `.tilla` reader; the Reader reads paragraphs from `.tilla`, and `stories.db` and the `.txt` sources are retired; list bodies and base URLs; feed apply; sync on every Library visit;
+   - dev flavor always on staging, prod on production; the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
+   - sync tests against an in-process fake server serving committed published bytes.
+2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.
+3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93; retires the dev fixture and the flavors (ARQ-96).
+4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line.
+5. **Focus.** ACE-02.
+6. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
+
 ---
 
 ## v1.1

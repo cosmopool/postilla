@@ -27,6 +27,10 @@ Every branch a caller must handle multiplies codepaths; give callers one.
 - English only, everywhere: code, comments, logs, tests, docs, specs, commit messages. Exceptions: localization (user-facing Portuguese/Italian strings) and mocks.
 - After changing C code, run `make test` and fix every failure.
 - Always follow `.agents/rules/testing.md` when writing/editing/reviewing tests.
+- Track every feature in `docs/roadmap.md`, "Progress" and "Next slices":
+  - Before starting work, mark its ids `in progress` and name the slice in "Next slices".
+  - In the same commit as the code, move each id it delivers to `done`, or to `partial` with what's missing, and name the commit or slice.
+  - Anything left out, deferred or found along the way goes into "Next slices" (or a later version's table), never only into chat or a commit message.
 - Use /caveman-commit skill to generate every commit message
 
 ## Testing

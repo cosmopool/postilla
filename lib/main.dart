@@ -68,16 +68,22 @@ class _BootState extends State<_Boot> {
     setState(() => _state = null);
     final support = await getApplicationSupportDirectory();
     final lock = await loadLock(rootBundle);
-    final state = await prepareContent(rootBundle, Directory('${support.path}/content'), lock);
-    if (!state.ready) {
-      setState(() => _state = state);
-      return;
+    final bundled = lock.firstWhere((p) => p.name == 'dict');
+    // A build a sync downloaded replaces the bundled one (ARQ-24): nothing to unpack then.
+    var state = const ContentState(dictPath: '-');
+    if (!dictDownloaded(support.path)) {
+      state = await prepareContent(rootBundle, Directory('${support.path}/content'), lock);
+      if (!state.ready) {
+        setState(() => _state = state);
+        return;
+      }
     }
     // `dev` talks to staging, `prod` to production (ARQ-06).
     final dev = appFlavor == 'dev';
     await dbOpen(
       userPath: '${support.path}/user.db',
       dictPath: state.dictPath,
+      dictSha: bundled.gzSha256,
       indexPath: '${support.path}/stories-index.db',
       filesPath: support.path,
       apiUrl: dev ? 'https://staging-api.postilla.kaiodelphino.com' : 'https://api.postilla.kaiodelphino.com',

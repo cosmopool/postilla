@@ -266,9 +266,11 @@ class ContentInfo {
 
 /// What lives on the database isolate.
 class Dbs {
-  Dbs(this.user, this.dict, this.index, this.files, this.api, this.bucket, this.events);
+  Dbs(this.user, this.dict, this.dictSha, this.bundledDict, this.index, this.files, this.api, this.bucket, this.events);
   final Database user;
-  final Database dict;
+  Database dict; // swapped live for a newer build (ARQ-24)
+  String dictSha; // sha256 of the `.gz` the open `dict` came from
+  final String bundledDict; // the unpacked package's path, deleted once a download replaces it
   final Database index; // story index (ARQ-23), read-write
   final String files; // where `stories/<id>/<lang>/<sha256>.tilla` live (ARQ-23)
   final String api; // backend base URL, no trailing slash (ARQ-06)
@@ -291,15 +293,44 @@ SendPort? _port;
 /// Bumped whenever a sync writes the index: a story applied or removed, the lists, the
 /// state at its end (OFF-23). The Library reloads on it; a waiting Reader looks again.
 final indexChanged = ValueNotifier<int>(0);
+
+/// Bumped when a sync swaps in a newer `dict.db` (ARQ-24): an open story rebuilds its
+/// form → lemma batch; an entry already on screen keeps what it shows (OFF-23).
+final dictChanged = ValueNotifier<int>(0);
 ReceivePort? _events;
 
+/// What the database isolate starts with (`dbOpen`).
+class _Open {
+  const _Open(this.ready, this.events, this.userPath, this.dictPath, this.dictSha, this.indexPath, this.filesPath, this.apiUrl,
+      this.filesUrl);
+  final SendPort ready, events;
+  final String userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl;
+}
+
+/// The sha256 that names a downloaded build: `<files>/dict/<sha256>.db`, the only `.db` there.
+String _downloadedDict(String files) {
+  final dir = Directory('$files/dict');
+  if (!dir.existsSync()) return '';
+  for (final f in dir.listSync().whereType<File>()) {
+    final name = f.uri.pathSegments.last;
+    if (RegExp(r'^[0-9a-f]{64}\.db$').hasMatch(name)) return name.substring(0, 64);
+  }
+  return '';
+}
+
+/// Whether a downloaded dictionary build is on the device, so startup can skip unpacking the
+/// bundled one (ARQ-24).
+bool dictDownloaded(String filesPath) => _downloadedDict(filesPath).isNotEmpty;
+
 /// Opens the databases on the isolate: `user.db` and the story index
-/// (`indexPath`, created on first open), plus the already-decompressed package
-/// `dictPath`. Story files are read under `filesPath`; sync talks to `apiUrl` and
-/// downloads from `filesUrl` (ARQ-06).
+/// (`indexPath`, created on first open), plus `dict.db`: the build a sync downloaded into
+/// `<filesPath>/dict/` when there is one, else the already-decompressed package `dictPath`, whose
+/// `.gz` has the sha256 `dictSha` (ARQ-24). Story files are read under `filesPath`; sync talks to
+/// `apiUrl` and downloads from `filesUrl` (ARQ-06).
 Future<void> dbOpen({
   required String userPath,
   required String dictPath,
+  required String dictSha,
   required String indexPath,
   required String filesPath,
   required String apiUrl,
@@ -307,23 +338,31 @@ Future<void> dbOpen({
 }) async {
   final ready = ReceivePort();
   _events?.close();
-  final events = _events = ReceivePort()..listen((_) => indexChanged.value++);
-  await Isolate.spawn(_main, (ready.sendPort, events.sendPort, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl),
+  final events = _events = ReceivePort()
+    ..listen((msg) {
+      if (msg == 'dict') dictChanged.value++;
+      indexChanged.value++;
+    });
+  await Isolate.spawn(_main, _Open(ready.sendPort, events.sendPort, userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl),
       debugName: 'db');
   _port = await ready.first as SendPort;
 }
 
-void _main((SendPort, SendPort, String, String, String, String, String, String) args) {
-  final (ready, events, userPath, dictPath, indexPath, filesPath, apiUrl, filesUrl) = args;
-  final user = sqlite3.open(userPath);
+Database _openDict(String path) => sqlite3.open('file:$path?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
+
+void _main(_Open o) {
+  final user = sqlite3.open(o.userPath);
   _migrate(user, _migrations);
-  final index = sqlite3.open(indexPath);
+  final index = sqlite3.open(o.indexPath);
   _migrate(index, _indexMigrations);
-  final dict = sqlite3.open('file:$dictPath?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);
-  final dbs = Dbs(user, dict, index, filesPath, apiUrl, filesUrl, events);
+  final downloaded = _downloadedDict(o.filesPath);
+  final dict = _openDict(downloaded.isEmpty ? o.dictPath : '${o.filesPath}/dict/$downloaded.db');
+  final dbs = Dbs(user, dict, downloaded.isEmpty ? o.dictSha : downloaded, o.dictPath, index, o.filesPath, o.apiUrl, o.filesUrl,
+      o.events);
+  _setState(index, _stDict, dbs.dictSha);
   _sweep(dbs);
   final requests = ReceivePort();
-  ready.send(requests.sendPort);
+  o.ready.send(requests.sendPort);
   // A request may wait on the network (sync); its writes happen in one synchronous
   // transaction after the waits, so other requests run meanwhile and never see half of one.
   requests.listen((msg) async {
@@ -471,7 +510,8 @@ Future<bool> dbSettingSet(String key, Object? value) => _run((d) {
 
 /// `state` keys.
 const _stCursor = 'cursor', _stTarget = 'target', _stNative = 'native';
-const _stNewCount = 'new_count', _stUnknownFormat = 'unknown_format', _stResync = 'resync';
+const _stNewCount = 'new_count', _stUnknownFormat = 'unknown_format', _stResync = 'resync', _stDict = 'dict',
+    _stDictRejected = 'dict_rejected';
 
 IndexState _indexState(Database index) {
   final m = {for (final r in index.select('SELECT key, value FROM state')) r['key'] as String: r['value'] as String};

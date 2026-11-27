@@ -163,10 +163,10 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
 | OFF-12 | done | |
 | OFF-13 | done | |
-| OFF-20 | partial | The Library syncs on cold start, tab return, back from the Reader and foreground (`_visit`, `currentTab`); no dictionary pointer check (slice 2). |
-| OFF-21 | partial | Every `.tilla` is checked against its sha256 and the reader rules before use (sync slice); the dictionary (slice 2) and narration (slice 4) checks come with their slices. |
+| OFF-20 | done | The Library syncs on cold start, tab return, back from the Reader and foreground: the feed, then the dictionary pointer, then the lists (dictionary slice). |
+| OFF-21 | partial | Every `.tilla` against its sha256 and the reader rules (sync slice); the dictionary against its size and sha256 (dictionary slice); the narration with slice 4. |
 | OFF-22 | done | `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction (sync slice). |
-| OFF-23 | partial | Cards appear or change as each story applies (`indexChanged`); an open Reader keeps its version. The dictionary half comes with slice 2. |
+| OFF-23 | done | Cards appear or change as each story applies (`indexChanged`); a new `dict.db` swaps in between two queries, an open Reader looks its words up again (`dictChanged`) and keeps its text (dictionary slice). |
 | OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
 | OFF-25 | done | A `removed` record deletes the story's rows and files (sync slice). |
 | OFF-26 | done | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; a sync that meets none clears it (sync slice). No store link in v1 (see deviations). |
@@ -244,21 +244,21 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-01 | done | |
 | ARQ-02 | other repo | `postilla-content`. |
 | ARQ-03 | done | |
-| ARQ-04 | partial | `.tilla.gz` from `<bucket>/stories/…` (sync slice); `dict/…` with slice 2. |
+| ARQ-04 | done | `.tilla.gz` from `<bucket>/stories/…` (sync slice); `dict/latest` and `dict/<sha256>.db.gz` (dictionary slice). |
 | ARQ-06 | done | Built in, passed to `dbOpen`; `dev` uses staging's hosts, `prod` production's (sync slice). |
 | ARQ-07 | done | `dict.db`, `.tilla` (`lib/db/tilla.dart`), the feed and the four list bodies (`lib/db/sync.dart`), each read as its owner documents it (sync slice). |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
-| ARQ-10 | partial | Stories are `.tilla` files that `dbSync` downloads on their own (sync slice); no `.opus` yet (slice 4), and the dictionary doesn't update yet (slice 2). |
-| ARQ-11 | partial | Checks the sha of the `.db`, not of the `.gz`. |
-| ARQ-12 | partial | `meta.version` is read for display only. |
-| ARQ-13 | not started | |
+| ARQ-10 | partial | Stories and the dictionary update apart: `.tilla` files per story (sync slice), `dict.db` from `dict/latest` (dictionary slice); no `.opus` yet (slice 4). |
+| ARQ-11 | partial | A downloaded `dict.db.gz` is checked by its sha256, then kept unpacked (dictionary slice); the bundled package is still checked by the `.db`'s sha (the seed, slice 3). |
+| ARQ-12 | done | `meta.version`'s major decides whether a downloaded build is used (dictionary slice). |
+| ARQ-13 | done | One `dict` major (1) and one version of each format; anything else keeps what the app has and sets the OFF-26 flag; a rejected build isn't downloaded again (dictionary slice). |
 | ARQ-14 | partial | The lock pins packages from `../postilla-content/out`, not from the bucket. |
 | ARQ-15 | done | |
 | ARQ-20 | done | `dbSync` on the database isolate with `HttpClient`; a second trigger is dropped (sync slice). |
 | ARQ-21 | done | Same sha with its file present downloads nothing; the latest record of a story decides removal (sync slice). |
 | ARQ-22 | done | Cursor rule; a language switch mid-sync stops it before any write for the old pair; a sync that applies every record clears resync (sync slice). |
 | ARQ-23 | done | Apply and the cold-start sweep (`lib/db/sync.dart`); the dev fixture installs its real stories' files the same way (sync slice). `file` is filled by sync, but the Reader finds files by sha. |
-| ARQ-24 | not started | |
+| ARQ-24 | done | `dict/latest`, a resumable download (`<files>/dict/<sha256>.db.gz.part`, Range), size and sha256, unpack, major check, live swap, the bundled copy deleted (dictionary slice). |
 | ARQ-25 | not started | |
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
@@ -304,7 +304,7 @@ In order. A slice moves its ids to `in progress` when it starts.
    - sync tests against an in-process fake server serving committed published bytes (done);
    - end-to-end against staging (done 2026-11-27: `test/live/staging_test.dart`, on demand with `flutter test --run-skipped -t live test/live/`; a fresh install and a `dev` install both sync and read every story; no device run: no Android emulator, and iOS has no `dev` scheme);
    - publish the 8 stories to production (done 2026-11-27: backend `v0.2.4` on both servers, the same 16 records on production as on staging; the R2 token rotation stays deferred, backend roadmap).
-2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.
+2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13. Done 2026-11-27 (`dbSync`'s dictionary step, `test/dict_update_test.dart`); ARQ-11's check of the bundled `.gz` comes with the seed.
 3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93; retires the dev fixture and the flavors (ARQ-96).
 4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line.
 5. **Focus.** ACE-02.

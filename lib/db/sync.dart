@@ -409,13 +409,143 @@ Future<bool> _sync(Dbs d) async {
     d.events.send(null); // its card appears or changes now (OFF-23)
   }
 
+  // Then the dictionary pointer (OFF-20), then the lists.
   var unknown = false;
+  final dict = await _updateDict(d);
+  if (dict == _Format.unknown) {
+    _setState(d.index, _stUnknownFormat, 1);
+    unknown = true;
+  }
   if (recs.isNotEmpty) {
     final lists = await _refreshLists(d);
-    unknown = lists == _Format.unknown;
+    unknown = unknown || lists == _Format.unknown;
     changed = changed || lists == _Format.ok;
   }
   if (!unknown) _setState(d.index, _stUnknownFormat, 0);
   if (allApplied && stillPair()) _setState(d.index, _stResync, 0);
   return changed;
+}
+
+// ---------------------------------------------------------------- the dictionary
+
+/// The `dict.db` major this app reads (ARQ-13): a build of another major is not used.
+const _dictMajor = 1;
+
+/// Streams `url` onto `part`, resuming with `Range` from the bytes it already has. A cut
+/// connection keeps what arrived, for the next sync to resume. True when the body was read to
+/// its end.
+Future<bool> _download(Dbs d, String url, File part) async {
+  final have = part.existsSync() ? part.lengthSync() : 0;
+  IOSink? out;
+  try {
+    final req = await d.http.getUrl(Uri.parse(url));
+    if (have > 0) req.headers.set('range', 'bytes=$have-');
+    final res = await req.close();
+    if (res.statusCode != 200 && res.statusCode != 206) {
+      await res.drain<void>();
+      appLog('sync: $url → ${res.statusCode}');
+      return false;
+    }
+    // A 200 to a Range request is the whole file again.
+    out = part.openWrite(mode: res.statusCode == 206 ? FileMode.append : FileMode.write);
+    await out.addStream(res);
+    return true;
+  } catch (e) {
+    appLog('sync: $url: $e');
+    return false;
+  } finally {
+    try {
+      await out?.close();
+    } catch (_) {}
+  }
+}
+
+/// Checks `dict/latest` and, for a new build, downloads it, checks its size and sha256, unpacks
+/// it, checks its major, and swaps it in between two queries (ARQ-24). Returns `unknown` for a
+/// major this app doesn't read, `broken` when it couldn't finish (the next sync tries again).
+Future<_Format> _updateDict(Dbs d) async {
+  final latest = await _get(d, '${d.bucket}/dict/latest', backend: false);
+  if (latest.status != 200) return _Format.ok; // no pointer to follow: the current build stays
+  final m = RegExp(r'^([0-9a-f]{64}) ([0-9]{1,12})\n?$').firstMatch(latin1.decode(latest.body));
+  if (m == null) {
+    appLog('sync: dict/latest is not "<sha256> <size>"');
+    return _Format.broken;
+  }
+  final sha = m.group(1)!, size = int.parse(m.group(2)!);
+  if (sha == d.dictSha) return _Format.ok;
+  if (_stateOf(d.index, _stDictRejected) == sha) return _Format.unknown;
+
+  final dir = Directory('${d.files}/dict')..createSync(recursive: true);
+  final part = File('${dir.path}/$sha.db.gz.part');
+  for (final f in dir.listSync().whereType<File>()) {
+    if (f.path.endsWith('.part') && f.path != part.path) _deleteQuietly(f); // an older build's
+  }
+  if (part.existsSync() && part.lengthSync() > size) _deleteQuietly(part);
+  if (!part.existsSync() || part.lengthSync() < size) {
+    // Cut short: what arrived stays for the next sync to resume.
+    if (!await _download(d, '${d.bucket}/dict/$sha.db.gz', part)) return _Format.broken;
+  }
+  if (part.lengthSync() != size) {
+    // A whole answer of the wrong size is the wrong file (OFF-21): download it afresh.
+    appLog('sync: dict/$sha.db.gz is ${part.lengthSync()} bytes, not $size');
+    _deleteQuietly(part);
+    return _Format.broken;
+  }
+  if ((await sha256.bind(part.openRead()).first).toString() != sha) {
+    appLog('sync: dict/$sha.db.gz: sha256 mismatch');
+    _deleteQuietly(part);
+    return _Format.broken;
+  }
+
+  final staging = File('${dir.path}/$sha.db.staging');
+  try {
+    await part.openRead().transform(gzip.decoder).pipe(staging.openWrite());
+  } catch (e) {
+    // Not gzip, or no space (OFF-12's ~90 MB): the next sync tries again.
+    appLog('sync: dict/$sha.db.gz: $e');
+    _deleteQuietly(staging);
+    return _Format.broken;
+  }
+  var version = '';
+  try {
+    final probe = _openDict(staging.path);
+    final rs = probe.select("SELECT value FROM meta WHERE key = 'version'");
+    version = rs.isEmpty ? '' : rs.first['value'] as String;
+    probe.close();
+  } catch (e) {
+    appLog('sync: dict/$sha.db.gz: not a dictionary: $e');
+  }
+  if (int.tryParse(version.split('.').first) != _dictMajor) {
+    appLog('sync: dict $version: this app reads major $_dictMajor');
+    _deleteQuietly(staging);
+    _deleteQuietly(part);
+    if (version.isEmpty) return _Format.broken;
+    _setState(d.index, _stDictRejected, sha); // not downloaded again on every sync
+    return _Format.unknown;
+  }
+  final target = File('${dir.path}/$sha.db');
+  staging.renameSync(target.path);
+  _deleteQuietly(part);
+
+  // The swap, with no wait in it: no query runs between the close and the open (OFF-23).
+  final old = d.dict, oldSha = d.dictSha;
+  d.dict = _openDict(target.path);
+  d.dictSha = sha;
+  d.trie = null; // "Did you mean" rebuilds on next use (ARQ-66)
+  old.close();
+  _setState(d.index, _stDict, sha);
+  final previous = File('${dir.path}/$oldSha.db');
+  if (previous.existsSync()) {
+    _deleteQuietly(previous);
+  } else if (d.bundledDict.startsWith('${d.files}/')) {
+    _deleteQuietly(File(d.bundledDict)); // the unpacked package, now replaced
+  }
+  d.events.send('dict');
+  appLog('sync: dict $version ($sha) in use');
+  return _Format.ok;
+}
+
+String _stateOf(Database index, String key) {
+  final rs = index.select('SELECT value FROM state WHERE key = ?', [key]);
+  return rs.isEmpty ? '' : rs.first['value'] as String;
 }

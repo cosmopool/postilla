@@ -44,6 +44,16 @@ class FakeServer {
   /// Every `since` the feed was asked for, in order.
   final sinces = <int>[];
 
+  /// Files served from memory by path (`/files/dict/<sha>.db.gz`), beside the fixtures.
+  final objects = <String, List<int>>{};
+
+  /// One-time cuts by path: the next answer sends this many bytes of its body, under a
+  /// content-length for all of it, then drops the connection.
+  final cut = <String, int>{};
+
+  /// The `Range` header of every request that had one, by path.
+  final ranges = <String, List<String>>{};
+
   static Uint8List feedBody(Iterable<Uint8List> records, {int version = 1}) {
     final list = records.toList();
     final b = BytesBuilder()
@@ -85,7 +95,15 @@ class FakeServer {
       a = ok(feedBody(feed.where((r) => cursorOf(r) > since && langs.contains(langOf(r)))));
     } else {
       final f = File('test/fixtures/staging$path');
-      a = f.existsSync() ? ok(f.readAsBytesSync()) : (status: 404, body: 'no such key\n'.codeUnits, headers: const {});
+      final body = objects[path] ?? (f.existsSync() ? f.readAsBytesSync() : null);
+      a = body == null ? (status: 404, body: 'no such key\n'.codeUnits, headers: const <String, String>{}) : ok(body);
+      // `Range: bytes=<from>-`, as R2 answers it: 206 with the rest.
+      final range = req.headers.value('range');
+      if (range != null) (ranges[path] ??= []).add(range);
+      final from = range == null ? null : int.tryParse(RegExp(r'^bytes=(\d+)-$').firstMatch(range)?.group(1) ?? '');
+      if (body != null && from != null && from < body.length) {
+        a = (status: 206, body: body.sublist(from), headers: {'content-range': 'bytes $from-${body.length - 1}/${body.length}'});
+      }
     }
     if (a == null) {
       (await req.response.detachSocket(writeHeaders: false)).destroy();
@@ -93,6 +111,15 @@ class FakeServer {
     }
     req.response.statusCode = a.status;
     a.headers.forEach(req.response.headers.set);
+    final n = cut.remove(path);
+    if (n != null && n < a.body.length) {
+      req.response.contentLength = a.body.length;
+      final socket = await req.response.detachSocket(); // writes the head, content-length for all of it
+      socket.add(a.body.sublist(0, n));
+      await socket.flush();
+      socket.destroy();
+      return;
+    }
     req.response.add(a.body);
     await req.response.close();
   }

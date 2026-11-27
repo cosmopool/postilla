@@ -119,19 +119,28 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     dbArrivalOpened(widget.story.id); // "Chegou agora" goes away (ARQ-26)
     _load();
     indexChanged.addListener(_recheck);
+    dictChanged.addListener(_relookup);
     _itScroll.addListener(_onItScroll);
     _open.addListener(() => setState(() {}));
   }
 
+  /// Every target-language word of `paras`, as written: the keys of the lemma batch (ARQ-53).
+  static List<String> _forms(List<Paragraph> paras) => {
+        for (final p in paras)
+          for (final w in p.words) p.it.substring(w.start, w.end),
+      }.toList();
+
+  /// A newer `dict.db` came in (ARQ-24): the batch is looked up again; the text stays as it
+  /// was opened, and an entry already on screen keeps what it shows (OFF-23).
+  Future<void> _relookup() async {
+    if (_paras.isEmpty) return;
+    final lemmas = await dbLemmasOf(_forms(_paras));
+    if (mounted) setState(() => _lemmas = lemmas);
+  }
+
   Future<void> _load() async {
     final paras = await dbParagraphs(widget.story.id);
-    final forms = <String>{};
-    for (final p in paras) {
-      for (final w in p.words) {
-        forms.add(p.it.substring(w.start, w.end));
-      }
-    }
-    final lemmas = await dbLemmasOf(forms.toList());
+    final lemmas = await dbLemmasOf(_forms(paras));
     if (paras.isEmpty) appLog('reader: story ${widget.story.id.v} has no text');
     if (!mounted) return;
     setState(() {
@@ -164,6 +173,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     indexChanged.removeListener(_recheck);
+    dictChanged.removeListener(_relookup);
     _open.dispose();
     _snap.dispose();
     _itScroll.dispose();

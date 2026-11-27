@@ -11,9 +11,10 @@ import 'package:flutter/services.dart';
 import 'db.dart';
 
 class ContentPackage {
-  const ContentPackage(this.name, this.version, this.dbSha256, this.dbSize);
+  const ContentPackage(this.name, this.version, this.gzSha256, this.dbSha256, this.dbSize);
   final String name;
   final String version;
+  final String gzSha256; // names the build in the bucket and in `state` (ARQ-24)
   final String dbSha256;
   final int dbSize;
 
@@ -33,7 +34,7 @@ Future<List<ContentPackage>> loadLock(AssetBundle bundle) async {
   final m = jsonDecode(await bundle.loadString('assets/content/lock.json')) as Map<String, dynamic>;
   return [
     for (final MapEntry(key: name, value: p as Map<String, dynamic>) in m.entries)
-      ContentPackage(name, p['version'] as String, p['db_sha256'] as String, p['db_size'] as int),
+      ContentPackage(name, p['version'] as String, p['gz_sha256'] as String, p['db_sha256'] as String, p['db_size'] as int),
   ];
 }
 

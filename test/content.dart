@@ -35,6 +35,7 @@ Future<Directory> openTestDbs({
   await dbOpen(
     userPath: '${run.path}/user.db',
     dictPath: _inflate('dict', cache),
+    dictSha: ((jsonDecode(File('assets/content/lock.json').readAsStringSync()) as Map<String, dynamic>)['dict'] as Map<String, dynamic>)['gz_sha256'] as String,
     indexPath: '${run.path}/stories-index.db',
     filesPath: run.path,
     apiUrl: api,

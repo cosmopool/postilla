@@ -69,11 +69,11 @@ void main() {
     expect((await dbLists()).tags.length, 15);
   });
 
-  test('nothing new: one feed call, no file, no list', () async {
+  test('nothing new: one feed call and the dictionary pointer, no file, no list', () async {
     await dbSync();
     server.hits.clear();
     expect(await dbSync(), isFalse);
-    expect(server.hits, ['/api/stories']);
+    expect(server.hits, ['/api/stories', '/files/dict/latest']);
     expect(server.sinces.last, 16);
   });
 
@@ -85,7 +85,7 @@ void main() {
     expect((await dbIndexState()).resync, isTrue);
     server.hits.clear();
     await dbSync();
-    expect(server.hits.where((h) => h.startsWith('/files/')), isEmpty);
+    expect(server.hits.where((h) => h.startsWith('/files/stories/')), isEmpty);
     final st = await dbIndexState();
     expect((st.cursor, st.newCount, st.resync), (16, 0, false));
   });

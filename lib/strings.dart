@@ -95,6 +95,13 @@ abstract class UiStrings {
   String get closeReading;
   String get showTranslation;
   String get hideTranslation;
+  // narration (LEI-15)
+  String get narrationGroup;
+  String get previousSentence;
+  String get playFromHere;
+  String get pauseNarration;
+  String get resumeNarration;
+  String get listenAgain;
   String get translationOpened;
   String get translationClosed;
   String get italian;
@@ -160,6 +167,7 @@ abstract class UiStrings {
   String get noTranslation;
   String get arrivedNow;
   String narration(int ms);
+  String narrationLength(String clock); // the colophon's, once the audio is on the device (LEI-13)
   String moreTags(int n);
   // slice 3
   String get adapted;
@@ -288,6 +296,18 @@ class UiPortuguese implements UiStrings {
   String get closeReading => 'Fechar ajustes';
   @override
   String get showTranslation => 'Mostrar tradução';
+  @override
+  String get narrationGroup => 'Narração';
+  @override
+  String get previousSentence => 'Frase anterior';
+  @override
+  String get playFromHere => 'Ouvir narração a partir daqui';
+  @override
+  String get pauseNarration => 'Pausar narração';
+  @override
+  String get resumeNarration => 'Continuar narração';
+  @override
+  String get listenAgain => 'Ouvir de novo';
   @override
   String get hideTranslation => 'Ocultar tradução';
   @override
@@ -422,6 +442,8 @@ class UiPortuguese implements UiStrings {
   String get arrivedNow => 'Chegou agora';
   @override
   String narration(int ms) => 'narração de ${ms ~/ 60000} min ${ms ~/ 1000 % 60} s';
+  @override
+  String narrationLength(String clock) => 'narração de $clock';
   @override
   String moreTags(int n) => 'e mais $n';
   // slice 3
@@ -614,6 +636,18 @@ class UiItalian implements UiStrings {
   @override
   String get showTranslation => 'Mostra traduzione';
   @override
+  String get narrationGroup => 'Narrazione';
+  @override
+  String get previousSentence => 'Frase precedente';
+  @override
+  String get playFromHere => 'Ascolta la narrazione da qui';
+  @override
+  String get pauseNarration => 'Metti in pausa la narrazione';
+  @override
+  String get resumeNarration => 'Riprendi la narrazione';
+  @override
+  String get listenAgain => 'Riascolta';
+  @override
   String get hideTranslation => 'Nascondi traduzione';
   @override
   String get translationOpened => 'Traduzione aperta. Italiano sopra, portoghese sotto.';
@@ -747,6 +781,8 @@ class UiItalian implements UiStrings {
   String get arrivedNow => 'Appena arrivata';
   @override
   String narration(int ms) => 'narrazione di ${ms ~/ 60000} min ${ms ~/ 1000 % 60} s';
+  @override
+  String narrationLength(String clock) => 'narrazione di $clock';
   @override
   String moreTags(int n) => 'e altri $n';
   // slice 3

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
@@ -17,6 +18,7 @@ import '../strings.dart';
 import '../ui/icons.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'narration.dart';
 import 'paragraph.dart';
 import 'titlepage.dart';
 
@@ -76,7 +78,7 @@ class ReaderPage extends StatefulWidget {
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
-class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
+class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, WidgetsBindingObserver {
   List<Paragraph> _paras = const [];
   Map<String, List<EntryRef>> _lemmas = const {};
   bool _loaded = false;
@@ -95,7 +97,16 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   late final AnimationController _snap = AnimationController(vsync: this, duration: Motion.base);
   double _ratio = 0.5; // Italian's share
   bool _dragging = false;
-  int _actP = -1, _actS = -1; // active sentence
+  int _actP = -1, _actS = -1; // active sentence (TRA-05), and the sentence narration marks (LEI-15)
+
+  // Narration (LEI-14, LEI-15)
+  final _narration = Narration();
+  bool _audio = false; // the narration is on the device and loaded: the transport shows
+  bool _playing = false;
+  bool _following = false; // the text scrolls to the marked sentence; a manual scroll stops it
+  int _cur = -1; // the marked sentence, in reading order; -1 before the first Play
+  List<int> _starts = const []; // every sentence's start_ms, in reading order
+  List<(int, int)> _order = const []; // every sentence's (paragraph, sentence), in reading order
   ({int p, int s, bool pt})? _pressedSentence;
   int _leader = 0; // 0 Italian · 1 Portuguese
   bool _syncing = false;
@@ -120,6 +131,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     _load();
     indexChanged.addListener(_recheck);
     dictChanged.addListener(_relookup);
+    narrationReady.addListener(_prepareNarration);
+    WidgetsBinding.instance.addObserver(this);
     _itScroll.addListener(_onItScroll);
     _open.addListener(() => setState(() {}));
   }
@@ -152,6 +165,93 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     });
     // The first-read hint shows once (LEI-11).
     WidgetsBinding.instance.addPostFrameCallback((_) => markHintSeen('reader'));
+    _prepareNarration();
+  }
+
+  // ---------------------------------------------------------------- narration
+
+  /// A narrated story's audio, when it is on the device (LEI-14): loads it and shows the
+  /// transport, whole. When it isn't, the download runs and `narrationReady` calls this again;
+  /// until then nothing shows narration.
+  Future<void> _prepareNarration() async {
+    if (_audio || _story.audioMs == 0 || _paras.isEmpty || _paras.first.times.isEmpty) return;
+    final path = await dbNarration(widget.story.id);
+    if (path.isEmpty || !mounted || _audio) return;
+    if (await _narration.load(path) <= 0 || !mounted) return;
+    _narration.listen(_onPosition);
+    setState(() {
+      _order = [
+        for (var p = 0; p < _paras.length; p++)
+          for (var s = 0; s < _paras[p].times.length; s++) (p, s),
+      ];
+      _starts = [for (final (p, s) in _order) _paras[p].times[s].$1];
+      _audio = true;
+    });
+  }
+
+  /// The player's position: the sentence it reads is marked while it plays (LEI-15).
+  void _onPosition(int ms, bool playing, bool ended) {
+    if (!mounted) return;
+    if (playing != _playing) setState(() => _playing = playing);
+    if (!playing) return;
+    final g = sentenceAt(_starts, ms);
+    if (g >= 0 && g != _cur) _mark(g);
+  }
+
+  /// Marks sentence `g` (TRA-05's look, both halves) and, while following, scrolls to it.
+  void _mark(int g) {
+    final (p, s) = _order[g];
+    setState(() {
+      _cur = g;
+      _actP = p;
+      _actS = s;
+    });
+    if (!_following) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reveal(0, p, s);
+      if (_split) _reveal(1, p, s);
+    });
+  }
+
+  /// Plays from the start of sentence `g`, following it.
+  Future<void> _playFrom(int g) async {
+    _following = true;
+    _mark(g);
+    await _narration.seek(_starts[g]);
+    await _narration.play();
+  }
+
+  /// Play ↔ Pause. The first Play starts at the paragraph at the top of the screen; after a
+  /// pause, Play resumes there and scrolls back to the mark (§11 #35).
+  void _togglePlay() {
+    if (_playing) {
+      _narration.pause();
+      return;
+    }
+    if (_cur < 0) {
+      final g = _order.indexWhere((o) => o.$1 >= _focusPara);
+      _playFrom(g < 0 ? 0 : g);
+      return;
+    }
+    _following = true;
+    _mark(_cur);
+    _narration.play();
+  }
+
+  /// During playback, a tap outside a word jumps to that sentence (LEI-05, LEI-15); in the split
+  /// view the same tap marks the pair.
+  bool _jumpTo(int p, int s) {
+    if (!_audio || !_playing || s < 0) return false;
+    final g = _order.indexOf((p, s));
+    if (g < 0) return false;
+    _playFrom(g);
+    return true;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The app leaving the foreground pauses (LEI-15, §11 #31).
+    if (state != AppLifecycleState.resumed && _playing) _narration.pause();
   }
 
   /// While it waits (BIB-12), a sync that wrote the index may have brought the files: the
@@ -174,6 +274,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   void dispose() {
     indexChanged.removeListener(_recheck);
     dictChanged.removeListener(_relookup);
+    narrationReady.removeListener(_prepareNarration);
+    WidgetsBinding.instance.removeObserver(this);
+    _narration.dispose(); // leaving the Reader stops playback (LEI-15)
     _open.dispose();
     _snap.dispose();
     _itScroll.dispose();
@@ -187,6 +290,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   // ---------------------------------------------------------------- scroll and sync
 
   void _onItScroll() {
+    // A manual scroll stops the following until the next Play or transport button (LEI-15).
+    if (_following && !_syncing && _itScroll.position.userScrollDirection != ScrollDirection.idle) _following = false;
     final title = _titleKey.currentContext?.findRenderObject() as RenderBox?;
     final off = title != null && _itScroll.offset > title.size.height + 40;
     final focus = _paraAtLine(_itCol, _itKeys, _itScroll);
@@ -280,7 +385,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     final w = box.wordAt(pos, exact: _split);
     if (w >= 0) {
       _openWord(p, w, w);
-    } else if (_split) {
+    } else if (!_jumpTo(p, box.sentenceAt(pos)) && _split) {
       _toggleSentence(p, box.sentenceAt(pos), fromPt: false);
     }
   }
@@ -289,7 +394,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     final box = _box(_ptKeys, p);
     _cancel();
     if (box == null) return;
-    _toggleSentence(p, box.sentenceAt(pos), fromPt: true);
+    if (!_jumpTo(p, box.sentenceAt(pos))) _toggleSentence(p, box.sentenceAt(pos), fromPt: true);
   }
 
   /// One active sentence at a time; tapping again deselects (TRA-05). If the pair is
@@ -379,6 +484,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
 
   /// Highlights and, after 150 ms, pushes the entry, the choice page or the notice.
   Future<void> _openWord(int p, int s, int e) async {
+    // A tap on a word pauses the narration and opens the entry (LEI-15).
+    if (_playing) _narration.pause();
     final para = _paras[p];
     setState(() {
       _selP = p;
@@ -706,7 +813,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                             story: story,
                             meta: meta,
                             split: split,
-                            below: Colophon(story: story, lists: widget.lists),
+                            below: Colophon(story: story, lists: widget.lists, narrated: _audio),
                           ),
                         ),
                         if (!_hintSeenAtOpen)
@@ -738,7 +845,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                                   selEnd: _selP == i ? _selE : -1,
                                   handles: _handles && _selP == i,
                                   pressedWord: _pressed?.p == i ? _pressed!.w : -1,
-                                  sentence: split && _actP == i ? _actS : -1,
+                                  sentence: (split || _cur >= 0) && _actP == i ? _actS : -1,
                                   pressedSentence: _pressedSentence != null && !_pressedSentence!.pt && _pressedSentence!.p == i
                                       ? _pressedSentence!.s
                                       : -1,
@@ -988,10 +1095,30 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
     final hiding = split && _open.status != AnimationStatus.reverse;
     return Container(
       color: t.bg,
-      padding: const EdgeInsets.fromLTRB(20, 0, 12, 4),
+      // The transport's glyphs, not its 44 px targets, align to the 20 px gutter.
+      padding: const EdgeInsets.fromLTRB(8, 0, 12, 4),
       height: 60,
-      alignment: Alignment.centerRight,
-      child: TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation),
+      child: Row(children: [
+        if (_audio)
+          Transport(
+            playing: _playing,
+            started: _cur >= 0,
+            canGoBack: _cur > 0,
+            onPlay: _togglePlay,
+            onPrevious: () => _playFrom(_cur - 1),
+            onAgain: () => _playFrom(_cur),
+          ),
+        // With the transport and a large text size the button would overflow: it shrinks instead.
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

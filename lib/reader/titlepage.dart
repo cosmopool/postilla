@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../db/db.dart';
+import '../library/card.dart' show clock;
 import '../strings.dart';
 import '../ui/icons.dart';
 import '../ui/theme.dart';
@@ -90,9 +91,10 @@ class TitlePage extends StatelessWidget {
 /// Labelled rows, each only when it applies (LEI-13). Labels follow
 /// Immersion › Labels and buttons, so they come from `ui`.
 class Colophon extends StatelessWidget {
-  const Colophon({super.key, required this.story, required this.lists});
+  const Colophon({super.key, required this.story, required this.lists, this.narrated = false});
   final Story story;
   final Lists lists;
+  final bool narrated; // the narration is on the device: the reading row says how long (LEI-13, LEI-14)
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +104,7 @@ class Colophon extends StatelessWidget {
     final cover = coveragePercent(s.bandWords, s.words);
     final rows = <(String, String, String)>[
       if (s.license != 'LicenseRef-Postilla') (ui.colText, credit, ui.license(licenseName(s.license))),
-      (ui.colReading, ui.minutes(s.minutes), ''),
+      (ui.colReading, ui.minutes(s.minutes), narrated ? ui.narrationLength(clock(s.audioMs)) : ''),
       if (cover >= 0) (ui.colVocabulary, ui.coverage(cover), ui.nvdbSource),
       if (!s.hasNative) (ui.colTranslation, ui.noNativeYet, ui.noNativeWhy),
     ];

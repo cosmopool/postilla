@@ -10,7 +10,13 @@ import UIKit
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  // Everything the app asks of the system goes through its own channels (ARQ-73).
+  private var audio: AudioChannel?
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PostillaAudio") {
+      audio = AudioChannel(messenger: registrar.messenger())
+    }
   }
 }

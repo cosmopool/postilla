@@ -235,8 +235,9 @@ _Fetch _fromBucket(Dbs d) => (id, lang, sha) async {
 /// new to the device counts as arrived (ARQ-26) unless `arrive` is false (the seed).
 Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() stillPair, _Fetch fetch, {bool arrive = true}) async {
   final remove = recs.last.removed; // the latest record decides
-  final had = d.index.select('SELECT lang, sha256 FROM translation WHERE story_id = ?', [id]);
+  final had = d.index.select('SELECT lang, sha256, opus_sha256 FROM translation WHERE story_id = ?', [id]);
   final onDevice = {for (final r in had) r['lang'] as String: r['sha256'] as String};
+  final opusOnDevice = {for (final r in had) r['lang'] as String: r['opus_sha256'] as String};
 
   if (remove) {
     if (onDevice.isEmpty) return _Story.applied; // never had it: ignored (ARQ-21)
@@ -247,6 +248,7 @@ Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() st
       }
     });
     _deleteQuietly(Directory('${d.files}/stories/$id'));
+    _deleteQuietly(Directory('${d.files}/audio/$id'));
     return _Story.applied;
   }
 
@@ -319,9 +321,12 @@ Future<_Story> _applyStory(Dbs d, String id, List<_Rec> recs, bool Function() st
       }
     });
     // Superseded files go after the commit (ARQ-23).
-    for (final (r, _, _) in got) {
+    for (final (r, t, _) in got) {
       final old = onDevice[r.lang];
       if (old != null && old != r.sha) _deleteQuietly(File('${d.files}/${_tillaPath(id, r.lang, old)}'));
+      // A new narration replaces the old file; an edit that kept the audio keeps it (ARQ-28).
+      final oldOpus = opusOnDevice[r.lang] ?? '';
+      if (oldOpus.isNotEmpty && oldOpus != t.opusSha256) _deleteQuietly(File('${d.files}/audio/$id/${r.lang}/$oldOpus.opus'));
     }
     return _Story.applied;
   } finally {
@@ -626,3 +631,39 @@ Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) 
       d.events.send(null);
       return lists == _Format.ok && narrations && done.length == byStory.length;
     }, false);
+
+// ---------------------------------------------------------------- narration
+
+/// The target translation's narration (LEI-14, ARQ-28): its path when it is on the device. When
+/// it isn't, starts downloading `<bucket>/stories/<id>/<lang>/<opus_sha256>.opus` in the
+/// background and returns '': reading never waits for it. The file is checked against
+/// `opus_size` and `opus_sha256` before it is moved into place; then `narrationReady` bumps. A
+/// failed download is silent and is tried again on the next open. '' too for a story without
+/// narration.
+Future<String> dbNarration(StoryId id) => _run((d) {
+      final lang = _indexState(d.index).target.v;
+      final rs = d.index.select('SELECT opus_sha256, opus_size FROM translation WHERE story_id = ? AND lang = ?', [id.v, lang]);
+      if (rs.isEmpty) return '';
+      final sha = rs.first['opus_sha256'] as String, size = rs.first['opus_size'] as int;
+      if (sha.isEmpty) return '';
+      final f = File('${d.files}/audio/${id.v}/$lang/$sha.opus');
+      if (f.existsSync()) return f.path;
+      if (d.fetching.add(f.path)) {
+        unawaited(_fetchNarration(d, '${d.bucket}/stories/${id.v}/$lang/$sha.opus', sha, size, f).whenComplete(() => d.fetching.remove(f.path)));
+      }
+      return '';
+    }, '');
+
+Future<void> _fetchNarration(Dbs d, String url, String sha, int size, File to) async {
+  final got = await _get(d, url, backend: false);
+  if (got.status != 200) return;
+  if (got.body.length != size || sha256.convert(got.body).toString() != sha) {
+    appLog('narration: $url: size or sha256 mismatch');
+    return;
+  }
+  final tmp = File('${d.files}/tmp/$sha.opus')..parent.createSync(recursive: true);
+  tmp.writeAsBytesSync(got.body);
+  to.parent.createSync(recursive: true);
+  tmp.renameSync(to.path);
+  d.events.send('narration');
+}

@@ -196,14 +196,14 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 
 | Id | Status | Notes |
 |---|---|---|
-| LEI-01 | partial | No narration transport in the dock. |
+| LEI-01 | done | The dock has the transport once the narration is ready, then the translation button, which shrinks to fit at large text sizes (narration slice). |
 | LEI-02..04 | done | |
-| LEI-05 | partial | No tap-to-jump in the narration; no double-tap guard. |
+| LEI-05 | partial | During playback a tap outside a word jumps to that sentence (narration slice); no double-tap guard yet. |
 | LEI-06 | done | |
 | LEI-08 | done | |
-| LEI-10..13 | done | LEI-13's narration line waits on LEI-14. |
-| LEI-14 | not started | |
-| LEI-15 | not started | |
+| LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). |
+| LEI-14 | done | `dbNarration` returns the file or downloads it in the background, checked by size and sha256; the transport and the colophon's narration line appear only then; seeded stories have theirs (narration slice). |
+| LEI-15 | done | `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, a word tap pauses, leaving stops, the background pauses (narration slice). Seen on the iOS Simulator (iPhone 17, iOS 26.5): the transport appears, Play marks and follows the sentences; not yet heard on an Android phone. |
 | LEI-16 | done | |
 
 #### Reader with translation
@@ -262,7 +262,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-25 | done | `dbApplySeed` through the sync's apply, no arrivals; a newer seed applies like a feed page; a downloaded `dict.db` stays unless the seed's `meta.version` is higher (seed slice). |
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
-| ARQ-28 | not started | |
+| ARQ-28 | done | Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
 | ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
@@ -284,7 +284,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-62 | partial | Falls back to lowercase, not to `form_norm` with the backend's generated table (handoff §5). |
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
-| ARQ-73 (audio) | not started | |
+| ARQ-73 (audio) | done | `postilla/audio`: Kotlin with Media3 ExoPlayer 1.11.1, Swift with AVAudioPlayer (Ogg Opus plays and seeks on macOS 26 and on the iOS 26.5 Simulator) (narration slice). |
 | ARQ-90 | partial | The reader also reads the backend's golden `.tilla` files (`test/fixtures/golden/`, copied by `tool/fetch_fixtures.dart`), so both repos test the same bytes. Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
@@ -306,7 +306,7 @@ In order. A slice moves its ids to `in progress` when it starts.
    - publish the 8 stories to production (done 2026-11-27: backend `v0.2.4` on both servers, the same 16 records on production as on staging; the R2 token rotation stays deferred, backend roadmap).
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13. Done 2026-11-27 (`dbSync`'s dictionary step, `test/dict_update_test.dart`); ARQ-11's check of the bundled `.gz` comes with the seed.
 3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93, ARQ-96. Done 2026-11-27: both flavors ship their environment's seed; the invented catalogue is test-only. A `dev` install made before the seed keeps the old fixture's invented stories (a reinstall clears them).
-4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line.
+4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line. Done 2026-11-27; played on the iOS Simulator, still to hear on an Android phone.
 5. **Focus.** ACE-02.
 6. **Retire postilla-content's stories.** Its `stories/*.txt`, `src/stories.zig`, the `stories` command and `pack` entry, the `stories-v*` release tags, its `CONTRACT.md` sections, and the obsolete `docs/TILLA.md` and `docs/tilla.ksy` (the backend's `docs/tilla.md` replaced them). Left for later by the owner on 2026-11-27; that repo has uncommitted work of theirs in `docs/TILLA.md`.
 7. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.

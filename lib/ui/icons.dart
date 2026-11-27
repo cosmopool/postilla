@@ -32,7 +32,15 @@ enum Glyphs {
   headphones([
     'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3',
   ]),
-  download(['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3']);
+  download(['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3']),
+  // The narration transport (LEI-15): Lucide play, pause, skip-back, rotate-ccw.
+  play(['M6 3L20 12L6 21Z']),
+  pause([
+    'M15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
+    'M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
+  ]),
+  skipBack(['M19 20L9 12L19 4Z', 'M5 19V5']),
+  rotateCcw(['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5']);
 
   const Glyphs(this.paths, [this.circles = const []]);
   final List<String> paths;
@@ -40,16 +48,17 @@ enum Glyphs {
 }
 
 class Glyph extends StatelessWidget {
-  const Glyph(this.glyph, {super.key, this.size = 24, this.color});
+  const Glyph(this.glyph, {super.key, this.size = 24, this.color, this.fill = false});
   final Glyphs glyph;
   final double size;
   final Color? color;
+  final bool fill; // painted inside as well (the transport's play and pause, `fill: currentColor`)
 
   @override
   Widget build(BuildContext context) {
     final c = color ?? DefaultTextStyle.of(context).style.color ?? const Color(0xFF181713);
     return ExcludeSemantics(
-      child: CustomPaint(size: Size.square(size), painter: _GlyphPainter(glyph, c)),
+      child: CustomPaint(size: Size.square(size), painter: _GlyphPainter(glyph, c, fill)),
     );
   }
 }
@@ -68,14 +77,16 @@ Path _pathOf(Glyphs g) => _cache[g] ??= () {
     }();
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.glyph, this.color);
+  _GlyphPainter(this.glyph, this.color, this.fill);
   final Glyphs glyph;
   final Color color;
+  final bool fill;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 24;
     canvas.scale(s);
+    if (fill) canvas.drawPath(_pathOf(glyph), Paint()..color = color);
     canvas.drawPath(
       _pathOf(glyph),
       Paint()
@@ -88,7 +99,7 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color;
+  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color || old.fill != fill;
 }
 
 /// Parser for the SVG path subset the icons use: M L H V C S A Z, absolute and relative.

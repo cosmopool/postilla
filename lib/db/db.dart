@@ -149,12 +149,13 @@ class Span {
 }
 
 class Paragraph {
-  const Paragraph(this.it, this.pt, this.words, this.itSents, this.ptSents);
+  const Paragraph(this.it, this.pt, this.words, this.itSents, this.ptSents, {this.times = const []});
   final String it;
   final String pt;
   final List<Span> words;
   final List<Span> itSents;
   final List<Span> ptSents;
+  final List<(int, int)> times; // each target sentence's (start_ms, end_ms); empty without narration (LEI-15)
 }
 
 /// Lemma + class: how the app points to an entry (ARQ-35).
@@ -279,6 +280,7 @@ class Dbs {
   final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   DateTime retryAfter = DateTime(0); // a 429's Retry-After: no backend call before it (ARQ-29)
   bool syncing = false; // one sync at a time (ARQ-20)
+  final fetching = <String>{}; // narrations downloading (ARQ-28)
   Trie? trie; // "Did you mean", built on first use (ARQ-66)
 }
 
@@ -297,6 +299,9 @@ final indexChanged = ValueNotifier<int>(0);
 /// Bumped when a sync swaps in a newer `dict.db` (ARQ-24): an open story rebuilds its
 /// form → lemma batch; an entry already on screen keeps what it shows (OFF-23).
 final dictChanged = ValueNotifier<int>(0);
+
+/// Bumped when a narration finished downloading (ARQ-28): an open Reader asks again.
+final narrationReady = ValueNotifier<int>(0);
 ReceivePort? _events;
 
 /// What the database isolate starts with (`dbOpen`).
@@ -358,6 +363,10 @@ Future<void> dbOpen({
   _events?.close();
   final events = _events = ReceivePort()
     ..listen((msg) {
+      if (msg == 'narration') {
+        narrationReady.value++;
+        return;
+      }
       if (msg == 'dict') dictChanged.value++;
       indexChanged.value++;
     });
@@ -738,7 +747,8 @@ Future<List<Paragraph>> dbParagraphs(StoryId id) => _run((d) {
           () {
             final (it, itSents, words) = _joined(target.paragraphs[i]);
             final (pt, ptSents, _) = native.paragraphs.isEmpty ? ('', const <Span>[], const <Span>[]) : _joined(native.paragraphs[i]);
-            return Paragraph(it, pt, words, itSents, ptSents);
+            return Paragraph(it, pt, words, itSents, ptSents,
+                times: target.audioMs == 0 ? const [] : [for (final s in target.paragraphs[i]) (s.startMs, s.endMs)]);
           }(),
       ];
     }, const []);

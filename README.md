@@ -4,14 +4,13 @@ Histórias em italiano com dicionário monolíngue, offline. App Flutter (iOS e 
 
 ## Conteúdo
 
-O conteúdo vem do repositório irmão `../postilla-content` (pipeline em Zig). O `content.lock` fixa versão e sha256 de cada pacote.
+O dicionário vem do repositório irmão `../postilla-content` (pipeline em Zig). O `content.lock` fixa versão e sha256 do pacote. As histórias vêm do `postilla-backend` pela sincronização (`.tilla` no bucket público); o flavor `dev` sincroniza com o staging e traz o fixture em `assets/dev/` (`dart run tool/make_index_fixture.dart`, a partir de `test/fixtures/staging/`, que `dart run tool/fetch_fixtures.dart` baixa).
 
 ```
 cd ../postilla-content
 zig build run -- fetch     # fontes em data/
 zig build run -- dict
-zig build run -- stories
-zig build run -- pack      # out/*.db.gz e out/SHA256SUMS
+zig build run -- pack dict # out/dict-*.db.gz e out/SHA256SUMS
 ```
 
 Depois, aqui:

@@ -14,9 +14,9 @@ all: test
 fetch:
 	dart run tool/fetch_content.dart
 
-# Regera dict e stories. Se o sha256 mudar, atualize o content.lock com out/SHA256SUMS.
+# Regera o dict. Se o sha256 mudar, atualize o content.lock com out/SHA256SUMS.
 content:
-	cd $(CONTENT) && zig build run -- dict && zig build run -- stories && zig build run -- pack
+	cd $(CONTENT) && zig build run -- dict && zig build run -- pack dict
 	$(MAKE) fetch
 
 test: test-content test-app

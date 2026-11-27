@@ -95,7 +95,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   // Split screen
   late final AnimationController _open = AnimationController(vsync: this, duration: Motion.slow, reverseDuration: Motion.base);
   late final AnimationController _snap = AnimationController(vsync: this, duration: Motion.base);
-  double _ratio = 0.5; // Italian's share
+  final _ratio = ValueNotifier(0.5); // Italian's share; drives the split's heights without a rebuild
   bool _dragging = false;
   int _actP = -1, _actS = -1; // active sentence (TRA-05), and the sentence narration marks (LEI-15)
 
@@ -131,7 +131,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   @override
   void initState() {
     super.initState();
-    _ratio = settings.value.split / 100;
+    _ratio.value = settings.value.split / 100;
     dbArrivalOpened(widget.story.id); // "Chegou agora" goes away (ARQ-26)
     _load();
     indexChanged.addListener(_recheck);
@@ -139,7 +139,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     narrationReady.addListener(_prepareNarration);
     WidgetsBinding.instance.addObserver(this);
     _itScroll.addListener(_onItScroll);
-    _open.addListener(() => setState(() {}));
+    // Only the split's heights follow each frame of the animation (an AnimatedBuilder); the page
+    // rebuilds when it starts and ends, where `_split` changes.
+    _open.addStatusListener((_) => setState(() {}));
   }
 
   /// Every target-language word of `paras`, as written: the keys of the lemma batch (ARQ-53).
@@ -286,6 +288,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     WidgetsBinding.instance.removeObserver(this);
     _narration.dispose(); // leaving the Reader stops playback (LEI-15)
     _open.dispose();
+    _ratio.dispose();
     _snap.dispose();
     _itScroll.dispose();
     _ptScroll.dispose();
@@ -560,7 +563,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _leader = 0;
     });
     if (opening) {
-      _ratio = settings.value.split / 100;
+      _ratio.value = settings.value.split / 100;
       _open.duration = Motion.of(context, Motion.slow);
       _open.forward().whenComplete(() => _sync(0));
       if (!settings.value.hints.contains('split')) WidgetsBinding.instance.addPostFrameCallback((_) => markHintSeen('split'));
@@ -574,31 +577,29 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   }
 
   void _dragDivider(DragUpdateDetails d, double height) {
-    setState(() {
-      _dragging = true;
-      var r = _ratio + d.delta.dy / height;
-      // Below 50% the divider resists (30% of the movement).
-      if (r < 0.5) r = _ratio + d.delta.dy / height * 0.3;
-      _ratio = r.clamp(0.42, 1.0);
-    });
+    if (!_dragging) setState(() => _dragging = true);
+    var r = _ratio.value + d.delta.dy / height;
+    // Below 50% the divider resists (30% of the movement).
+    if (r < 0.5) r = _ratio.value + d.delta.dy / height * 0.3;
+    _ratio.value = r.clamp(0.42, 1.0);
     _sync(0);
   }
 
   void _dropDivider() {
-    _dragging = false;
-    if (_ratio > 0.82) {
+    setState(() => _dragging = false);
+    if (_ratio.value > 0.82) {
       // Releasing with the Italian above 82% closes the translation (TRA-03).
-      _ratio = settings.value.split / 100;
+      _ratio.value = settings.value.split / 100;
       _toggleTranslation();
       return;
     }
-    final target = _ratio < 0.575 ? 0.5 : 0.65;
-    final from = _ratio;
+    final target = _ratio.value < 0.575 ? 0.5 : 0.65;
+    final from = _ratio.value;
     _snap
       ..duration = Motion.of(context, Motion.base)
       ..reset();
     final anim = CurvedAnimation(parent: _snap, curve: Motion.standard);
-    void tick() => setState(() => _ratio = from + (target - from) * anim.value);
+    void tick() => _ratio.value = from + (target - from) * anim.value;
     _snap.addListener(tick);
     _snap.forward().whenComplete(() {
       _snap.removeListener(tick);
@@ -609,7 +610,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _stepDivider(int dir) {
     final target = dir > 0 ? 0.65 : 0.5;
-    setState(() => _ratio = target);
+    _ratio.value = target;
     setSplit((target * 100).round());
   }
 
@@ -736,34 +737,42 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                     : LayoutBuilder(
                         builder: (context, c) {
                           final h = c.maxHeight;
-                          final itShare = 1 - _open.value * (1 - _ratio);
-                          final itH = (h * itShare).clamp(0.0, h);
-                          return Column(
-                            children: [
-                              SizedBox(height: itH, child: _itPane(t, s, split)),
-                              // The Portuguese half is built and laid out with the story (ARQ-52), offstage
-                              // while closed: opening the translation only moves it into view.
-                              if (_canTranslate || split)
-                                Offstage(
-                                  offstage: !split,
-                                  child: SizedBox(
-                                    height: h - itH,
-                                    child: ClipRect(
-                                      child: OverflowBox(
-                                        alignment: Alignment.topCenter,
-                                        // Room for the divider and the split hint while the half opens.
-                                        maxHeight: max(h - itH, 120),
-                                        child: Column(
-                                          children: [
-                                            _divider(t, h),
-                                            Expanded(child: _ptPane(t, s)),
-                                          ],
+                          // Built once per page build: each animation frame only resizes them.
+                          final itPane = _itPane(t, s, split);
+                          final ptPane = _ptPane(t, s);
+                          return AnimatedBuilder(
+                            animation: Listenable.merge([_open, _ratio]),
+                            builder: (context, _) {
+                              final itShare = 1 - _open.value * (1 - _ratio.value);
+                              final itH = (h * itShare).clamp(0.0, h);
+                              return Column(
+                                children: [
+                                  SizedBox(height: itH, child: itPane),
+                                  // The Portuguese half is built and laid out with the story (ARQ-52), offstage
+                                  // while closed: opening the translation only moves it into view.
+                                  if (_canTranslate || split)
+                                    Offstage(
+                                      offstage: !split,
+                                      child: SizedBox(
+                                        height: h - itH,
+                                        child: ClipRect(
+                                          child: OverflowBox(
+                                            alignment: Alignment.topCenter,
+                                            // Room for the divider and the split hint while the half opens.
+                                            maxHeight: max(h - itH, 120),
+                                            child: Column(
+                                              children: [
+                                                _divider(t, h),
+                                                Expanded(child: ptPane),
+                                              ],
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                            ],
+                                ],
+                              );
+                            },
                           );
                         },
                       ),
@@ -873,7 +882,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   late final bool _hintSeenAtOpen = settings.value.hints.contains('reader');
 
   Widget _divider(Tokens t, double height) {
-    final pct = (_ratio * 100).round();
+    final pct = (_ratio.value * 100).round();
     return Semantics(
       label: ui.splitHandle,
       value: ui.splitValue(pct),

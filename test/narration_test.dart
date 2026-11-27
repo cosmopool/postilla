@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
 import 'package:postilla/main.dart';
+import 'package:postilla/reader/narration.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
@@ -19,17 +20,35 @@ import 'content.dart';
 
 const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
 
-/// The fake player: the calls it got, and the sink positions go back through.
+/// The fake player: the calls it got, and the sink positions go back through. It keeps a
+/// position like the real ones: `seek` sets it, `play` and `pause` start and stop it, `position`
+/// reports it, and `advance` moves it while playing, sending the events ExoPlayer and
+/// AVAudioPlayer send.
 class FakePlayer {
   final calls = <String>[];
   MockStreamHandlerEventSink? sink;
+  int pos = 0;
+  bool playing = false;
 
   void install() {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('postilla/audio'), (call) async {
       final ms = (call.arguments as Map?)?['ms'];
       calls.add(ms == null ? call.method : '${call.method} $ms');
-      return call.method == 'load' ? 41924 : null;
+      switch (call.method) {
+        case 'load':
+          return 41924;
+        case 'seek':
+          pos = ms as int;
+        case 'play':
+          playing = true;
+        case 'pause':
+          playing = false;
+        case 'position':
+          return pos;
+      }
+      _send();
+      return null;
     });
     m.setMockStreamHandler(const EventChannel('postilla/audio/events'), MockStreamHandler.inline(onListen: (_, s) {
       sink = s;
@@ -37,6 +56,26 @@ class FakePlayer {
   }
 
   void at(int ms, {bool playing = true}) => sink?.success({'position': ms, 'playing': playing, 'ended': false});
+
+  void _send() => sink?.success({'position': pos, 'playing': playing, 'ended': false});
+
+  /// The sound moves on `ms` while it plays.
+  void advance(int ms) {
+    if (!playing) return;
+    pos += ms;
+    _send();
+  }
+}
+
+/// The marked sentence in reading order (`order` lists every sentence's paragraph and index),
+/// or -1: the Italian paragraph whose mark is set.
+int marked(WidgetTester t, List<Paragraph> paras, List<(int, int)> order) {
+  for (final e in find.byType(ParagraphText).evaluate()) {
+    final w = e.widget as ParagraphText;
+    if (w.locale.languageCode != 'it' || w.marks.sentence < 0) continue;
+    return order.indexOf((paras.indexWhere((p) => p.it == w.text), w.marks.sentence));
+  }
+  return -1;
 }
 
 /// The sentence mark of each Italian paragraph on screen.
@@ -112,6 +151,102 @@ void main() {
     await t.tap(label('Frase anterior'));
     await settle(t);
     expect(player.calls, containsAllInOrder(['seek ${paras[0].times[0].$1}', 'play']));
+    s.dispose();
+  });
+
+  // The sound against the text: what the player plays must always be what the text marks.
+
+  /// Every sentence of the story in reading order: (paragraph, sentence), and its start_ms.
+  (List<(int, int)>, List<int>) sentencesOf(List<Paragraph> paras) {
+    final order = [
+      for (var p = 0; p < paras.length; p++)
+        for (var s = 0; s < paras[p].times.length; s++) (p, s),
+    ];
+    return (order, [for (final (p, s) in order) paras[p].times[s].$1]);
+  }
+
+  /// Delivers the player's last event to the Reader (channel messages travel on real async time,
+  /// which `pump` alone does not run) and draws the frame.
+  Future<void> heard(WidgetTester t) async {
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pump();
+  }
+
+  /// Lets the sound play `ms` in 100 ms steps; at every step the marked sentence is the one whose
+  /// time holds the player's position.
+  Future<void> heardIsMarked(WidgetTester t, FakePlayer player, List<Paragraph> paras, int ms) async {
+    final (order, starts) = sentencesOf(paras);
+    for (var i = 0; i < ms ~/ 100; i++) {
+      player.advance(100);
+      await heard(t);
+      expect(marked(t, paras, order), sentenceAt(starts, player.pos), reason: 'mark vs sound at ${player.pos} ms');
+    }
+  }
+
+  /// Plays from the start until the player is inside sentence `g`.
+  Future<void> playInto(WidgetTester t, FakePlayer player, List<Paragraph> paras, int g) async {
+    final (order, starts) = sentencesOf(paras);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    while (sentenceAt(starts, player.pos) < g) {
+      player.advance(100);
+      await heard(t);
+    }
+    player.advance(300); // into the sentence, past its start
+    await settle(t);
+    expect(marked(t, paras, order), g);
+  }
+
+  testWidgets('"Ouvir de novo" plays the marked sentence from its start, and the mark follows the sound', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    final (order, starts) = sentencesOf(paras);
+    await playInto(t, player, paras, 2);
+
+    await t.tap(label('Ouvir de novo'));
+    await settle(t);
+    expect(player.pos, starts[2], reason: 'the sound goes back to the start of the marked sentence');
+    expect(player.playing, isTrue);
+    expect(marked(t, paras, order), 2, reason: 'the mark stays on it');
+    // On into the next paragraph: every step, the text marks what is heard.
+    await heardIsMarked(t, player, paras, starts[4] + 500 - starts[2]);
+    expect(marked(t, paras, order), greaterThanOrEqualTo(4));
+
+    // Paused, it plays the same sentence again from its start.
+    final m = marked(t, paras, order);
+    await t.tap(label('Pausar narração'));
+    await settle(t);
+    player.advance(1000); // nothing moves while paused
+    await t.tap(label('Ouvir de novo'));
+    await settle(t);
+    expect((player.pos, player.playing, marked(t, paras, order)), (starts[m], true, m));
+    await heardIsMarked(t, player, paras, 1500);
+    s.dispose();
+  });
+
+  testWidgets('"Frase anterior" plays the sentence before the marked one, across paragraphs, and the mark follows the sound', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    final (order, starts) = sentencesOf(paras);
+    // The first sentence of the second paragraph: the one before is the last of the first.
+    final g = order.indexOf((1, 0));
+    await playInto(t, player, paras, g);
+
+    await t.tap(label('Frase anterior'));
+    await settle(t);
+    expect(player.pos, starts[g - 1], reason: 'the sound goes to the start of the sentence before');
+    expect(order[marked(t, paras, order)], (0, paras[0].times.length - 1), reason: 'the mark moves back across the paragraph');
+    await heardIsMarked(t, player, paras, 1500);
+
+    // Back again and again, down to the story's first sentence, where it turns off.
+    while (marked(t, paras, order) > 0) {
+      final m = marked(t, paras, order);
+      await t.tap(label('Frase anterior'));
+      await settle(t);
+      expect((player.pos, marked(t, paras, order)), (starts[m - 1], m - 1));
+    }
+    expect(t.getSemantics(label('Frase anterior')).flagsCollection.isEnabled, Tristate.isFalse);
+    await heardIsMarked(t, player, paras, 1000);
     s.dispose();
   });
 

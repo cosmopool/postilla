@@ -1,6 +1,7 @@
 // Postilla: startup (bundled content, OFF-11), theme, Immersion and the shell with
 // the three v1 tabs (Library · Dictionary · Settings). Hand-rolled navigation
 // (ARQ-44): one Navigator per tab in an IndexedStack, and the root one for the Reader.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -84,7 +85,14 @@ class _BootState extends State<_Boot> {
     );
     // The `dev` flavor fills an empty index from the fixture, which only it bundles, and then
     // syncs like any install; `prod` starts empty and waits for sync (until the seed, ARQ-25).
-    if (dev) await dbLoadIndexFixture(await rootBundle.loadString('assets/dev/index_fixture.json'));
+    if (dev) {
+      final json = await rootBundle.loadString('assets/dev/index_fixture.json');
+      final files = {
+        for (final f in ((jsonDecode(json) as Map<String, dynamic>)['files'] as List? ?? const []).cast<String>())
+          f: (await rootBundle.load('assets/dev/stories/$f')).buffer.asUint8List(),
+      };
+      await dbLoadIndexFixture(json, files: files);
+    }
     await loadSettings();
     if (mounted) setState(() => _ready = true);
   }

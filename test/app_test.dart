@@ -60,11 +60,11 @@ void main() {
   testWidgets('Card: kicker com "+N", autor, narração, "Sem tradução" e "Chegou agora"', (t) async {
     await t.pumpWidget(const PostillaApp(home: Shell()));
     await settle(t);
-    // Pinocchio (seed fixture): author, narration 8:05, arrived through a sync.
+    // Pinocchio (a real story in the fixture): author, its published narration, arrived through a sync.
     await t.enterText(find.byType(TextField), 'capitolo primo');
     await settle(t);
     expect(find.text('Carlo Collodi'), findsOneWidget);
-    expect(find.text('8:05'), findsOneWidget);
+    expect(find.text('3:01'), findsOneWidget);
     expect(find.text('Chegou agora'), findsWidgets);
     // Lettera da Trieste: no Portuguese translation (TRA-10).
     await t.enterText(find.byType(TextField), 'lettera da trieste');

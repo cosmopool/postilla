@@ -581,9 +581,26 @@ Future<bool> dbSetLanguages(LangId target, LangId native) => _run((d) {
     }, false);
 
 /// `dev` flavor only: fills an empty index from `assets/dev/index_fixture.json`
-/// (written by `tool/make_index_fixture.dart`). Does nothing once the index
-/// has a story, so sync and the fixture never mix. Returns whether it loaded.
-Future<bool> dbLoadIndexFixture(String json) => _run((d) => _loadIndexFixture(d.index, json), false);
+/// (written by `tool/make_index_fixture.dart`) and installs the real stories' files it
+/// lists (`files`: `<id>.<lang>.<sha256>.tilla.gz` → its bytes), each checked against its
+/// sha256. Does nothing once the index has a story, so the fixture never overwrites what a
+/// sync brought; from then on sync carries on from the fixture's cursor. Returns whether
+/// it loaded.
+Future<bool> dbLoadIndexFixture(String json, {Map<String, Uint8List> files = const {}}) => _run((d) {
+      if (!_loadIndexFixture(d.index, json)) return false;
+      for (final MapEntry(key: name, value: gz) in files.entries) {
+        final [id, lang, sha, ...] = name.split('.');
+        final tilla = gzip.decode(gz);
+        if (sha256.convert(tilla).toString() != sha) {
+          appLog('fixture: $name: sha256 mismatch');
+          continue;
+        }
+        File('${d.files}/stories/$id/$lang/$sha.tilla')
+          ..parent.createSync(recursive: true)
+          ..writeAsBytesSync(tilla);
+      }
+      return true;
+    }, false);
 
 bool _loadIndexFixture(Database index, String json) {
   if (index.select('SELECT 1 FROM translation LIMIT 1').isNotEmpty) return false;

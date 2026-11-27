@@ -81,7 +81,7 @@ void main() {
       expect(find.text('APP'), findsOneWidget);
       expect(find.text('Versão 0.1.0'), findsOneWidget);
       expect(find.textContaining(RegExp(r'^\d+ no aparelho$')), findsOneWidget); // the debug fixture's count
-      expect(find.text('Sincronização 0'), findsOneWidget);
+      expect(find.text('Sincronização 16'), findsOneWidget); // staging's cursor
       expect(find.textContaining('Wikizionario de '), findsOneWidget);
       expect(find.textContaining('Wikizionario, en.wiktionary e WikDict'), findsOneWidget);
     });

@@ -24,6 +24,9 @@ flutter:
     - path: assets/dev/ # debug story fixture, `dev` flavor only
       flavors:
         - dev
+    - path: assets/dev/stories/ # the fixture's real stories, as staging publishes them
+      flavors:
+        - dev
   fonts:
     - family: Literata
       fonts:

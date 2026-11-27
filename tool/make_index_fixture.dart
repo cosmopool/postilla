@@ -1,7 +1,8 @@
-// Builds the debug-only fixture for the stories index (ARQ-23) from the
-// Library book's catalogue (docs/design/book-biblioteca.html, the RAW block)
-// and the real stories in ../postilla-content/stories. Debug builds load it
-// into an empty index on first launch, until sync fills the index for real.
+// Builds the debug-only fixture for the stories index (ARQ-23, ARQ-96) from the
+// Library book's catalogue (docs/design/book-biblioteca.html, the RAW block) and the
+// real stories staging publishes (test/fixtures/staging/, from tool/fetch_fixtures.dart).
+// The `dev` flavor loads it into an empty index on first launch, installs the real
+// stories' files from assets/dev/stories/, and syncs from staging's cursor on.
 //
 //   dart run tool/make_index_fixture.dart
 //
@@ -10,6 +11,7 @@
 // translation · a=author. p= and d (progress) are v1.1 and ignored.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
@@ -178,41 +180,84 @@ String slug(String s) => s
 /// "(adattato)" dropped).
 String titleKey(String t) => slug(t.replaceAll('’', "'").replaceAll(' (adattato)', ''));
 
-class Real {
-  Real(this.id, this.title, this.subtitle, this.level, this.genre, this.work, this.part, this.words);
-  final String id, title, subtitle, genre, work;
-  final int level, part, words;
+const staging = 'test/fixtures/staging';
+
+/// One published translation's header, as its `.tilla` holds it (backend docs/tilla.md).
+class Header {
+  Header(this.file, this.sha, Uint8List b) {
+    final bd = ByteData.sublistView(b);
+    var p = 6;
+    String hex(int n) => [for (final x in b.sublist(p, p += n)) x.toRadixString(16).padLeft(2, '0')].join();
+    String lang() => String.fromCharCodes(b.sublist(p, p += 8).where((c) => c != 0));
+    int u8() => b[p++];
+    int u16() => bd.getUint16((p += 2) - 2);
+    int u32() => bd.getUint32((p += 4) - 4);
+    String str() {
+      final n = u32();
+      return utf8.decode(b.sublist(p, p += n));
+    }
+
+    final h = hex(16);
+    id = '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+    this.lang = lang();
+    lang(); // original
+    title = str();
+    subtitle = str();
+    level = u8();
+    genre = str();
+    tags = [for (var n = u16(); n > 0; n--) str()];
+    work = str();
+    part = u16();
+    author = str();
+    adapted = u8();
+    license = str();
+    words = u16();
+    bands = [u16(), u16(), u16(), u16()];
+    audioMs = u32();
+    final opus = hex(32);
+    opusSha = audioMs > 0 ? opus : '';
+    opusSize = u32();
+  }
+  final String file, sha;
+  late final String id, lang, title, subtitle, genre, work, author, license, opusSha;
+  late final int level, part, adapted, words, audioMs, opusSize;
+  late final List<String> tags;
+  late final List<int> bands;
 }
 
-/// The real stories: header and Italian word count from the source `.txt`.
-Map<String, Real> readReal(Directory dir) {
-  final out = <String, Real>{};
-  for (final f in dir.listSync().whereType<File>()) {
-    if (!f.path.endsWith('.txt') || f.path.endsWith('genres.txt')) continue;
-    final blocks = f.readAsStringSync().split(RegExp(r'\n\s*\n'));
-    final head = <String, String>{};
-    for (final line in blocks.first.split('\n')) {
-      final i = line.indexOf(': ');
-      if (i > 0) head[line.substring(0, i)] = line.substring(i + 2);
-    }
-    var words = 0;
-    for (final b in blocks.skip(1)) {
-      final it = b.split('\n--\n').first;
-      words += RegExp(r"[\p{L}\p{N}]+(?:['’][\p{L}]+)*", unicode: true).allMatches(it).length;
-    }
-    final r = Real(head['uuid']!, head['title']!, head['subtitle']!, levels.indexOf(head['level']!.toLowerCase()) + 1,
-        head['genre']!, head['work'] ?? '', int.parse(head['part'] ?? '0'), words);
-    out[titleKey(r.title)] = r;
+/// The real stories by Italian title key: each one's translations by language. Their files are
+/// copied flat into assets/dev/stories/, which the `dev` flavor bundles.
+Map<String, Map<String, Header>> readReal() {
+  final out = <String, Map<String, Header>>{};
+  final assets = Directory('assets/dev/stories');
+  if (assets.existsSync()) assets.deleteSync(recursive: true);
+  assets.createSync(recursive: true);
+  final byId = <String, Map<String, Header>>{};
+  for (final f in Directory('$staging/files/stories').listSync(recursive: true).whereType<File>()) {
+    final [id, lang, name] = f.uri.pathSegments.sublist(f.uri.pathSegments.length - 3);
+    final sha = name.substring(0, 64);
+    final file = '$id.$lang.$sha.tilla.gz';
+    f.copySync('${assets.path}/$file');
+    final h = Header(file, sha, Uint8List.fromList(gzip.decode(f.readAsBytesSync())));
+    (byId[id] ??= {})[lang] = h;
+  }
+  for (final t in byId.values) {
+    out[titleKey(t['it']!.title)] = t;
   }
   return out;
+}
+
+/// Staging's highest cursor when the fixtures were fetched: the fixture syncs on from it.
+int stagingCursor() {
+  final b = File('$staging/api/stories').readAsBytesSync();
+  return b.length < 70 ? 0 : ByteData.sublistView(b).getUint32(b.length - 4);
 }
 
 void main(List<String> args) {
   final html = File('docs/design/book-biblioteca.html').readAsStringSync();
   final start = html.indexOf('const RAW = `') + 'const RAW = `'.length;
   final rows = html.substring(start, html.indexOf('`', start)).trim().split('\n').where((r) => r.trim().isNotEmpty);
-  final contentDir = args.isNotEmpty ? args.first : '../postilla-content/stories';
-  final real = readReal(Directory(contentDir));
+  final real = readReal();
 
   final lists = <List<Object>>[];
   void names(String kind, List<String> v) {
@@ -239,29 +284,42 @@ void main(List<String> args) {
   final stories = <Map<String, Object>>[];
   final arrivals = <String>[];
   final usedReal = <String>{};
+  final files = <String>[]; // bundled real files, assets/dev/stories/<id>.<lang>.<sha256>.tilla.gz
   var row = 0;
   for (final line in rows) {
     final p = line.split('|');
     final flags = {for (final f in (p.length > 6 ? p[6] : '').split(';')) if (f.isNotEmpty) f.split('=').first: f.contains('=') ? f.substring(f.indexOf('=') + 1) : ''};
-    final r = real[titleKey(p[4])];
+    final rt = real[titleKey(p[4])];
+    final r = rt?['it'];
     final id = r?.id ?? uuidOf(p[4]);
     if (r != null) usedReal.add(r.id);
     final lv = r?.level ?? levels.indexOf(p[0]) + 1;
     final minutes = int.parse(p[1]);
     final words = r?.words ?? (minutes - 1) * wpm[lv - 1] + 1 + seed(id) % wpm[lv - 1];
     final genre = r?.genre ?? (p[2] == 'Outros' ? unknownGenre : genres[p[2]]![0]);
-    final tagIds = [for (final t in p[3].split(',')) if (t.isNotEmpty) tags[t]![0]];
-    if (row++ % 37 == 5) tagIds.add(unknownTag); // a few stories carry a tag the cache lacks
+    final tagIds = r?.tags.toList() ?? [for (final t in p[3].split(',')) if (t.isNotEmpty) tags[t]![0]];
+    if (r == null && row % 37 == 5) tagIds.add(unknownTag); // a few stories carry a tag the cache lacks
+    row++;
     final (work, part) = r == null ? workOf(p[4]) : (r.work, r.part);
     final authorName = flags['a'] ?? '';
-    final author = authorName.isEmpty ? '' : slug(authorName);
+    final author = r?.author ?? (authorName.isEmpty ? '' : slug(authorName));
     if (author.isNotEmpty) authors[author] = authorName;
     final audio = flags['n'] ?? '';
     final audioMs = audio.isEmpty ? 0 : (int.parse(audio.split(':')[0]) * 60 + int.parse(audio.split(':')[1])) * 1000;
     // Coverage: the share of NVdB words drops with the level.
     final covered = (words * (0.97 - 0.03 * lv - (seed('$id:c') % 4) / 100)).floor();
     final b1 = (covered * 0.75).floor(), b2 = (covered * 0.17).floor(), b3 = covered - b1 - b2;
-    Map<String, Object> translation(String lang, int w, List<int> bands) => {
+    Map<String, Object> translation(String lang, int w, List<int> bands) {
+      // A real story's translation is the published one: its sha256 names its bundled file.
+      final h = rt?[lang];
+      if (h != null) {
+        files.add(h.file);
+        return {
+          'lang': lang, 'sha256': h.sha, 'title': h.title, 'subtitle': h.subtitle, 'words': h.words, //
+          'band_words': h.bands, 'audio_ms': h.audioMs, 'opus_sha256': h.opusSha, 'opus_size': h.opusSize,
+        };
+      }
+      return {
           'lang': lang,
           'sha256': hex('$id:$lang'),
           'title': r?.title ?? p[4],
@@ -272,6 +330,8 @@ void main(List<String> args) {
           'opus_sha256': lang == 'it' && audioMs > 0 ? hex('$id:$lang:opus') : '',
           'opus_size': lang == 'it' ? audioMs * 3 : 0,
         };
+    }
+
     stories.add({
       'id': id,
       'level': lv,
@@ -280,10 +340,11 @@ void main(List<String> args) {
       'work': work,
       'part': part,
       'author': author,
-      'adapted': author.isEmpty ? 0 : 1,
+      'adapted': r?.adapted ?? (author.isEmpty ? 0 : 1),
       // Goldoni's stories stand in for a CC BY-SA adaptation, so the colophon's
       // licence line is exercised; the other classics are public domain.
-      'license': author.isEmpty ? 'LicenseRef-Postilla' : (authorName == 'Carlo Goldoni' ? 'CC-BY-SA-4.0' : 'public-domain'),
+      'license': r?.license ??
+          (author.isEmpty ? 'LicenseRef-Postilla' : (authorName == 'Carlo Goldoni' ? 'CC-BY-SA-4.0' : 'public-domain')),
       'translations': [
         translation('it', words, [words - covered, b1, b2, b3]),
         if (!flags.containsKey('x')) translation('pt-BR', (words * 1.08).round(), [0, 0, 0, 0]),
@@ -292,17 +353,18 @@ void main(List<String> args) {
     if (flags.containsKey('N')) arrivals.add(id);
   }
   for (final r in real.values) {
-    if (!usedReal.contains(r.id)) stderr.writeln('real story not in the catalogue: ${r.title}');
+    if (!usedReal.contains(r['it']!.id)) stderr.writeln('real story not in the catalogue: ${r['it']!.title}');
   }
   for (final MapEntry(key: id, value: name) in authors.entries) {
     lists.add(['author', id, '', name]);
   }
 
   final out = {
-    'state': {'target': 'it', 'native': 'pt-BR', 'cursor': 0, 'new_count': arrivals.length},
+    'state': {'target': 'it', 'native': 'pt-BR', 'cursor': stagingCursor(), 'new_count': arrivals.length},
     'lists': lists,
     'stories': stories,
     'arrivals': arrivals,
+    'files': files,
   };
   File('assets/dev/index_fixture.json')
     ..createSync(recursive: true)

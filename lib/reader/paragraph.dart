@@ -144,6 +144,11 @@ class RenderParagraphBox extends RenderBox {
   ValueChanged<int>? onActivateWord;
   final TextPainter _tp = TextPainter(textDirection: TextDirection.ltr);
 
+  /// Its own layer: scrolling moves the recorded picture instead of painting the text again,
+  /// and a mark repaints only its own paragraph.
+  @override
+  bool get isRepaintBoundary => true;
+
   /// Rects of each word (a word broken across two lines has two).
   List<List<Rect>> _wordRects = const [];
 

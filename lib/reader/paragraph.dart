@@ -182,6 +182,8 @@ class RenderParagraphBox extends RenderBox {
     _sentences = sentences;
     _locale = locale;
     _scaler = scaler;
+    _label = null;
+    _wordConfigs = const [];
     _rebuildPainter();
     markNeedsLayout();
     markNeedsSemanticsUpdate();
@@ -424,13 +426,20 @@ class RenderParagraphBox extends RenderBox {
     if (_words.isEmpty) {
       config.label = _text;
       config.textDirection = TextDirection.ltr;
-      config.attributedLabel = AttributedString(_text, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: _text.length), locale: _locale)]);
+      config.attributedLabel = _label ??= AttributedString(_text, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: _text.length), locale: _locale)]);
     } else {
       config.explicitChildNodes = true;
     }
   }
 
   final List<SemanticsNode> _wordNodes = [];
+
+  /// The paragraph's label and each word's configuration, built once per text (`setText` clears
+  /// them). A new `AttributedString` never equals the last (`LocaleStringAttribute` has no `==`),
+  /// so building them on every semantics pass marked every node changed and sent the whole
+  /// story to the platform on each scroll frame.
+  AttributedString? _label;
+  List<SemanticsConfiguration> _wordConfigs = const [];
 
   @override
   void assembleSemanticsNode(SemanticsNode node, SemanticsConfiguration config, Iterable<SemanticsNode> children) {
@@ -441,18 +450,22 @@ class RenderParagraphBox extends RenderBox {
     while (_wordNodes.length < _words.length) {
       _wordNodes.add(SemanticsNode());
     }
+    if (_wordConfigs.length != _words.length) {
+      _wordConfigs = [
+        for (var i = 0; i < _words.length; i++)
+          if (_text.substring(_words[i].start, _words[i].end) case final label)
+            SemanticsConfiguration()
+              ..isButton = true
+              ..textDirection = TextDirection.ltr
+              ..attributedLabel = AttributedString(label, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: label.length), locale: _locale)])
+              ..onTap = () => onActivateWord?.call(i),
+      ];
+    }
     final out = <SemanticsNode>[];
     for (var i = 0; i < _words.length; i++) {
-      final w = _words[i];
-      final label = _text.substring(w.start, w.end);
-      final c = SemanticsConfiguration()
-        ..isButton = true
-        ..textDirection = TextDirection.ltr
-        ..attributedLabel = AttributedString(label, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: label.length), locale: _locale)])
-        ..onTap = () => onActivateWord?.call(i);
       final n = _wordNodes[i]
         ..rect = wordRect(i)
-        ..updateWith(config: c);
+        ..updateWith(config: _wordConfigs[i]);
       out.add(n);
     }
     node.updateWith(config: config, childrenInInversePaintOrder: out);

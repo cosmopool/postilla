@@ -1,0 +1,4 @@
+# On-demand suites (test/live/): skipped by `flutter test`, run with `--run-skipped -t live`.
+tags:
+  live:
+    skip: "needs the network; run with --run-skipped -t live"

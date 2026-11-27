@@ -285,7 +285,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
 | ARQ-73 (audio) | not started | |
-| ARQ-90 | in progress (sync slice) | Staging's published bytes are in `test/fixtures/staging/` (`tool/fetch_fixtures.dart`); `test/fake_server.dart` serves them, with per-path overrides (bad bodies, 500, 429, dropped connections); the list tests open one database per test, the older files one per file. |
+| ARQ-90 | partial | Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
 | ARQ-93 | partial | The index comes from the dev fixture, not a seed. |
@@ -301,7 +301,9 @@ In order. A slice moves its ids to `in progress` when it starts.
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
    - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` — owner's call, 2026-11-27; nothing in the app reads postilla-content's stories any more (`make content` builds only `dict`); list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply (done: `dbSync`, with the cold-start sweep; the dictionary pointer waits for slice 2); sync on every Library visit (done: tab switches are tracked by `currentTab`, since `IndexedStack` keeps hidden tabs' tickers running; `indexChanged` reloads the Library and a waiting Reader);
    - dev flavor always on staging, prod on production (done); the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones (done: `tool/make_index_fixture.dart` reads staging's `.tilla` files, not postilla-content's `.txt`);
-   - sync tests against an in-process fake server serving committed published bytes.
+   - sync tests against an in-process fake server serving committed published bytes (done);
+   - end-to-end against staging (done 2026-11-27: `test/live/staging_test.dart`, on demand with `flutter test --run-skipped -t live test/live/`; a fresh install and a `dev` install both sync and read every story; no device run: no Android emulator, and iOS has no `dev` scheme);
+   - publish the 8 stories to production, after the owner's OK; blocked on rotating both CLI R2 tokens and fixing `cli.env`'s R2 lines (backend roadmap).
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.
 3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93; retires the dev fixture and the flavors (ARQ-96).
 4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line.

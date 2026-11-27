@@ -245,7 +245,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-02 | other repo | `postilla-content`. |
 | ARQ-03 | done | |
 | ARQ-04 | in progress (sync slice) | `.tilla.gz` from `<bucket>/stories/…`; `dict/…` with slice 2. |
-| ARQ-06 | in progress (sync slice) | `dbOpen` takes `apiUrl` and `filesUrl`; startup passes production's for both flavors until step 6. |
+| ARQ-06 | done | Built in, passed to `dbOpen`; `dev` uses staging's hosts, `prod` production's (sync slice). |
 | ARQ-07 | in progress (sync slice) | `dict.db` and `.tilla` (`lib/db/tilla.dart`, every reader rule of the backend's tilla.md); no feed or list reader. |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
 | ARQ-10 | in progress (sync slice) | Stories are read from `.tilla`; `dbSync` downloads them; no `.opus` yet (slice 4). |
@@ -300,7 +300,7 @@ In order. A slice moves its ids to `in progress` when it starts.
    - backend: the 15 catalogue tags in the server's startup rows; the bucket's public domains (`content.…`, `staging-content.…`); `dict/latest` in both buckets;
    - backend: the 8 real stories as `story.json` folders in `postilla-backend/stories/`, narrated, published to staging, then to production after an end-to-end check;
    - app: `.tilla` reader (done: `lib/db/tilla.dart`, tests against staging's 16 files and every reader rule broken alone); the Reader reads paragraphs from `.tilla` and `stories.db` is gone from the app (done: no stories package, the file found by its sha256 under `stories/<id>/<lang>/`; the index's `file` column is still unused); until step 7 the dev app has no story files, so every story opens on `ReaderError` — owner's call, 2026-11-27; step 7 also retires postilla-content's `.txt` sources and its `stories` package, which `tool/make_index_fixture.dart`, `make content` and the README still use; list bodies and base URLs (done: `dbRefreshLists`, `lib/db/sync.dart`, tests against `test/fake_server.dart`); feed apply (done: `dbSync`, with the cold-start sweep; the dictionary pointer waits for slice 2); sync on every Library visit (done: tab switches are tracked by `currentTab`, since `IndexedStack` keeps hidden tabs' tickers running; `indexChanged` reloads the Library and a waiting Reader);
-   - dev flavor always on staging, prod on production; the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
+   - dev flavor always on staging, prod on production (done); the fixture keeps its 8 real stories with their published sha256s and files and staging's cursor, and syncs new ones;
    - sync tests against an in-process fake server serving committed published bytes.
 2. **Dictionary updates.** ARQ-24, the dictionary part of OFF-23, ARQ-11, ARQ-12, ARQ-13.
 3. **Seed.** ARQ-25, OFF-10, OFF-11, ARQ-14, ARQ-93; retires the dev fixture and the flavors (ARQ-96).

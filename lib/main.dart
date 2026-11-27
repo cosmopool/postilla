@@ -72,17 +72,19 @@ class _BootState extends State<_Boot> {
       setState(() => _state = state);
       return;
     }
+    // `dev` talks to staging, `prod` to production (ARQ-06).
+    final dev = appFlavor == 'dev';
     await dbOpen(
       userPath: '${support.path}/user.db',
       dictPath: state.dictPath,
       indexPath: '${support.path}/stories-index.db',
       filesPath: support.path,
-      apiUrl: 'https://api.postilla.kaiodelphino.com',
-      filesUrl: 'https://content.postilla.kaiodelphino.com',
+      apiUrl: dev ? 'https://staging-api.postilla.kaiodelphino.com' : 'https://api.postilla.kaiodelphino.com',
+      filesUrl: dev ? 'https://staging-content.postilla.kaiodelphino.com' : 'https://content.postilla.kaiodelphino.com',
     );
-    // Until sync exists, the `dev` flavor fills an empty index from the fixture,
-    // which only that flavor bundles; `prod` starts empty and waits for sync.
-    if (appFlavor == 'dev') await dbLoadIndexFixture(await rootBundle.loadString('assets/dev/index_fixture.json'));
+    // The `dev` flavor fills an empty index from the fixture, which only it bundles, and then
+    // syncs like any install; `prod` starts empty and waits for sync (until the seed, ARQ-25).
+    if (dev) await dbLoadIndexFixture(await rootBundle.loadString('assets/dev/index_fixture.json'));
     await loadSettings();
     if (mounted) setState(() => _ready = true);
   }

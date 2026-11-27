@@ -163,18 +163,18 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | OFF-11 | partial | Unpacks the bundled packages. No seed index, lists or cursor. |
 | OFF-12 | done | |
 | OFF-13 | done | |
-| OFF-20 | not started | |
-| OFF-21 | not started | |
-| OFF-22 | not started | |
-| OFF-23 | not started | |
-| OFF-24 | partial | Status line, "Chegou agora" and the reset exist; only the fixture sets the count. |
-| OFF-25 | not started | |
-| OFF-26 | partial | The notice exists; nothing sets the unknown-format flag. |
-| OFF-27 | not started | |
+| OFF-20 | in progress (sync slice) | |
+| OFF-21 | in progress (sync slice) | |
+| OFF-22 | in progress (sync slice) | |
+| OFF-23 | in progress (sync slice) | |
+| OFF-24 | in progress (sync slice) | Status line, "Chegou agora" and the reset exist; only the fixture sets the count. |
+| OFF-25 | in progress (sync slice) | |
+| OFF-26 | in progress (sync slice) | The notice exists; nothing sets the unknown-format flag. |
+| OFF-27 | in progress (sync slice) | |
 | OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
 | OFF-31 | done | |
 | OFF-33 | done | |
-| OFF-34 | partial | A fourth database, the bundled `stories.db`, still holds paragraph text; no story files beside the index. |
+| OFF-34 | in progress (sync slice) | A fourth database, the bundled `stories.db`, still holds paragraph text; no story files beside the index. |
 
 #### Navigation
 
@@ -188,7 +188,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 |---|---|---|
 | BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. |
 | BIB-04..11 | done | |
-| BIB-12 | partial | The wait exists, but file presence is hard-coded, with no progress, and the text doesn't open by itself. |
+| BIB-12 | in progress (sync slice) | The wait exists, but file presence is hard-coded, with no progress, and the text doesn't open by itself. |
 | BIB-13 | done | |
 | BIB-14 | done | |
 
@@ -212,7 +212,9 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 |---|---|---|
 | TRA-01..06 | done | |
 | TRA-07 | partial | Not resynced on a text size change or rotation. |
-| TRA-08..10 | done | TRA-08 pairs from `stories.db` until the `.tilla` reader. |
+| TRA-08 | in progress (sync slice) | Pairs from `stories.db` until the `.tilla` reader. |
+| TRA-09 | done | |
+| TRA-10 | done | |
 
 #### Dictionary
 
@@ -225,7 +227,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | Id | Status | Notes |
 |---|---|---|
 | AJU-01..04 | done | |
-| AJU-08 | partial | Picker and stored pair; no `GET /languages`, no resync. |
+| AJU-08 | in progress (sync slice) | Picker and stored pair; no `GET /languages`, no resync. |
 
 #### Accessibility
 
@@ -242,26 +244,26 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-01 | done | |
 | ARQ-02 | other repo | `postilla-content`. |
 | ARQ-03 | done | |
-| ARQ-04 | not started | |
-| ARQ-06 | not started | |
-| ARQ-07 | partial | `dict.db` only; no feed, list or `.tilla` reader. |
+| ARQ-04 | in progress (sync slice) | |
+| ARQ-06 | in progress (sync slice) | |
+| ARQ-07 | in progress (sync slice) | `dict.db` only; no feed, list or `.tilla` reader. |
 | ARQ-08 | not started | `dictionary.md` and `dictionary-pipeline.md` are still here. |
-| ARQ-10 | partial | Stories are one bundled `stories.db`, not `.tilla` + `.opus`. |
+| ARQ-10 | in progress (sync slice) | Stories are one bundled `stories.db`, not `.tilla` + `.opus`. |
 | ARQ-11 | partial | Checks the sha of the `.db`, not of the `.gz`. |
 | ARQ-12 | partial | `meta.version` is read for display only. |
 | ARQ-13 | not started | |
 | ARQ-14 | partial | The lock pins packages from `../postilla-content/out`, not from the bucket. |
 | ARQ-15 | done | |
-| ARQ-20 | not started | |
-| ARQ-21 | not started | |
-| ARQ-22 | partial | Only the language switch (cursor 0, resync flag). |
-| ARQ-23 | partial | Schema only: `file` is empty; no files, apply or cold-start sweep. |
+| ARQ-20 | in progress (sync slice) | |
+| ARQ-21 | in progress (sync slice) | |
+| ARQ-22 | in progress (sync slice) | Only the language switch (cursor 0, resync flag). |
+| ARQ-23 | in progress (sync slice) | Schema only: `file` is empty; no files, apply or cold-start sweep. |
 | ARQ-24 | not started | |
 | ARQ-25 | not started | |
-| ARQ-26 | partial | `arrival`, delete on open, count reset; no apply adds to them. |
-| ARQ-27 | partial | `list` rows; no fetch. |
+| ARQ-26 | in progress (sync slice) | `arrival`, delete on open, count reset; no apply adds to them. |
+| ARQ-27 | in progress (sync slice) | `list` rows; no fetch. |
 | ARQ-28 | not started | |
-| ARQ-29 | partial | Only the flag shown in the status line; no parsing or 429 handling. |
+| ARQ-29 | in progress (sync slice) | Only the flag shown in the status line; no parsing or 429 handling. |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
 | ARQ-36 | done | |
@@ -272,7 +274,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-47 | partial | Paragraph index and offsets are plain `int`s. |
 | ARQ-48 | done | |
 | ARQ-49 | done | |
-| ARQ-50 | not started | Spans are pre-made UTF-16 offsets in `stories.db`. |
+| ARQ-50 | in progress (sync slice) | Spans are pre-made UTF-16 offsets in `stories.db`. |
 | ARQ-51 | done | |
 | ARQ-52 | partial | Paragraph tops are recomputed on each call and scanned linearly. |
 | ARQ-53 | done | |
@@ -283,7 +285,7 @@ Summary: functional spec 66 done, 10 partial, 9 not started; architecture 30 don
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
 | ARQ-73 (audio) | not started | |
-| ARQ-90 | partial | No fake-server sync tests; one temporary database per file, not per test. |
+| ARQ-90 | in progress (sync slice) | No fake-server sync tests; one temporary database per file, not per test. |
 | ARQ-91 | done | |
 | ARQ-92 | done | |
 | ARQ-93 | partial | The index comes from the dev fixture, not a seed. |

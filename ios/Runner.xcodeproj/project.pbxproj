@@ -18,6 +18,7 @@
 		9C7520FF504FAEDAC78CE64B /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 11AE507CAB4C97D6CBE8B6AD /* Pods_Runner.framework */; };
 		B9BB772426B1F65370560B8B /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 472A15ED3DC96AC45A3A0C71 /* Pods_RunnerTests.framework */; };
 		F6748DC3806283D54BACA4FC /* AudioChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2360D7EAD653B7BA082D0C3 /* AudioChannel.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* NarrationPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* NarrationPlayer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +74,7 @@
 		B863ADEFE41CA6AAC8E9482F /* Pods-Runner.debug-dev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-dev.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-dev.xcconfig"; sourceTree = "<group>"; };
 		BEE4E624929A2FD23F2C6E5E /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		C2360D7EAD653B7BA082D0C3 /* AudioChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioChannel.swift; sourceTree = "<group>"; };
+		B2C3D4E5F60718293A4B5C6D /* NarrationPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NarrationPlayer.swift; sourceTree = "<group>"; };
 		C8B838BC8EC0D3E35E5B894D /* Debug-dev.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Debug-dev.xcconfig"; path = "Flutter/Debug-dev.xcconfig"; sourceTree = "<group>"; };
 		CCE94BFD8841A36A3D0223FB /* Profile-dev.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Profile-dev.xcconfig"; path = "Flutter/Profile-dev.xcconfig"; sourceTree = "<group>"; };
 		CE0E222DE3BCFD43F5CBBB63 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				C2360D7EAD653B7BA082D0C3 /* AudioChannel.swift */,
+				B2C3D4E5F60718293A4B5C6D /* NarrationPlayer.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
@@ -403,6 +406,7 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				F6748DC3806283D54BACA4FC /* AudioChannel.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* NarrationPlayer.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 			);

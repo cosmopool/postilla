@@ -52,6 +52,7 @@ How to read:
 | Library filter: facets Nível · Gênero · Tema under the search, each opening a sheet with a searchable checklist, story counts that apply the other facets, and zero values disabled, not hidden. Replaces the chip groups (BIB-05, BIB-08, BIB-14). | 2026-11-13 |
 | Reader: the story opens on a title page with a colophon (credit, reading and narration, coverage, missing translation) (LEI-13). | 2026-11-13 |
 | Narration transport in the dock: "Frase anterior" · Play/Pause · "Ouvir de novo"; the mark stays on pause; no "next sentence" (LEI-15). | 2026-11-13 |
+| On iOS, narration plays through AVAudioEngine (`AVAudioFile` decodes, an `AVAudioPlayerNode` plays from the exact sample), not AVAudioPlayer: AVAudioPlayer's seek in the Ogg Opus narration keeps playing from 0:00 while `currentTime` reports the target, so "Frase anterior" and "Ouvir de novo" restarted the story while the mark looked right. Android keeps ExoPlayer. One player in C over FFI goes to [Later](#later). | 2026-11-27 |
 | Translation button: the `languages` icon and its label, no outline; disabled per TRA-10, which is unchanged (design system). | 2026-11-13 |
 | After a language switch, a story still downloading opens the Reader with a wait in place of the text; the "Baixando…" dialog is dropped (BIB-12). | 2026-11-13 |
 | Settings opens with Idiomas ("Aprendo", "Traduções em") and About ends with the app's colophon (AJU-04, AJU-08). | 2026-11-13 |
@@ -309,7 +310,8 @@ In order. A slice moves its ids to `in progress` when it starts.
 4. **Narration playback.** LEI-14, LEI-15, LEI-01's transport, LEI-05's jump, ARQ-28, ARQ-73 (`audio`), LEI-13's narration line. Done 2026-11-27; played on the iOS Simulator, still to hear on an Android phone.
 5. **Focus.** ACE-02. Done 2026-11-27.
 6. **Retire postilla-content's stories.** Its `stories/*.txt`, `src/stories.zig`, the `stories` command and `pack` entry, the `stories-v*` release tags, its `CONTRACT.md` sections, and the obsolete `docs/TILLA.md` and `docs/tilla.ksy` (the backend's `docs/tilla.md` replaced them). Left for later by the owner on 2026-11-27; that repo has uncommitted work of theirs in `docs/TILLA.md`.
-7. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
+7. **Narration seek on iOS.** LEI-15, ARQ-28. AVAudioPlayer → AVAudioEngine in `ios/Runner/AudioChannel.swift`, same `audio` channel. Done 2026-11-27: `ios/Runner/NarrationPlayer.swift`, checked on macOS with the engine rendering offline (after a seek, while playing or paused, the samples played are the file's from the target, lag 0 ms past Opus's 100 ms warm-up; pause, resume, the end and starting over too) and by the device test on the iOS Simulator. Integration tests (`test/narration_test.dart`) check that both buttons seek to the marked sentence's `start_ms`; the device test reads the player's own position, so it could not see this bug.
+8. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-52 cached paragraph tops; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
 
 ---
 
@@ -362,4 +364,9 @@ In order. A slice moves its ids to `in progress` when it starts.
 ## Later
 
 - What spec §10 defers from Review and Practice: images on the card (D24); occurrence index (D18, D31); pre-teaching of the next story (D26); link from the entry to Practice; content above A1 (D11, D28, D32); dedicated handling for a word that falls into Again repeatedly (D25).
+- **One narration player in C, called through FFI** (ARQ-28, ARQ-73): libopusfile decodes and seeks to the exact sample, miniaudio plays (AAudio on Android, Core Audio on iOS), and the position counts the frames the audio callback really played. Swift and Kotlin keep only the audio session, audio focus and interruptions. Why:
+  - one player on both platforms instead of two system players, each with its own Ogg Opus quirks (AVAudioPlayer's broken seek was found only by ear, 2026-11-27);
+  - the same C builds for macOS, so `flutter test` can decode the real narration and check that the samples played after "Frase anterior" or "Ouvir de novo" are the file's samples at the sentence's `start_ms`, faking only the speaker (ARQ-90: only I/O is faked); today only a device can show the sound against the text, and the device test can only read what the player reports;
+  - the audio thread is C, so no garbage collector or busy UI can starve it (unlike a Dart decoder feeding a native PCM sink).
+  Not now because it costs a native build for every target (Android ABIs, iOS device and simulator, macOS for tests, through Flutter's build hooks or prebuilt libraries), C shared between the audio callback and FFI calls that needs locks and sanitizer runs, and three C libraries to keep current; AVAudioEngine fixes the bug in one Swift file.
 - The rest of §10 stays out of scope, with no version.

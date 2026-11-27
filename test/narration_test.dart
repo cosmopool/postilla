@@ -373,30 +373,38 @@ void main() {
     expectFresh(t, player);
     await expectPlays(t, player, story, paras);
 
-    // The translation opens while it plays.
+    // The translation opens while it plays; the mark stays and keeps following the sound.
+    final (order, _) = sentencesOf(paras);
+    final m = marked(t, paras, order);
     await t.tap(find.text('Mostrar tradução'));
     await settle(t);
     expect(find.text(ui.portuguese.toUpperCase()), findsOneWidget);
     expect(player.playing, isTrue, reason: 'the translation does not stop the narration');
+    expect(marked(t, paras, order), m, reason: 'opening the translation keeps the mark');
+    await heardIsMarked(t, player, paras, 1000);
 
     // A tap on a word highlights it, pauses and opens the entry.
-    // Past the title page, the first Italian paragraph whose first word a finger can reach.
+    // The first Italian word a finger can reach, past the title page.
     await t.dragFrom(const Offset(200, 300), const Offset(0, -300));
     await settle(t);
     final italian = find.byWidgetPredicate((w) => w is ParagraphText && w.locale.languageCode == 'it');
-    Finder para = italian.first;
-    late Offset at;
-    for (var i = 0; i < italian.evaluate().length; i++) {
+    Finder? para;
+    var (word, at) = (-1, Offset.zero);
+    for (var i = 0; i < italian.evaluate().length && para == null; i++) {
       final box = t.renderObject<RenderParagraphBox>(italian.at(i));
-      at = t.getTopLeft(italian.at(i)) + box.wordRect(0).center;
-      if (t.hitTestOnBinding(at).path.any((e) => e.target == box)) {
-        para = italian.at(i);
-        break;
+      final words = paras.firstWhere((x) => x.it == t.widget<ParagraphText>(italian.at(i)).text).words.length;
+      for (var w = 0; w < words; w++) {
+        final c = t.getTopLeft(italian.at(i)) + box.wordRect(w).center;
+        if (t.hitTestOnBinding(c).path.any((e) => e.target == box)) {
+          (para, word, at) = (italian.at(i), w, c);
+          break;
+        }
       }
     }
+    expect(para, isNotNull, reason: 'an Italian word on screen');
     await t.tapAt(at);
     await t.pump();
-    expect(t.widget<ParagraphText>(para).marks.selStart, 0, reason: 'the tapped word is highlighted');
+    expect(t.widget<ParagraphText>(para!).marks.selStart, word, reason: 'the tapped word is highlighted');
     await settle(t);
     expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget, reason: 'the entry opens');
     expect(player.playing, isFalse, reason: 'a tap on a word pauses the narration');

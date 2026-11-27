@@ -559,7 +559,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   void _toggleTranslation() {
     final opening = !_split || _open.status == AnimationStatus.reverse;
     setState(() {
-      _actP = _actS = -1;
+      // A tapped sentence goes; the narration's mark stays (LEI-15).
+      final (p, s) = _cur >= 0 ? _order[_cur] : (-1, -1);
+      _actP = p;
+      _actS = s;
       _leader = 0;
     });
     if (opening) {

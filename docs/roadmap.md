@@ -1,10 +1,10 @@
 # Postilla: roadmap
 
-Which version each requirement ships in. The specs ([functional-spec.md](functional-spec.md), [architecture.md](architecture.md), [dictionary.md](dictionary.md), [dictionary-pipeline.md](dictionary-pipeline.md)) still describe the whole product. This document gives the version of each id and how a requirement looks in a version that still lacks part of what it cites.
+Which version each requirement ships in. The specs ([spec](spec/README.md), [architecture](architecture/README.md), [dictionary-data.md](architecture/dictionary-data.md), [dictionary-pipeline.md](architecture/dictionary-pipeline.md)) still describe the whole product. This document gives the version of each id and how a requirement looks in a version that still lacks part of what it cites.
 
 How to read:
 - An id listed in a version ships as the spec describes it, except for the note in the "How it looks" table.
-- When the spec, the architecture or a decision **Dn** says "v1" or "v1.1" about Review and Practice, the version is Review's, which is now v2. The "v1.1" in spec §10 (occurrence index, pre-teaching, link from the entry to Practice) goes to [Later](#later).
+- When the spec, the architecture or a decision **Dn** says "v1" or "v1.1" about Review and Practice, the version is Review's, which is now v2. The "v1.1" in [spec/out-of-scope.md](spec/out-of-scope.md) (occurrence index, pre-teaching, link from the entry to Practice) goes to [Later](#later).
 
 ---
 
@@ -13,7 +13,7 @@ How to read:
 | Decision | Date |
 |---|---|
 | v1 has Library, Reader, Reader with translation, Dictionary and Settings, all offline. | 2026-10-26 |
-| Out of v1: Review and Practice (§7A, §7B); History and Saved (§7) and the dotted underline; reading progress (LEI-07, BIB-02, BIB-03, Continue reading, story states); Report error (LEI-09) and Send diagnostics (AJU-06); TTS pronunciation (OFF-40, OFF-41); Export and Import (AJU-05); Share from the entry (DIC-08). | 2026-10-26 |
+| Out of v1: Review and Practice ([spec/review.md](spec/review.md), [spec/practice.md](spec/practice.md)); History and Saved ([spec/history-saved.md](spec/history-saved.md)) and the dotted underline; reading progress (LEI-07, BIB-02, BIB-03, Continue reading, story states); Report error (LEI-09) and Send diagnostics (AJU-06); TTS pronunciation (OFF-40, OFF-41); Export and Import (AJU-05); Share from the entry (DIC-08). | 2026-10-26 |
 | No custom platform channel in v1 (ARQ-73), except the `audio` channel for narration (2026-11-13). Exception: the `path_provider` package, only to find the app support folder where the databases live. | 2026-10-27 |
 | Tab bar with 3 tabs: Library · Dictionary · Settings. | 2026-10-26 |
 | The pipeline is written in Zig 0.17, with dependencies through the Zig package manager (ARQ-02). Closes D23. | 2026-10-26 |
@@ -25,7 +25,7 @@ How to read:
 | The Imperative is the 5th tense of the entry's Conjugation (DIC-05). | 2026-10-26 |
 | Credits in Settings › About: Wikizionario, en.wiktionary, WikDict and NVdB (AJU-04). | 2026-10-26 |
 | Fixed source line on every entry: "Fonte: Wikizionario, Wiktionary, WikDict · CC BY-SA" (DIC-09). | 2026-10-27 |
-| The bundled package is compressed with gzip -9 (ARQ-11). zstd is now a `postilla-content` contract question (architecture section 12). | 2026-10-26 |
+| The bundled package is compressed with gzip -9 (ARQ-11). zstd is now a `postilla-content` contract question ([open](open.md)). | 2026-10-26 |
 | The app lock pins the seed from the public bucket (ARQ-14). Replaces "the lock points to `../postilla-content/out`, nothing is published" (2026-10-26). | 2026-11-13 |
 | No CI in v1: `dart analyze` and `flutter test` run on the machine (ARQ-94). | 2026-10-26 |
 | `appLog` only writes to the console (ARQ-70). The `log` database comes back with Send diagnostics. | 2026-10-26 |
@@ -48,7 +48,7 @@ How to read:
 | Story without a native translation: "Sem tradução" note on the card, "Mostrar tradução" disabled (TRA-10). | 2026-11-13 |
 | The dictionary credits stay hard-coded; `meta.license` and `meta.attribution` are not shown (AJU-04). | 2026-11-13 |
 | About shows the story count and the stored cursor instead of a stories version (OFF-13). | 2026-11-13 |
-| Design direction from the mock round (free-2, reader-1, library-2; the mocks were deleted once the books matched them): the Library's status line is the one place where syncing speaks, with no toast and no banner; new stories carry "Chegou agora" until opened; the seed's stories never count as new (OFF-24, OFF-26, BIB-13, §11 #34). | 2026-11-13 |
+| Design direction from the mock round (free-2, reader-1, library-2; the mocks were deleted once the books matched them): the Library's status line is the one place where syncing speaks, with no toast and no banner; new stories carry "Chegou agora" until opened; the seed's stories never count as new (OFF-24, OFF-26, BIB-13, [open](open.md) #34). | 2026-11-13 |
 | Library filter: facets Nível · Gênero · Tema under the search, each opening a sheet with a searchable checklist, story counts that apply the other facets, and zero values disabled, not hidden. Replaces the chip groups (BIB-05, BIB-08, BIB-14). | 2026-11-13 |
 | Reader: the story opens on a title page with a colophon (credit, reading and narration, coverage, missing translation) (LEI-13). | 2026-11-13 |
 | Narration transport in the dock: "Frase anterior" · Play/Pause · "Ouvir de novo"; the mark stays on pause; no "next sentence" (LEI-15). | 2026-11-13 |
@@ -57,7 +57,7 @@ How to read:
 | After a language switch, a story still downloading opens the Reader with a wait in place of the text; the "Baixando…" dialog is dropped (BIB-12). | 2026-11-13 |
 | Settings opens with Idiomas ("Aprendo", "Traduções em") and About ends with the app's colophon (AJU-04, AJU-08). | 2026-11-13 |
 | Book gaps closed: the filter sheet note names facets, not values; no group label with nothing checked; a sheet search miss is one line; the card kicker is genre + 2 tags + "+N"; the sync-only empty state and "Ver 0 histórias" stay as drawn; the wait without the target file talks about the story; the choice page stays lemma + part of speech, no gloss; a story that fails to open offers only "Voltar à biblioteca" (BIB-01, BIB-05, BIB-08, BIB-12, BIB-14, LEI-02, LEI-16). | 2026-11-18 |
-| Slice decisions: the Italian interface copy written for the v1 screens is final; About's credits add the fonts (OFL) and Lucide (ISC); the native list offers every translate language, with Portuguese as the fallback for areas without strings (§11 #32); a story's tags are stored and shown by id, so the kicker's two tags are the first by id (BIB-01, ARQ-23); the debug story fixture lives in an Android `dev` flavor until sync fills the index (ARQ-96). | 2026-11-18 |
+| Slice decisions: the Italian interface copy written for the v1 screens is final; About's credits add the fonts (OFL) and Lucide (ISC); the native list offers every translate language, with Portuguese as the fallback for areas without strings ([open](open.md) #32); a story's tags are stored and shown by id, so the kicker's two tags are the first by id (BIB-01, ARQ-23); the debug story fixture lives in an Android `dev` flavor until sync fills the index (ARQ-96). | 2026-11-18 |
 
 ## Versions
 
@@ -67,7 +67,7 @@ How to read:
 | v1.1 | History and Saved, dotted underline, reading progress, Export and Import, pronunciation (TTS), Report error, Send diagnostics and the `log` database, Share from the entry, backup exclusion (ARQ-79). Platform channels come in. |
 | v1.2 | CI. |
 | v2 | Review and Practice, with pipeline stage 5b. |
-| Later | What the spec already defers from Review and Practice (§10). |
+| Later | What the spec already defers from Review and Practice ([spec/out-of-scope.md](spec/out-of-scope.md)). |
 
 ---
 
@@ -138,11 +138,11 @@ How to read:
 
 ### Pipeline
 
-- Stages 1 to 7 of [dictionary-pipeline.md](dictionary-pipeline.md), without 5b.
+- Stages 1 to 7 of [dictionary-pipeline.md](architecture/dictionary-pipeline.md), without 5b.
 - Sources: kaikki.org for it.wiktionary, the it.wiktionary dump, WikDict it-pt and en-pt, kaikki.org for en.wiktionary (gloss pivot only) and NVdB.
 - Hand-written files: only the corrections file.
 - Output in `out/`, compressed with gzip -9, and published to the public bucket as `dict/<sha256>.db.gz` plus `dict/latest` (`postilla-content` CONTRACT.md).
-- From architecture section 10, everything goes in, except what is in v2 below.
+- From [architecture/pipeline.md](architecture/pipeline.md), everything goes in, except what is in v2 below.
 - Stories come from `postilla-backend`, not from the pipeline.
 
 ### Progress
@@ -357,18 +357,18 @@ In order. A slice moves its ids to `in progress` when it starts.
 
 | Where | What goes in |
 |---|---|
-| Functional spec | §7A (REV-*) and §7B (TRE-*); NAV-01 with the 4th tab; NAV-06 on the Review tab; NAV-07; the "Revisão" origin of SAL-01 (D29); the SAL-02 cards (REV-03); the answers in OFF-30 and OFF-32; AJU-07; the session exception in ACE-02; ACE-07. |
-| Architecture | ARQ-80..89; the `answer` part of ARQ-35; the ARQ-38 topics taken out of Review; the rest of ARQ-84; the `answer` table; the Review open items in section 12. |
-| Pipeline | Stage 5b: practice features, `rule`, `drill`, `rules.toml`, article exceptions, Morph-it! and the divergence report. In architecture section 10, the rows for `entry.data`, `rule`, `drill`, curated items, new sources, report and `rule.id`. The open decisions for 5b in [dictionary-pipeline.md](dictionary-pipeline.md#decisões-em-aberto). |
+| Functional spec | [spec/review.md](spec/review.md) (REV-*) and [spec/practice.md](spec/practice.md) (TRE-*); NAV-01 with the 4th tab; NAV-06 on the Review tab; NAV-07; the "Revisão" origin of SAL-01 (D29); the SAL-02 cards (REV-03); the answers in OFF-30 and OFF-32; AJU-07; the session exception in ACE-02; ACE-07. |
+| Architecture | ARQ-80..89; the `answer` part of ARQ-35; the ARQ-38 topics taken out of Review; the rest of ARQ-84; the `answer` table; the Review open items in [open](open.md). |
+| Pipeline | Stage 5b: practice features, `rule`, `drill`, `rules.toml`, article exceptions, Morph-it! and the divergence report. In [architecture/pipeline.md](architecture/pipeline.md), the rows for `entry.data`, `rule`, `drill`, curated items, new sources, report and `rule.id`. The open decisions for 5b in [dictionary-pipeline.md](architecture/dictionary-pipeline.md#decisões-em-aberto). |
 | Decisions | D1–D10, D11, D11b–D11d, D12–D17, D19–D22, D25, D27, D29, D32–D36. From D11e, only Practice: the Imperative in the entry is already in v1. |
-| Open | Items #12 to #23 and #25 to #29 of spec §11. |
+| Open | Items #12 to #23 and #25 to #29 of [open](open.md). |
 
 ## Later
 
-- What spec §10 defers from Review and Practice: images on the card (D24); occurrence index (D18, D31); pre-teaching of the next story (D26); link from the entry to Practice; content above A1 (D11, D28, D32); dedicated handling for a word that falls into Again repeatedly (D25).
+- What [spec/out-of-scope.md](spec/out-of-scope.md) defers from Review and Practice: images on the card (D24); occurrence index (D18, D31); pre-teaching of the next story (D26); link from the entry to Practice; content above A1 (D11, D28, D32); dedicated handling for a word that falls into Again repeatedly (D25).
 - **One narration player in C, called through FFI** (ARQ-28, ARQ-73): libopusfile decodes and seeks to the exact sample, miniaudio plays (AAudio on Android, Core Audio on iOS), and the position counts the frames the audio callback really played. Swift and Kotlin keep only the audio session, audio focus and interruptions. Why:
   - one player on both platforms instead of two system players, each with its own Ogg Opus quirks (AVAudioPlayer's broken seek was found only by ear, 2026-11-27);
   - the same C builds for macOS, so `flutter test` can decode the real narration and check that the samples played after "Frase anterior" or "Ouvir de novo" are the file's samples at the sentence's `start_ms`, faking only the speaker (ARQ-90: only I/O is faked); today only a device can show the sound against the text, and the device test can only read what the player reports;
   - the audio thread is C, so no garbage collector or busy UI can starve it (unlike a Dart decoder feeding a native PCM sink).
   Not now because it costs a native build for every target (Android ABIs, iOS device and simulator, macOS for tests, through Flutter's build hooks or prebuilt libraries), C shared between the audio callback and FFI calls that needs locks and sanitizer runs, and three C libraries to keep current; AVAudioEngine fixes the bug in one Swift file.
-- The rest of §10 stays out of scope, with no version.
+- The rest of [spec/out-of-scope.md](spec/out-of-scope.md) stays out of scope, with no version.

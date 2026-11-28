@@ -52,7 +52,7 @@ Reference implementation: `identity.html` uses every class below.
 ## 1. Navigation (decided)
 
 - **Bottom tab bar, 4 tabs:** `Biblioteca` · `Dicionário` · `Revisão` · `Ajustes` (IT: *Biblioteca · Dizionario · Ripasso · Impostazioni*). Active tab = ink label, weight 600, and a 2px yellow bar under the label. The columns are equal but give way to the longest label, so *Impostazioni* in semibold never overflows on a 323px screen.
-- **Revisão is the 4th tab** (decision D5 of `propostas/revisao-treino-decisoes.md`): its root holds the "Revisão de hoje" card and the Treino list; theme and rule pages are pushed inside the tab. A review or training session is pushed full screen with no tab bar, like the Reader. The Dicionário root no longer has a review card.
+- **Revisão is the 4th tab** (decision D5 of `research/revisao-treino-decisoes.md`): its root holds the "Revisão de hoje" card and the Treino list; theme and rule pages are pushed inside the tab. A review or training session is pushed full screen with no tab bar, like the Reader. The Dicionário root no longer has a review card.
 - **Saved words live inside Dicionário**, as a `.ui-segmented` switch at the top of the tab root: `Histórico | Salvas`.
 - The **Reader** is not a tab. It is pushed from Biblioteca and is full-screen with no tab bar. A dictionary entry opened from the Reader is a pushed full page ("Voltar à história") with no tab bar either.
 - **Top app bar:** `large` on tab roots (display title under a 56px bar) and `compact` on pushed pages (back + centered title + **up to 3** trailing icon buttons, e.g. dictionary entry: `volume-2`, `bookmark`, `ellipsis`).
@@ -81,7 +81,7 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 |---|---|---|
 | `.ui-appbar` | `<div class="ui-appbar">` → leading `.ui-iconbtn`, `<p class="ui-appbar__title">`, `<div class="ui-appbar__actions">` | Compact bar. Add `.is-scrolled` for the bottom hairline. |
 | `.ui-appbar--large` + `.ui-largetitle` | `<div class="ui-appbar ui-appbar--large">…</div><h1 class="ui-largetitle">Biblioteca</h1>` | Tab roots. |
-| `.ui-tabbar` / `.ui-tab` | `<nav class="ui-tabbar" aria-label="Principal"><a class="ui-tab" aria-current="page">…` | Exactly 4 tabs: Biblioteca · Dicionário · Revisão · Ajustes. The active one gets `aria-current="page"`. No badge or count on any tab (spec §10). |
+| `.ui-tabbar` / `.ui-tab` | `<nav class="ui-tabbar" aria-label="Principal"><a class="ui-tab" aria-current="page">…` | Exactly 4 tabs: Biblioteca · Dicionário · Revisão · Ajustes. The active one gets `aria-current="page"`. No badge or count on any tab ([spec/out-of-scope.md](../spec/out-of-scope.md)). |
 | `.ui-btn` | `--primary` (ink) · `--secondary` (ink outline) · `--ghost` · `--accent` (yellow fill, ink text; 1 per flow) · `--sm` · `--block` | A fixed-label toggle uses `aria-pressed`; `--secondary[aria-pressed="true"]` turns ink. Disabled via `disabled`. The translation button is **no longer** a `.ui-btn` (it was `--secondary --sm` up to v0.3): use `.ui-trbtn`. |
 | `.ui-iconbtn` | `--filled` · `--bookmark` | 44px circle. `aria-pressed="true"` = ink disc, except `--bookmark`, which fills the glyph in `--color-word-saved-mark`. Always has `aria-label`. |
 | `.ui-chip` | `<button class="ui-chip" aria-pressed="false">Imperfetto</button>` | Toggle chip with a fixed label; pressed = ink fill. Used by the Dicionário (tense switch). Chips **no longer filter the Library**: the Library filters with `.ui-facets` and their sheets. |

@@ -1,10 +1,10 @@
 # Pipeline do dicionário
 
-Como gerar o banco SQLite do dicionário italiano. Os campos e as transformações estão em [dictionary.md](dictionary.md).
+Como gerar o banco SQLite do dicionário italiano. Os campos e as transformações estão em [dictionary-data.md](dictionary-data.md).
 
 ## Resumo
 
-Um programa em Zig 0.17 (ARQ-02) baixa os dados do Wiktionary italiano, as fontes bilíngues da glosa PT e o NVdB, aplica as transformações, monta um banco SQLite e o comprime. Na v2, a etapa 5b acrescenta os traços de treino (plural, gênero, conjugação) e classifica as palavras nos padrões da Revisão e do Treino. A versão de cada parte está no [roadmap](roadmap.md).
+Um programa em Zig 0.17 (ARQ-02) baixa os dados do Wiktionary italiano, as fontes bilíngues da glosa PT e o NVdB, aplica as transformações, monta um banco SQLite e o comprime. Na v2, a etapa 5b acrescenta os traços de treino (plural, gênero, conjugação) e classifica as palavras nos padrões da Revisão e do Treino. A versão de cada parte está no [roadmap](../roadmap.md).
 
 ```
 kaikki.org (JSONL do it.wiktionary) ──┐
@@ -42,7 +42,7 @@ Por que o wikitext: o wiktextract junta Termini correlati, Varianti, Alterati e 
 
 Por que o WikDict: ele monta dicionários bilíngues com as tabelas de tradução de vários Wiktionaries, via [DBnary](https://kaiko.getalp.org/about-dbnary/). Junta traduções diretas do it.wiktionary, reversas do pt.wiktionary e inferidas por outras línguas, e dá um `score` a cada par. Já vem em SQLite, com a classe de cada lema.
 
-Por que o pivô pelo inglês: o WikDict it-pt, somado às traduções do próprio it.wiktionary, cobre 18% dos lemas e 62% do vocabulário de base (as ~7 mil palavras do NVdB, ver [dictionary.md](dictionary.md#glosa-pt)). O en.wiktionary tem 163 mil verbetes italianos, com glosas curtas em inglês ("finestrino: window"), e o WikDict en-pt traduz essas glosas ("window → janela"). Com o pivô, a cobertura sobe para 46% dos lemas e 95% do vocabulário de base.
+Por que o pivô pelo inglês: o WikDict it-pt, somado às traduções do próprio it.wiktionary, cobre 18% dos lemas e 62% do vocabulário de base (as ~7 mil palavras do NVdB, ver [dictionary-data.md](dictionary-data.md#glosa-pt)). O en.wiktionary tem 163 mil verbetes italianos, com glosas curtas em inglês ("finestrino: window"), e o WikDict en-pt traduz essas glosas ("window → janela"). Com o pivô, a cobertura sobe para 46% dos lemas e 95% do vocabulário de base.
 
 O arquivo do en.wiktionary por língua está marcado como *deprecated* no kaikki.org. Se sair do ar, a alternativa é o JSONL bruto do en.wiktionary inteiro (3 GB comprimido), filtrado por `lang_code: "it"` durante o download.
 
@@ -104,15 +104,15 @@ A junção é por lema + classe. Cada verbete pega a glosa da primeira fonte que
 
 ### 5. Transformar
 
-Filtra, renomeia e converte os campos. As regras completas estão em [dictionary.md](dictionary.md#transformações).
+Filtra, renomeia e converte os campos. As regras completas estão em [dictionary-data.md](dictionary-data.md#transformações).
 
 A Coniugazione do verbete mostra o Imperativo como 5º tempo já na v1 (DIC-05). Onde as `tags` não dão o modo e o tempo de uma forma, os `raw_tags` são lidos nesta etapa (ver as decisões em aberto).
 
 ### 5b. Traços de treino
 
-**v2.** A etapa inteira sai da v1 e entra com a Revisão e o Treino ([roadmap](roadmap.md)).
+**v2.** A etapa inteira sai da v1 e entra com a Revisão e o Treino ([roadmap](../roadmap.md)).
 
-Preenche em `entry.data` os campos que a Revisão e o Treino cobram (plural, gênero, artigo, conjugação), classifica cada palavra nos padrões do catálogo e monta as tabelas `rule` e `drill` (ARQ-86, ARQ-87). Os campos estão em [dictionary.md](dictionary.md#traços-de-treino).
+Preenche em `entry.data` os campos que a Revisão e o Treino cobram (plural, gênero, artigo, conjugação), classifica cada palavra nos padrões do catálogo e monta as tabelas `rule` e `drill` (ARQ-86, ARQ-87). Os campos estão em [dictionary-data.md](dictionary-data.md#traços-de-treino).
 
 **Cadeia de fontes (D19).** Para plural, gênero e conjugação, cada lema usa a primeira fonte que tiver o dado, nesta ordem:
 
@@ -137,7 +137,7 @@ Preenche em `entry.data` os campos que a Revisão e o Treino cobram (plural, gê
 
 **Conjugação.**
 
-- it.wiktionary: as formas com `source: "Appendice:Coniugazioni/..."`, com o modo e o tempo da etapa 5, que já lê os `raw_tags` onde as `tags` normalizadas não bastam, inclusive o imperativo (ver [dictionary.md](dictionary.md#flessione-e-coniugazione)).
+- it.wiktionary: as formas com `source: "Appendice:Coniugazioni/..."`, com o modo e o tempo da etapa 5, que já lê os `raw_tags` onde as `tags` normalizadas não bastam, inclusive o imperativo (ver [dictionary-data.md](dictionary-data.md#flessione-e-coniugazione)).
 - en.wiktionary: as formas pelas `tags` (pessoa, número, modo, tempo), depois da normalização.
 - Resultado: `conj` plano (`tense`, `person`, `forms`), com `tense` 1 presente · 2 passato_prossimo · 3 imperfetto · 4 futuro · 5 imperativo, e `conj_class` (`group` pela terminação do infinitivo, `isc` pelas formas do presente, `pronominal` pelo infinitivo em -rsi, `aux` pela forma com tag `auxiliary`).
 
@@ -163,7 +163,7 @@ Preenche em `entry.data` os campos que a Revisão e o Treino cobram (plural, gê
 
 O que o relatório aponta se resolve no arquivo de correções, e não no código.
 
-**Cobertura medida** (2026-10-16, em [cobertura-enwiktionary.md](propostas/cobertura-enwiktionary.md); it.wiktionary de 2026-10-01 contra en.wiktionary baixado em 2026-10-16, lemas sem repetir e sem as entradas só de "forma de"):
+**Cobertura medida** (2026-10-16, em [cobertura-enwiktionary.md](../research/cobertura-enwiktionary.md); it.wiktionary de 2026-10-01 contra en.wiktionary baixado em 2026-10-16, lemas sem repetir e sem as entradas só de "forma de"):
 
 | Dado | Falta no it.wiktionary | O en.wiktionary resolve | Sobra |
 |---|---|---|---|

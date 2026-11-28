@@ -24,7 +24,8 @@ Every branch a caller must handle multiplies codepaths; give callers one.
 - Errors go to a log side-channel (`configLog`), not errno-style slots.
 
 # Rules
-- English only, everywhere: code, comments, logs, tests, docs, specs, commit messages. Exceptions: localization (user-facing Portuguese/Italian strings) and mocks.
+- Code and commit messages are in English: identifiers, logs, tests, commits. Exceptions: localization (user-facing Portuguese/Italian strings) and mocks. Docs and specs can be in any language.
+- Never write comments in code you implement.
 - After changing C code, run `make test` and fix every failure.
 - Always follow `.agents/rules/testing.md` when writing/editing/reviewing tests.
 - Track every feature in `docs/roadmap.md`, "Progress" and "Next slices":

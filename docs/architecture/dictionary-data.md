@@ -2,7 +2,7 @@
 
 Quais campos do Wiktionary italiano o Postilla usa, como cada um é transformado e quais ficam de fora, com o motivo. O processo de build está em [dictionary-pipeline.md](dictionary-pipeline.md). O layout do verbete está em [design/content.md](../design/content.md).
 
-Fonte: JSONL do kaikki.org (wiktextract sobre o it.wiktionary). Três seções vêm direto do wikitext do dump. A Glosa PT usa também o WikDict e o en.wiktionary. Os traços de treino (gênero, artigo, plural, conjugação), que a Revisão e o Treino cobram, completam o it.wiktionary com o en.wiktionary e, se entrar, com o Morph-it! (ver [Traços de treino](#traços-de-treino)). Eles são da v2 ([roadmap](roadmap.md)): na v1, Flessione e Coniugazione vêm só do it.wiktionary. Os números de cobertura são do dump de 2026-10-01 e contam a porcentagem dos 75.590 lemas que têm o campo.
+Fonte: JSONL do kaikki.org (wiktextract sobre o it.wiktionary). Três seções vêm direto do wikitext do dump. A Glosa PT usa também o WikDict e o en.wiktionary. Os traços de treino (gênero, artigo, plural, conjugação), que a Revisão e o Treino cobram, completam o it.wiktionary com o en.wiktionary e, se entrar, com o Morph-it! (ver [Traços de treino](#traços-de-treino)). Eles são da v2 ([roadmap](../roadmap.md)): na v1, Flessione e Coniugazione vêm só do it.wiktionary. Os números de cobertura são do dump de 2026-10-01 e contam a porcentagem dos 75.590 lemas que têm o campo.
 
 ## Seções do verbete
 
@@ -115,7 +115,7 @@ Resultado: "verbo intransitivo pronominale · ausiliare: essere".
 
 ## Traços de treino
 
-**v2.** Esta seção entra com a Revisão e o Treino ([roadmap](roadmap.md)).
+**v2.** Esta seção entra com a Revisão e o Treino ([roadmap](../roadmap.md)).
 
 Campos de `entry.data` que a Revisão e o Treino leem para montar e corrigir os exercícios de Artigo, Gênero, Plural, Preposições e dos tempos verbais (ARQ-87). São preenchidos na [etapa 5b do pipeline](dictionary-pipeline.md#5b-traços-de-treino), pela cadeia it.wiktionary → en.wiktionary → Morph-it! (D19). **Nada é gerado por regra:** um lema sem o dado em nenhuma fonte fica sem o campo e fora do padrão correspondente. A exceção é o artigo, que é a própria regra do `art.forma` aplicada ao gênero.
 
@@ -141,7 +141,7 @@ Campos de `entry.data` que a Revisão e o Treino leem para montar e corrigir os 
 ```
 
 - **Origem de gênero e conjugação:** a D19 marca só a do plural. `gender_src` e `conj_src` estão em aberto no [pipeline](dictionary-pipeline.md#decisões-em-aberto).
-- **Cobertura:** dos substantivos do it.wiktionary sem plural nem marca de invariável, o en.wiktionary resolve 55% (5.807 de 10.464); dos sem gênero, 64% (2.772 de 4.348); dos verbos sem tabela, 59% (1.384 de 2.352). O que sobra é quase todo lixo ou palavra rara ([cobertura-enwiktionary.md](propostas/cobertura-enwiktionary.md)).
+- **Cobertura:** dos substantivos do it.wiktionary sem plural nem marca de invariável, o en.wiktionary resolve 55% (5.807 de 10.464); dos sem gênero, 64% (2.772 de 4.348); dos verbos sem tabela, 59% (1.384 de 2.352). O que sobra é quase todo lixo ou palavra rara ([cobertura-enwiktionary.md](../research/cobertura-enwiktionary.md)).
 - **Divergência entre fontes** (*uomo*: "donne" no it.wiktionary × *uomini* no en.wiktionary) vai para o relatório do build e se resolve no arquivo de correções.
 - O catálogo de padrões (`rule`) e o índice de quem é membro de qual padrão (`drill`) não fazem parte do verbete: estão no esquema da [etapa 6 do pipeline](dictionary-pipeline.md#6-montar-o-sqlite).
 

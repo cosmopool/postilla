@@ -214,6 +214,7 @@ class RenderParagraphBox extends RenderBox {
   void performLayout() {
     _tp.layout(maxWidth: constraints.maxWidth);
     _inkFor = -1;
+    _wordOut = const []; // the word rects move (a new text always lays out again)
     size = constraints.constrain(Size(constraints.maxWidth, _tp.height));
     _wordRects = [for (final w in _words) _boxes(w.start, w.end)];
   }
@@ -441,40 +442,49 @@ class RenderParagraphBox extends RenderBox {
   AttributedString? _label;
   List<SemanticsConfiguration> _wordConfigs = const [];
 
+  /// The word nodes as last handed to Flutter, kept until the next layout. A
+  /// scroll marks every node under the scroll view for rebuild, so this runs for each paragraph
+  /// on every scroll frame; with nothing new it hands back the same list.
+  List<SemanticsNode> _wordOut = const [];
+
   @override
   void assembleSemanticsNode(SemanticsNode node, SemanticsConfiguration config, Iterable<SemanticsNode> children) {
     if (_words.isEmpty) {
       super.assembleSemanticsNode(node, config, children);
       return;
     }
-    while (_wordNodes.length < _words.length) {
-      _wordNodes.add(SemanticsNode());
+    if (_wordOut.length != _words.length) {
+      while (_wordNodes.length < _words.length) {
+        _wordNodes.add(SemanticsNode());
+      }
+      if (_wordConfigs.length != _words.length) {
+        _wordConfigs = [
+          for (var i = 0; i < _words.length; i++)
+            if (_text.substring(_words[i].start, _words[i].end) case final label)
+              SemanticsConfiguration()
+                ..isButton = true
+                ..textDirection = TextDirection.ltr
+                ..attributedLabel = AttributedString(label, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: label.length), locale: _locale)])
+                ..onTap = () => onActivateWord?.call(i),
+        ];
+      }
+      final out = <SemanticsNode>[];
+      for (var i = 0; i < _words.length; i++) {
+        final n = _wordNodes[i]
+          ..rect = wordRect(i)
+          ..updateWith(config: _wordConfigs[i]);
+        out.add(n);
+      }
+      _wordOut = out;
     }
-    if (_wordConfigs.length != _words.length) {
-      _wordConfigs = [
-        for (var i = 0; i < _words.length; i++)
-          if (_text.substring(_words[i].start, _words[i].end) case final label)
-            SemanticsConfiguration()
-              ..isButton = true
-              ..textDirection = TextDirection.ltr
-              ..attributedLabel = AttributedString(label, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: label.length), locale: _locale)])
-              ..onTap = () => onActivateWord?.call(i),
-      ];
-    }
-    final out = <SemanticsNode>[];
-    for (var i = 0; i < _words.length; i++) {
-      final n = _wordNodes[i]
-        ..rect = wordRect(i)
-        ..updateWith(config: _wordConfigs[i]);
-      out.add(n);
-    }
-    node.updateWith(config: config, childrenInInversePaintOrder: out);
+    node.updateWith(config: config, childrenInInversePaintOrder: _wordOut);
   }
 
   @override
   void clearSemantics() {
     super.clearSemantics();
     _wordNodes.clear();
+    _wordOut = const [];
   }
 }
 

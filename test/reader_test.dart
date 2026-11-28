@@ -195,4 +195,37 @@ void main() {
     expect(find.text('verbo intransitivo'), findsOneWidget);
     expect(find.text('sostantivo femminile'), findsOneWidget);
   });
+
+  testWidgets('each word is a screen reader button over the word, after a scroll, a text size change and a narrower screen (ACE-03)', (t) async {
+    final sem = t.ensureSemantics();
+    final size = settings.value.textSize;
+    addTearDown(() => setReading(size: size));
+    await openPage(t, await treno(t));
+    final paras = (await t.runAsync(() => dbParagraphs(t.widget<ReaderPage>(find.byType(ReaderPage)).story.id)))!;
+    final i = paras[1].words.indexWhere((w) => paras[1].it.substring(w.start, w.end) == 'serrande');
+    final para = find.byType(ParagraphText).at(1);
+    final word = find.semantics.byLabel('serrande');
+
+    // The word's node covers the word as painted.
+    void expectOverWord() => expect(word.evaluate().single.rect, t.renderObject<RenderParagraphBox>(para).wordRect(i));
+    expectOverWord();
+    await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -200));
+    await settle(t);
+    expectOverWord();
+    setReading(size: 4);
+    await settle(t);
+    expectOverWord();
+    t.view.physicalSize = const Size(340 * 3, 874 * 3); // narrower: the lines break elsewhere
+    await settle(t);
+    expectOverWord();
+
+    // Activated by the screen reader, it opens its entry.
+    await t.ensureVisible(para);
+    await settle(t);
+    t.semantics.tap(word);
+    await settle(t);
+    expect(find.byType(EntryPage), findsOneWidget);
+    expect(find.text('serranda'), findsWidgets);
+    sem.dispose();
+  });
 }

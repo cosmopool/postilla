@@ -75,10 +75,10 @@
 .dic-rootbar { display: grid; gap: var(--space-4); padding: 0 var(--gutter) var(--space-3); }
 .dic-listmeta { margin: var(--space-4) var(--gutter) var(--space-2); font: var(--type-meta); color: var(--color-ink-muted); }
 .dic-typed { color: var(--color-ink-muted); font-weight: var(--weight-regular); }
-.dic-offline { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); font: var(--type-small); }
-.dic-offline__head { display: flex; align-items: center; gap: var(--space-2); font: var(--type-button); }
-.dic-offline__head [data-lucide], .dic-offline__head svg { color: var(--color-ink-muted); }
-.dic-offline p { margin: 0; color: var(--color-ink-muted); }
+.dic-dialog { display: grid; gap: var(--space-3); box-sizing: border-box; width: 100%; max-width: 280px; padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-2); }
+.dic-dialog__title { margin: 0; font: var(--type-heading); }
+.dic-dialog p { margin: 0; color: var(--color-ink-muted); }
+.dic-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .dic-hint { margin: var(--space-4) var(--gutter) 0; font: var(--type-small); color: var(--color-ink-muted); }
 .dic-hint + .dic-hint { margin-top: var(--space-2); }
 kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6); padding: 0 var(--space-1); border-radius: var(--radius-mark); background: var(--color-surface-2); color: var(--color-ink); font: var(--weight-semibold) var(--text-sm-size)/var(--text-sm-lh) var(--font-ui); }
@@ -196,7 +196,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
           <li><strong>Nella storia</strong> (Postilla)</li>
           <li>Flessione ou coniugazione</li>
           <li>Etimologia</li>
-          <li>Sinonimi, contrari, termini correlati</li>
+          <li>Sinonimi, contrari, parole derivate, termini correlati, alterati, da non confondere con</li>
         </ul>
       </div>
     </div>
@@ -216,7 +216,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <li><span class="book-pin" aria-hidden="true">I</span><div><strong>Flexão</strong><p>Tabela compacta: singular e plural nos nomes; nos verbos, conjugação por tempo, com seletor.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">J</span><div><strong>Etimologia</strong><p>Prosa curta. A palavra-base em italiano vira link; o étimo latino fica em itálico.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">K</span><div><strong>Sinonimi · Contrari</strong><p>Palavras tocáveis que empilham outro verbete. Notas de uso entre parênteses, em tinta suave.</p></div></li>
-        <li><span class="book-pin" aria-hidden="true">L</span><div><strong>Parole correlate</strong><p>Mesma regra. Palavras salvas ganham o pontilhado neutro, como no Leitor.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">L</span><div><strong>Termini correlati</strong><p>Mesma regra, também em Parole derivate, Alterati e Da non confondere con. Palavras salvas ganham o pontilhado neutro, como no Leitor.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">M</span><div><strong>Fonte</strong><p>Atribuição do Wikizionario (CC BY-SA), obrigatória quando o conteúdo vem de lá.</p></div></li>
       </ol>
     </div>
@@ -287,6 +287,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <figure class="book-state"><div class="book-state__stage on-bg"><button class="ui-iconbtn ui-iconbtn--bookmark is-focus" type="button" tabindex="-1" aria-label="Salvar palavra" aria-pressed="false"><i data-lucide="bookmark" aria-hidden="true"></i></button></div><figcaption class="book-state__label"><strong>Foco</strong></figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><button class="ui-iconbtn ui-iconbtn--bookmark" type="button" tabindex="-1" aria-label="Salvar palavra" aria-pressed="true"><i data-lucide="bookmark" aria-hidden="true"></i></button></div><figcaption class="book-state__label"><strong>Salva</strong> · glifo cheio em <code>--color-word-saved-mark</code></figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><p class="ui-toast ui-toast--static">Salva em Dicionário › Salvas</p></div><figcaption class="book-state__label"><strong>Aviso</strong> · 2,6 s, <code>role="status"</code></figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><button class="ui-iconbtn" type="button" tabindex="-1" aria-label="Ouvir pronúncia, indisponível: o aparelho não tem voz em italiano" disabled><i data-lucide="volume-2" aria-hidden="true"></i></button><p class="ui-toast ui-toast--static">Sem voz em italiano. Instale uma em Ajustes do sistema › Acessibilidade › Conteúdo falado.</p></div><figcaption class="book-state__label"><strong>Sem voz</strong> · pronúncia desativada, com o caminho para instalar (OFF-41)</figcaption></figure>
     </div>
 
     <h3 class="book-h3">Linha de histórico e de salvas</h3>
@@ -295,6 +296,8 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <figure class="book-state"><div class="book-state__stage on-bg"><ul class="ui-list book-state__fill" style="padding:0" data-render="row" data-state="active"></ul></div><figcaption class="book-state__label"><strong>Pressionado</strong></figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><ul class="ui-list book-state__fill" style="padding:0" data-render="row" data-state="focus"></ul></div><figcaption class="book-state__label"><strong>Foco</strong> · anel na área do link</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><ul class="ui-list book-state__fill" style="padding:0" data-render="row" data-state="saved"></ul></div><figcaption class="book-state__label"><strong>Salva</strong> · fundo <code>--color-word-saved-soft</code> no Histórico</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><ul class="ui-list book-state__fill" style="padding:0" data-render="row" data-state="review"></ul></div><figcaption class="book-state__label"><strong>Aberta numa sessão</strong> · origem “Revisão” (SAL-01)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg" style="background:var(--color-scrim)"><div class="dic-dialog" role="dialog" aria-labelledby="clr-t"><p class="dic-dialog__title" id="clr-t">Limpar histórico?</p><p>As palavras salvas continuam em Salvas.</p><div class="dic-dialog__actions"><button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" tabindex="-1">Cancelar</button><button class="ui-btn ui-btn--primary ui-btn--sm" type="button" tabindex="-1">Limpar</button></div></div></div><figcaption class="book-state__label"><strong>Limpar histórico</strong> · pede confirmação, não mexe em Salvas</figcaption></figure>
     </div>
 
     <h3 class="book-h3">Campo de busca</h3>
@@ -304,10 +307,11 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-search book-state__fill"><i data-lucide="search" aria-hidden="true"></i><span class="ui-search__value" lang="it">finestrino</span><button class="ui-iconbtn ui-search__clear" type="button" tabindex="-1" aria-label="Limpar busca"><i data-lucide="x" aria-hidden="true"></i></button></div></div><figcaption class="book-state__label"><strong>Preenchido</strong> · com limpar</figcaption></figure>
     </div>
 
-    <h3 class="book-h3">Vazio, não encontrada, sem conexão</h3>
+    <h3 class="book-h3">Vazio, não encontrada, preparo e espaço</h3>
     <div class="book-states">
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="search-x" aria-hidden="true"></i></span><p class="ui-empty__title">Nenhum verbete para “finestrinno”</p><p class="ui-empty__text">Confira a grafia. Plurais e formas conjugadas também funcionam.</p></div></div><figcaption class="book-state__label"><strong>Não encontrada</strong> · com sugestão abaixo</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="wifi-off" aria-hidden="true"></i></span><p class="ui-empty__title">Sem conexão</p><p class="ui-empty__text">Histórico e Salvas funcionam offline. O resto abre quando a conexão voltar.</p></div></div><figcaption class="book-state__label"><strong>Sem conexão</strong></figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact" role="status"><span class="ui-empty__icon"><i data-lucide="loader" aria-hidden="true"></i></span><p class="ui-empty__title">Preparando o dicionário</p><p class="ui-empty__text">Acontece só na primeira abertura.</p></div></div><figcaption class="book-state__label"><strong>Preparando</strong> · primeira abertura (OFF-11)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="hard-drive" aria-hidden="true"></i></span><p class="ui-empty__title">Falta espaço no aparelho</p><p class="ui-empty__text">O dicionário precisa de 90 MB livres. Libere espaço e toque em Tentar de novo.</p><button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" tabindex="-1">Tentar de novo</button></div></div><figcaption class="book-state__label"><strong>Sem espaço</strong> · diz quanto falta (OFF-12)</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="bookmark" aria-hidden="true"></i></span><p class="ui-empty__title">Nenhuma palavra salva ainda</p><p class="ui-empty__text">Toque numa palavra da história e use o marcador do verbete.</p></div></div><figcaption class="book-state__label"><strong>Salvas vazia</strong></figcaption></figure>
     </div>
   </div>
@@ -396,14 +400,6 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <figcaption class="phone__caption"><strong>Busca</strong> · palavra não encontrada</figcaption>
       </figure>
 
-      <figure class="phone" aria-label="Verbete sem conexão">
-        <div class="phone__device"><div class="phone__screen">
-          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
-          <div class="phone__body" data-screen="offline"></div>
-          <div class="phone__home" aria-hidden="true"></div>
-        </div></div>
-        <figcaption class="phone__caption"><strong>Verbete</strong> · sem conexão, o que já é local continua</figcaption>
-      </figure>
 
     </div>
   </div>
@@ -429,7 +425,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span>Leitor</span></li><li><span lang="it">finestrino</span></li><li><span aria-current="true" lang="it">finestra</span></li></ul>
-        <p>Toque em <span lang="it">finestra</span> (Parole correlate ou Etimologia). Outro push. O voltar passa a dizer “Voltar a <span lang="it">finestrino</span>”, e cada verbete guarda a própria rolagem.</p>
+        <p>Toque em <span lang="it">finestra</span> (Termini correlati ou Etimologia). Outro push. O voltar passa a dizer “Voltar a <span lang="it">finestrino</span>”, e cada verbete guarda a própria rolagem.</p>
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span>Leitor</span></li><li><span aria-current="true" lang="it">finestrino</span></li></ul>
@@ -448,12 +444,14 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <dt>Título</dt><dd>Vazio no topo. Quando o lema sai da tela, ele sobe para o app bar e a barra ganha <code>.is-scrolled</code>.</dd>
       <dt>App bar</dt><dd>Voltar + <code>volume-2</code>, marcador e <code>ellipsis</code>: três ações à direita, o máximo do app bar compacto (<code>components-shared.md</code>). O áudio fica ao alcance durante toda a rolagem.</dd>
       <dt>Pela aba</dt><dd>Busca ou toque numa linha empilha o verbete dentro da aba Dicionário. A barra de abas fica, e o traço amarelo da aba passa a ser o único amarelo: o cartão “Nella storia” perde o grifo e a ocorrência ganha só o sublinhado em tinta. Tocar de novo na aba ativa volta à raiz.</dd>
-      <dt id="expressao">Expressão</dt><dd>Pressão longa numa palavra da história, arrastando, seleciona uma expressão (<span lang="it">a un certo punto</span>). Ela abre como qualquer verbete, em página inteira empilhada: a expressão inteira é o lema (pode quebrar em duas linhas), a classe é a da locução (<span lang="it"><em>locuzione avverbiale</em></span>), sem sillabazione nem flexão, e “Nella storia” grifa a expressão toda. Expressão sem verbete próprio cai no verbete da palavra-chave, com a expressão destacada em Significati. O marcador salva a expressão como uma entrada só em Salvas; nenhum gesto na história salva.</dd>
-      <dt>Revisão</dt><dd>A raiz do Dicionário não tem o cartão “Revisão de hoje”: ele mora na raiz da 4ª aba, Revisão (D5, <a href="book-revisao.html">book-revisao</a>). A raiz fica com busca e <em>Histórico | Salvas</em>. O verbete aberto durante uma sessão de Revisão entra no Histórico com a origem “Revisão” no lugar do nome da história (D29).</dd>
+      <dt id="expressao">Expressão</dt><dd>Pressão longa numa palavra da história, arrastando, seleciona uma expressão (<span lang="it">a un certo punto</span>). Ela abre como qualquer verbete, em página inteira empilhada: a expressão inteira é o lema (pode quebrar em duas linhas), a classe é a da locução (<span lang="it"><em>locuzione avverbiale</em></span>), sem sillabazione nem flexão, e “Nella storia” grifa a expressão toda. Expressão sem verbete próprio empilha a mesma página de escolha do toque numa forma ambígua (LEI-02), com uma linha para cada palavra da seleção que tem verbete. O marcador salva a expressão como uma entrada só em Salvas; nenhum gesto na história salva.</dd>
+      <dt>Revisão</dt><dd>A raiz do Dicionário não tem o cartão “Revisão de hoje”: ele mora na raiz da 4ª aba, Revisão (NAV-01, <a href="book-revisao.html">book-revisao</a>). A raiz fica com busca e <em>Histórico | Salvas</em>. O verbete aberto durante uma sessão de Revisão ou Treino entra no Histórico com a origem “Revisão” no lugar do nome da história (SAL-01).</dd>
       <dt>Pilha</dt><dd>Até 20 verbetes. Acima disso, o mais antigo sai; o Leitor nunca sai.</dd>
       <dt>Movimento</dt><dd>Push e pop com <code>--dur-base</code>. Com movimento reduzido, a troca é instantânea, sem deslocamento.</dd>
-      <dt>Glosa</dt><dd>Sempre fechada ao abrir um verbete, inclusive ao voltar. Reabrir é um toque.</dd>
-      <dt>Marcador</dt><dd>O único jeito de salvar uma palavra ou expressão. Salvar mostra “Salva em Dicionário › Salvas”. A palavra ganha o pontilhado no Leitor e nas listas de relacionadas. Funciona offline e sincroniza depois.</dd>
+      <dt>Glosa</dt><dd>Sempre fechada ao abrir um verbete, inclusive ao voltar. Reabrir é um toque. Com Ajustes › Imersão › Glosas = italiano, a pílula não aparece.</dd>
+      <dt>Histórico</dt><dd>Agrupado por dia, e o dia vira às 4h, como na Revisão. Uma linha por verbete por dia: reabrir sobe a linha ao topo do dia e troca a origem. Não tem ordenação. “Mais opções” tem só “Limpar histórico”, com confirmação.</dd>
+      <dt>Salvas</dt><dd>“Mais opções” tem “Ordenar”: Mais recentes (padrão) ou A–Z. A escolha fica no aparelho.</dd>
+      <dt>Marcador</dt><dd>O único jeito de salvar uma palavra ou expressão. Salvar mostra “Salva em Dicionário › Salvas”. A palavra ganha o pontilhado no Leitor e nas listas de relacionadas.</dd>
     </dl>
 
     <h3 class="book-h3">Ordem fixa das seções</h3>
@@ -462,9 +460,9 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <li>Glosa PT <span>· oculta</span></li>
       <li lang="it">Significati</li>
       <li lang="it">Nella storia <span lang="pt-BR">· só se a palavra veio de uma história</span></li>
-      <li lang="it">Flessione / Coniugazione</li>
+      <li lang="it">Flessione / Coniugazione <span lang="pt-BR">· nos verbos, cinco tempos com o Imperativo por último</span></li>
       <li lang="it">Etimologia</li>
-      <li lang="it">Sinonimi · Contrari · Parole correlate</li>
+      <li lang="it">Sinonimi · Contrari · Parole derivate · Termini correlati · Alterati · Da non confondere con</li>
       <li lang="it">Fonte</li>
     </ol>
     <p class="dic-tally">Seção sem dado não aparece: <span lang="it">finestrino</span> não tem Contrari, <span lang="it">sedersi</span> não tem Sinonimi nem sillabazione no conteúdo. A ordem nunca muda, então o olho aprende onde está cada coisa.</p>
@@ -488,21 +486,24 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     <header class="book-section__head">
       <p class="book-kicker">05 · Conteúdo e cópia</p>
       <h2 class="book-h2" id="copia-h">Italiano no verbete, português na moldura</h2>
-      <p class="book-note">O conteúdo do verbete é monolíngue. Os rótulos das seções seguem o idioma do dicionário escolhido em Ajustes › Imersão (padrão: italiano). Botões, avisos e o app bar ficam sempre em português.</p>
+      <p class="book-note">O conteúdo do verbete é monolíngue. Os rótulos das seções seguem Ajustes › Imersão › Dicionário. Botões, avisos e o app bar seguem Imersão › Rótulos e botões, como no resto do app.</p>
     </header>
 
     <div class="book-cols">
       <div class="book-table-wrap">
         <table class="book-table">
           <caption class="visually-hidden">Rótulos das seções nos dois idiomas</caption>
-          <thead><tr><th scope="col">Italiano (padrão)</th><th scope="col">Português</th></tr></thead>
+          <thead><tr><th scope="col">Italiano</th><th scope="col">Português</th></tr></thead>
           <tbody>
             <tr><td lang="it">Significati</td><td>Significados</td></tr>
             <tr><td lang="it">Nella storia</td><td>Na história</td></tr>
             <tr><td lang="it">Flessione · Coniugazione</td><td>Flexão · Conjugação</td></tr>
             <tr><td lang="it">Etimologia</td><td>Etimologia</td></tr>
             <tr><td lang="it">Sinonimi · Contrari</td><td>Sinônimos · Antônimos</td></tr>
-            <tr><td lang="it">Parole correlate</td><td>Palavras relacionadas</td></tr>
+            <tr><td lang="it">Parole derivate</td><td>Palavras derivadas</td></tr>
+            <tr><td lang="it">Termini correlati</td><td>Termos relacionados</td></tr>
+            <tr><td lang="it">Alterati</td><td>Alterados</td></tr>
+            <tr><td lang="it">Da non confondere con</td><td>Não confundir com</td></tr>
           </tbody>
         </table>
       </div>
@@ -517,7 +518,10 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
             <tr><td>Remover</td><td>Removida das Salvas</td></tr>
             <tr><td>Busca</td><td>Buscar em italiano</td></tr>
             <tr><td>Sem resultado</td><td>Nenhum verbete para “finestrinno”</td></tr>
-            <tr><td>Offline</td><td>Sem conexão. Histórico e Salvas funcionam offline.</td></tr>
+            <tr><td>Primeira abertura</td><td>Preparando o dicionário</td></tr>
+            <tr><td>Sem espaço</td><td>Falta espaço no aparelho. O dicionário precisa de 90 MB livres.</td></tr>
+            <tr><td>Sem voz</td><td>Sem voz em italiano. Instale uma em Ajustes do sistema.</td></tr>
+            <tr><td>Limpar histórico</td><td>Limpar histórico? As palavras salvas continuam em Salvas.</td></tr>
             <tr><td>Salvas vazia</td><td>Nenhuma palavra salva ainda.</td></tr>
           </tbody>
         </table>
@@ -541,7 +545,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
           <tr><th scope="row">Frase da história</th><td class="dic-no">Só o texto em volta</td><td class="dic-yes">Cartão “Nella storia” com a forma usada</td></tr>
           <tr><th scope="row">Flexão e conjugação</th><td class="dic-no">Não</td><td class="dic-yes">Tabela por tempo</td></tr>
           <tr><th scope="row">Etimologia</th><td class="dic-no">Não</td><td class="dic-yes">Sim</td></tr>
-          <tr><th scope="row">Sinônimos, contrários, correlatas</th><td class="dic-no">Não</td><td class="dic-yes">Sim, tocáveis</td></tr>
+          <tr><th scope="row">Sinônimos, contrários, derivadas, correlatas</th><td class="dic-no">Não</td><td class="dic-yes">Sim, tocáveis</td></tr>
           <tr><th scope="row">Salvar palavra</th><td class="dic-yes">Glossário e flashcards</td><td class="dic-yes">Dicionário › Salvas</td></tr>
           <tr><th scope="row">Histórico de consultas</th><td class="dic-no">Não documentado</td><td class="dic-yes">Sim</td></tr>
         </tbody>
@@ -611,13 +615,15 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     passato:   { label: 'Passato prossimo', rows: [['io','mi sono seduto/a'],['tu','ti sei seduto/a'],['lui/lei','si è seduto/a'],['noi','ci siamo seduti/e'],['voi','vi siete seduti/e'],['loro','si sono seduti/e']] },
     imperfetto:{ label: 'Imperfetto', rows: [['io','mi sedevo'],['tu','ti sedevi'],['lui/lei','si sedeva'],['noi','ci sedevamo'],['voi','vi sedevate'],['loro','si sedevano']] },
     futuro:    { label: 'Futuro', rows: [['io','mi siederò'],['tu','ti siederai'],['lui/lei','si siederà'],['noi','ci siederemo'],['voi','vi siederete'],['loro','si siederanno']] },
+    imperativo:{ label: 'Imperativo', mood: 'Imperativo', rows: [['tu','siediti','non sederti'],['lui/lei','si sieda'],['noi','sediamoci'],['voi','sedetevi'],['loro','si siedano']] },
   };
-  const form = (f) => { const i = f.indexOf(' '); return `<span class="dic-cl">${f.slice(0, i)}</span>${f.slice(i)}`; };
+  const form = (f) => { const i = f.indexOf(' '); return i < 0 ? f : `<span class="dic-cl">${f.slice(0, i)}</span>${f.slice(i)}`; };
   const conjBody = (key) => CONJ[key].rows.map(([p, f, alt], i) => {
     const story = CONJ[key].story === i;
-    return `<tr${story ? ' class="dic-tr-story"' : ''}><th scope="row">${p}</th><td>${form(f)}${alt ? `<span class="dic-alt">anche ${alt}</span>` : ''}${story ? `<span class="dic-storytag">nella storia</span>` : ''}</td></tr>`;
+    return `<tr${story ? ' class="dic-tr-story"' : ''}><th scope="row">${p}</th><td>${form(f)}${alt ? `<span class="dic-alt">${CONJ[key].mood ? 'negativo' : 'anche'} ${alt}</span>` : ''}${story ? `<span class="dic-storytag">nella storia</span>` : ''}</td></tr>`;
   }).join('');
-  const conjTable = (key, uid) => `<div class="ui-table-wrap"><table class="ui-table" lang="it"><caption class="visually-hidden" data-conj-cap>Indicativo ${CONJ[key].label.toLowerCase()} di sedersi</caption><thead><tr><th scope="col">persona</th><th scope="col">forma</th></tr></thead><tbody data-conj-body${uid ? ` id="${uid}-conj"` : ''}>${conjBody(key)}</tbody></table></div>`;
+  const cap = (key) => CONJ[key].mood ? `${CONJ[key].mood} di sedersi` : `Indicativo ${CONJ[key].label.toLowerCase()} di sedersi`;
+  const conjTable = (key, uid) => `<div class="ui-table-wrap"><table class="ui-table" lang="it"><caption class="visually-hidden" data-conj-cap>${cap(key)}</caption><thead><tr><th scope="col">persona</th><th scope="col">forma</th></tr></thead><tbody data-conj-body${uid ? ` id="${uid}-conj"` : ''}>${conjBody(key)}</tbody></table></div>`;
 
   /* ---------- pieces ---------- */
   const pinF = (on) => on ? (l, cls = '') => `<span class="book-pin dic-at${cls}" aria-hidden="true">${l}</span>` : () => '';
@@ -672,7 +678,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <ul class="dic-rels" role="list"><li>${rel('oblò')}<span class="dic-note">(di nave o aereo)</span></li></ul>
       </section>
       <section class="ui-block dic-part">${P('L', ' dic-at--block')}
-        <h4 class="ui-label">Parole correlate</h4>
+        <h4 class="ui-label">Termini correlati</h4>
         <ul class="dic-rels" role="list"><li>${rel('finestra')}</li><li>${rel('finestrella')}</li><li>${rel('finestrone')}</li><li>${rel('davanzale')}</li></ul>
       </section>
       <div class="dic-part">${P('M')}${source}</div>
@@ -693,7 +699,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       </section>
       <section class="ui-block" data-anchor="coniugazione">
         <h4 class="ui-label">Coniugazione</h4>
-        <p class="dic-sub"><span>Indicativo</span></p>
+        <p class="dic-sub"><span data-conj-mood>Indicativo</span></p>
         <div class="dic-tenses" role="group" aria-label="Tempo verbal" lang="pt-BR">
           ${Object.entries(CONJ).map(([k, t], i) => `<button class="ui-chip" type="button" lang="it" aria-pressed="${i === 0}" data-tense="${k}" aria-controls="${o.uid}-conj">${t.label}</button>`).join('')}
         </div>
@@ -708,6 +714,14 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <h4 class="ui-label">Contrari</h4>
         <ul class="dic-rels" role="list"><li>${rel('alzarsi')}</li></ul>
       </section>
+      <section class="ui-block">
+        <h4 class="ui-label">Parole derivate</h4>
+        <ul class="dic-rels" role="list"><li>${rel('seduta')}</li><li>${rel('sedile')}</li></ul>
+      </section>
+      <section class="ui-block">
+        <h4 class="ui-label">Da non confondere con</h4>
+        <ul class="dic-rels" role="list"><li>${rel('sedare')}<span class="dic-note">(calmare)</span></li></ul>
+      </section>
       ${source}
     </article>`;
   }
@@ -717,7 +731,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <button class="ui-iconbtn" type="button" aria-label="Voltar à história" data-msg="Volta ao Leitor, no mesmo ponto da leitura.">${ic('chevron-left')}</button>
       <p class="ui-appbar__title" lang="it" data-title>${o.scrolled ? o.word : ''}</p>
       <div class="ui-appbar__actions">
-        <button class="ui-iconbtn" type="button" aria-label="Ouvir pronúncia"${o.offline ? ' disabled' : ` data-msg="Lê “${o.word}” em voz alta."`}>${ic('volume-2')}</button>
+        <button class="ui-iconbtn" type="button" aria-label="Ouvir pronúncia" data-msg="Lê “${o.word}” em voz alta.">${ic('volume-2')}</button>
         <button class="ui-iconbtn ui-iconbtn--bookmark" type="button" aria-label="Salvar palavra" aria-pressed="${!!o.saved}" data-bookmark>${ic('bookmark')}</button>
         <button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: copiar, compartilhar, voltar à história, fonte.">${ic('ellipsis')}</button>
       </div>
@@ -749,7 +763,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     'entry-scrolled': () => appbarEntry({ word: 'finestrino', scrolled: true }) + live(finestrino({ uid: 'fs' }), 'flessione') + toastEl,
     'verb': () => appbarEntry({ word: 'sedersi', scrolled: true }) + live(sedersi({ uid: 'sv' }), 'storia') + toastEl,
     'root': () => `
-      <div class="ui-appbar ui-appbar--large"><p class="ui-appbar__title">Dicionário</p><div class="ui-appbar__actions"><button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: ordenar, limpar histórico.">${ic('ellipsis')}</button></div></div>
+      <div class="ui-appbar ui-appbar--large"><p class="ui-appbar__title">Dicionário</p><div class="ui-appbar__actions"><button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: limpar histórico (pede confirmação). Em Salvas: ordenar.">${ic('ellipsis')}</button></div></div>
       <div class="phone__scroll">
         <h3 class="ui-largetitle">Dicionário</h3>
         <div class="dic-rootbar">
@@ -761,6 +775,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
           <ul class="ui-list" role="list">
             ${row('finestrino', `sostantivo maschile · ${story}`, false, { href: '#finestrino' })}
             ${row('sedersi', `verbo · ${story}`, false, { href: '#sedersi' })}
+            ${row('chiave', 'sostantivo femminile · Revisão', false, { msg: 'Aberta numa sessão de Revisão: a origem é “Revisão”.' })}
           </ul>
           <div class="ui-sechead"><p class="ui-sechead__title"><span class="ui-label">Ontem</span></p></div>
           <ul class="ui-list" role="list">
@@ -809,19 +824,6 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <ul class="ui-list" role="list">${row('finestrino', 'sostantivo maschile', false, { icon: 'search', href: '#finestrino', noMark: true, compact: true })}</ul>
       </div>
       ${tabbar}${toastEl}`,
-    'offline': () => appbarEntry({ word: 'finestrino', offline: true }) + `
-      <div class="phone__scroll"><div class="dic-page"><div class="dic-entry" lang="it">
-        <header class="dic-head"><h3 class="ui-headword">finestrino</h3></header>
-        <div class="dic-offline" lang="pt-BR" role="status">
-          <p class="dic-offline__head">${ic('wifi-off')}Sem conexão</p>
-          <p>O verbete completo abre quando a conexão voltar. Você já pode salvar a palavra: ela sincroniza depois. Histórico e Salvas funcionam offline.</p>
-          <div><button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-msg="Tenta carregar o verbete de novo.">Tentar de novo</button></div>
-        </div>
-        <section class="ui-block">
-          <h4 class="ui-label">Nella storia</h4>
-          ${ctx('«…e si siede vicino al <span class="ui-word is-selected">finestrino</span>.»')}
-        </section>
-      </div></div></div>${toastEl}`,
   };
 
   document.querySelectorAll('[data-screen]').forEach(el => { el.innerHTML = screens[el.dataset.screen](); });
@@ -835,6 +837,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     'conj-mini': () => `<div lang="it"><div class="dic-tenses" style="padding-top:0"><span class="ui-chip" aria-pressed="true" style="cursor:default">Presente</span><span class="ui-chip" style="cursor:default">Imperfetto</span></div><div class="ui-table-wrap"><table class="ui-table"><tbody><tr><th scope="row">io</th><td>${form('mi siedo')}</td></tr><tr><th scope="row">tu</th><td>${form('ti siedi')}</td></tr></tbody></table></div></div>`,
     row: (el) => {
       const s = el.dataset.state;
+      if (s === 'review') return row('chiave', 'sostantivo femminile · Revisão', false, { static: true });
       return row('finestrino', `sostantivo maschile · ${story}`, s === 'saved', { static: true, state: s });
     },
   };
@@ -871,7 +874,8 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       grp.querySelectorAll('[data-tense]').forEach(c => c.setAttribute('aria-pressed', c === chip));
       const sec = chip.closest('section');
       sec.querySelector('[data-conj-body]').innerHTML = conjBody(chip.dataset.tense);
-      sec.querySelector('[data-conj-cap]').textContent = `Indicativo ${CONJ[chip.dataset.tense].label.toLowerCase()} di sedersi`;
+      sec.querySelector('[data-conj-cap]').textContent = cap(chip.dataset.tense);
+      sec.querySelector('[data-conj-mood]').textContent = CONJ[chip.dataset.tense].mood || 'Indicativo';
       return;
     }
     const seg = e.target.closest('[data-seg]');

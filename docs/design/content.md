@@ -68,7 +68,7 @@ A glosa em português fica oculta por padrão, atrás de um toque ("Mostrar trad
   2. (estens.) Apertura trasparente in una busta, che lascia vedere l'indirizzo. — *Una busta con il finestrino.*
 - Etimologia: diminutivo di *finestra*, dal latino *fenestra*.
 - Sinonimi: oblò (di nave o aereo)
-- Parole correlate: finestra, finestrella, finestrone, davanzale
+- Termini correlati: finestra, finestrella, finestrone, davanzale
 - Nella storia: «…e si siede vicino al finestrino.» (Il treno per Bologna, ¶1)
 
 ### sedersi (verbo, mostra la coniugazione; aperto da "si siede" nel ¶1)
@@ -81,6 +81,9 @@ A glosa em português fica oculta por padrão, atrás de um toque ("Mostrar trad
 - Passato prossimo: mi sono seduto/a, ti sei seduto/a, si è seduto/a, ci siamo seduti/e, vi siete seduti/e, si sono seduti/e
 - Imperfetto: mi sedevo, ti sedevi, si sedeva, ci sedevamo, vi sedevate, si sedevano
 - Futuro: mi siederò, ti siederai, si siederà, ci siederemo, vi siederete, si siederanno
+- Imperativo: siediti (negativo: non sederti), si sieda, sediamoci, sedetevi, si siedano
 - Participio passato: seduto · Gerundio: sedendosi
 - Etimologia: dal latino *sedēre*.
 - Contrari: alzarsi
+- Parole derivate: seduta, sedile
+- Da non confondere con: sedare (calmare)

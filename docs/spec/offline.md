@@ -55,7 +55,3 @@ Stories, their translations and narration come from the backend's feed and its p
 |---|---|
 | OFF-40 | "Ouvir pronúncia" uses the system's Italian voice (TTS, `it-IT`), which works offline. |
 | OFF-41 | If the device has no Italian voice, the button is disabled, with an explanation of how to install the voice in the system settings. |
-
-## What this changes in the current design
-
-The books were designed with an online dictionary. The corrections are in [12. What changes in the books](../design/book-changes.md).

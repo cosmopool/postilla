@@ -34,6 +34,25 @@ Every branch a caller must handle multiplies codepaths; give callers one.
   - Anything left out, deferred or found along the way goes into "Next slices" (or a later version's table), never only into chat or a commit message.
 - Use /caveman-commit skill to generate every commit message
 
+## Docs
+Each kind of fact has one home. A fact that would appear in two places is written once and linked from the other.
+
+| Home | Holds |
+|---|---|
+| `GLOSSARY.md` | Domain terms, in Portuguese (how the owner talks) and English (what code and spec use). No implementation. |
+| `docs/spec/` | What the app does, one file per area, by id (`LEI-15`). The whole product, every version. |
+| `docs/architecture/` | How it is built, one file per subsystem, by id (`ARQ-28`). |
+| `docs/design/` | How it looks: tokens, components, books (mocks). No behavior rules. |
+| `docs/adr/` | Why, only for decisions that are hard to reverse, surprising without context and a real trade-off. |
+| `docs/roadmap.md` | When and status: version per id, "How it looks in v1", progress, next slices. |
+| `docs/open.md` | Every open question, numbered, with a recommendation. |
+| `docs/research/` | Drafts and research. Never a source of truth; any language. |
+| `docs/todo.md` | The owner's inbox, any language. A processed item is deleted, not checked. |
+
+- A small decision becomes the spec's text; there are no decision tables.
+- When the spec changes behavior a book draws, fix the book in the same change, or put a visible outdated notice in it that names the ids.
+- Formats owned by another repository (`postilla-backend`, `postilla-content`) are documented there; this repo documents only what it requires from them (`docs/architecture/pipeline.md`).
+
 ## Testing
 - Suites must be isolated: free port + temp sqlite file per run, no shared state.
 - Fuzz tests (`test/fuzzy/`) only for hostile input (msgpack, HTTP); fixed seeds, bounded runtime.

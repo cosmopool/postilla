@@ -1,6 +1,6 @@
 # Postilla
 
-Histórias em italiano com dicionário monolíngue, offline. App Flutter (iOS e Android). O que entra em cada versão está em [docs/roadmap.md](docs/roadmap.md); specs em [docs/](docs/).
+Histórias em italiano com dicionário monolíngue, offline. App Flutter (iOS e Android). O que entra em cada versão está em [docs/roadmap.md](docs/roadmap.md); specs em [docs/](docs/) (mapa em [AGENTS.md](AGENTS.md#docs)); termos em [GLOSSARY.md](GLOSSARY.md).
 
 ## Conteúdo
 

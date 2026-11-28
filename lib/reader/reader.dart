@@ -124,7 +124,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   int _durMs = 0;
   final _played = ValueNotifier(0.0);
   int _longP = -1;
-  bool _flinging = false;
   List<int> _starts = const []; // every sentence's start_ms, in reading order
   List<(int, int)> _order = const []; // every sentence's (paragraph, sentence), in reading order
   ({int p, int s, bool pt})? _pressedSentence;
@@ -418,12 +417,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   RenderParagraphBox? _box(List<GlobalKey> keys, int p) =>
       keys.length > p ? keys[p].currentContext?.findRenderObject() as RenderParagraphBox? : null;
 
-  bool _scrollMoving(ScrollController sc) => sc.hasClients && sc.position.isScrollingNotifier.value;
-
   void _down(int p, Offset pos) {
     final box = _box(_itKeys, p);
-    _flinging = _scrollMoving(_itScroll);
-    if (box == null || _flinging) return;
+    if (box == null) return;
     final tapWord = settings.value.tapWord;
     final w = tapWord ? box.wordAt(pos, exact: _split) : -1;
     setState(() {
@@ -441,7 +437,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   void _tapIt(int p, Offset pos) {
     final box = _box(_itKeys, p);
     _cancel();
-    if (box == null || _flinging) return;
+    if (box == null) return;
     final w = settings.value.tapWord ? box.wordAt(pos, exact: _split) : -1;
     if (w >= 0) {
       _openWord(p, w, w);
@@ -453,7 +449,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   void _tapPt(int p, Offset pos) {
     final box = _box(_ptKeys, p);
     _cancel();
-    if (box == null || _flinging) return;
+    if (box == null) return;
     _tapSentence(p, box.sentenceAt(pos), fromPt: true);
   }
 
@@ -514,7 +510,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _longStart(int p, Offset pos) {
     final box = _box(_itKeys, p);
-    if (box == null || _flinging) return;
+    if (box == null) return;
     final w = box.nearestWord(pos);
     if (w < 0) return;
     HapticFeedback.selectionClick();
@@ -1141,8 +1137,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       child: ParagraphGestures(
         onDown: (pos) {
           final box = _box(_ptKeys, i);
-          _flinging = _scrollMoving(_ptScroll);
-          if (box != null && !_flinging) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
+          if (box != null) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
         },
         onCancel: _cancel,
         onTapUp: (pos) => _tapPt(i, pos),

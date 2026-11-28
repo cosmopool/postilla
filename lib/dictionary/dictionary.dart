@@ -620,7 +620,7 @@ class _EntryPageState extends State<EntryPage> {
     return out;
   }
 
-  Widget _prose(String text, TextStyle style) => _Prose(text: text, style: style, scroll: _scroll, onOpen: _open);
+  Widget _prose(String text, TextStyle style) => _Prose(text: text, style: style, onOpen: _open);
 
   Widget _sense(Tokens t, Sense s) {
     return Column(
@@ -629,7 +629,6 @@ class _EntryPageState extends State<EntryPage> {
         _Prose(
           text: s.gloss,
           style: T.def.copyWith(color: t.ink),
-          scroll: _scroll,
           onOpen: _open,
           lead: [
               for (final l in s.labels)
@@ -1072,10 +1071,9 @@ class _SearchPill extends StatelessWidget {
 final _wordRe = RegExp(r"\p{L}+(?:['’]\p{L}+)?", unicode: true);
 
 class _Prose extends StatefulWidget {
-  const _Prose({required this.text, required this.style, required this.scroll, required this.onOpen, this.lead = const []});
+  const _Prose({required this.text, required this.style, required this.onOpen, this.lead = const []});
   final String text;
   final TextStyle style;
-  final ScrollController scroll;
   final Future<void> Function(String) onOpen;
   final List<InlineSpan> lead;
 
@@ -1087,7 +1085,6 @@ class _ProseState extends State<_Prose> {
   final _key = GlobalKey();
   late List<RegExpMatch> _words = _wordRe.allMatches(widget.text).toList();
   int _selS = -1, _selE = -1, _anchor = -1, _pressed = -1;
-  bool _moving = false;
 
   @override
   void didUpdateWidget(_Prose old) {
@@ -1134,15 +1131,11 @@ class _ProseState extends State<_Prose> {
         behavior: HitTestBehavior.opaque,
         gestures: {
           TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(TapGestureRecognizer.new, (r) {
-            r.onTapDown = (d) {
-              _moving = widget.scroll.hasClients && widget.scroll.position.isScrollingNotifier.value;
-              if (_moving) return;
-              setState(() => _pressed = _wordAt(d.localPosition));
-            };
+            r.onTapDown = (d) => setState(() => _pressed = _wordAt(d.localPosition));
             r.onTapCancel = () => setState(() => _pressed = -1);
             r.onTapUp = (d) {
               setState(() => _pressed = -1);
-              final w = _moving ? -1 : _wordAt(d.localPosition);
+              final w = _wordAt(d.localPosition);
               if (w >= 0) _openRange(w, w);
             };
           }),
@@ -1150,7 +1143,7 @@ class _ProseState extends State<_Prose> {
             () => LongPressGestureRecognizer(duration: Duration(milliseconds: settings.value.longPressMs)),
             (r) {
               r.onLongPressStart = (d) {
-                final w = _moving ? -1 : _wordAt(d.localPosition);
+                final w = _wordAt(d.localPosition);
                 if (w < 0) return;
                 HapticFeedback.selectionClick();
                 setState(() {

@@ -98,5 +98,38 @@ void main() {
       await settle(t);
       expect(find.text('IDIOMAS'), findsOneWidget);
     });
+
+    testWidgets('Leitura sets "Toque no texto" and the long press, and both survive a restart (AJU-09)', (t) async {
+      t.view.physicalSize = const Size(402 * 3, 1400 * 3);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(const PostillaApp(home: Shell()));
+      await settle(t);
+      await t.tap(find.text('Ajustes').last);
+      await settle(t);
+      await t.tap(find.text('Leitura'));
+      await settle(t);
+      expect(find.text('Toque no texto'), findsOneWidget);
+      expect(find.textContaining('Tocar marca a frase'), findsOneWidget);
+      expect(find.text('Mais rápida'), findsOneWidget);
+      expect(find.text('Mais lenta'), findsOneWidget);
+
+      await t.tap(find.text('Palavra'));
+      await settle(t);
+      await t.tap(find.text('500 ms'));
+      await settle(t);
+      expect(find.textContaining('Tocar abre o verbete'), findsOneWidget);
+      expect(settings.value.tapWord, isTrue);
+      expect(settings.value.longPressMs, 500);
+
+      await t.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        applySettings(const Settings());
+        await loadSettings();
+      });
+      expect(settings.value.tapWord, isTrue, reason: 'read back from the user database');
+      expect(settings.value.longPressMs, 500);
+      await t.runAsync(() async => setGestures(tapWord: false, longPressMs: 300));
+    });
   });
 }

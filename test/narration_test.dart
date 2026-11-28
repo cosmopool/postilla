@@ -7,6 +7,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
@@ -565,6 +566,147 @@ void main() {
     expect(find.byType(EntryPage, skipOffstage: false), findsNWidgets(2));
     expect(find.text('finestrino'), findsWidgets);
     expect(find.text(ui.backToStory), findsOneWidget);
+    s.dispose();
+  });
+
+  /// Where `word` is painted inside the top entry's definitions, examples or etymology.
+  Offset proseWord(WidgetTester t, String word) {
+    final prose = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Prose');
+    for (final e in find.descendant(of: prose, matching: find.byType(RichText)).evaluate()) {
+      final rp = e.renderObject! as RenderParagraph;
+      final m = RegExp('(?<![\\p{L}])${RegExp.escape(word)}(?![\\p{L}])', unicode: true).firstMatch(rp.text.toPlainText());
+      if (m == null) continue;
+      final box = rp.getBoxesForSelection(TextSelection(baseOffset: m.start, extentOffset: m.end)).first.toRect();
+      return rp.localToGlobal(box.center);
+    }
+    throw StateError('"$word" is not in the entry');
+  }
+
+  Future<void> holdAndDrag(WidgetTester t, Offset from, Offset to, {int holdMs = 400}) async {
+    final g = await t.startGesture(from);
+    await t.pump(Duration(milliseconds: holdMs));
+    await g.moveTo(to);
+    await t.pump();
+    await g.up();
+    await t.pump();
+  }
+
+  void customAction(WidgetTester t, String label) {
+    final id = CustomSemanticsAction.getIdentifier(CustomSemanticsAction(label: label));
+    final node = find.semantics.byPredicate((n) => n.getSemanticsData().customSemanticsActionIds?.contains(id) ?? false).evaluate().first;
+    node.owner!.performAction(node.id, SemanticsAction.customAction, id);
+  }
+
+  testWidgets('in the Reader, holding a word and dragging selects an expression and opens it (LEI-03)', (t) async {
+    final paras = await openTreno(t);
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[0].it);
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await settle(t);
+    await holdAndDrag(t, namedWord(t, paras[0], 'si'), namedWord(t, paras[0], 'siede'));
+    final marks = t.widget<ParagraphText>(para).marks;
+    final words = paras[0].words;
+    expect(paras[0].it.substring(words[marks.selStart].start, words[marks.selEnd].end), 'si siede');
+    await settle(t);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget);
+  });
+
+  testWidgets('a press shorter than the long-press setting is a tap; a longer one opens the word (AJU-09)', (t) async {
+    await t.runAsync(() async => setGestures(longPressMs: 600));
+    final paras = await openTreno(t);
+    final at = namedWord(t, paras[0], 'stazione');
+    var g = await t.startGesture(at);
+    await t.pump(const Duration(milliseconds: 400));
+    await g.up();
+    await settle(t);
+    expect(marks(t).first, 0, reason: '400 ms under a 600 ms setting marks the sentence');
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+
+    g = await t.startGesture(at);
+    await t.pump(const Duration(milliseconds: 700));
+    await g.up();
+    await settle(t);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget);
+  });
+
+  testWidgets('a tap that stops a fling only stops it', (t) async {
+    await openTreno(t);
+    const at = Offset(200, 500);
+    await t.fling(find.byType(Scrollable).first, const Offset(0, -200), 1500);
+    await t.pump(const Duration(milliseconds: 30));
+    await t.tapAt(at);
+    await settle(t);
+    expect(marks(t).every((m) => m == -1), isTrue, reason: 'no sentence is marked');
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+
+    await t.tapAt(at);
+    await settle(t);
+    expect(marks(t).any((m) => m >= 0), isTrue, reason: 'the same spot, at rest, is a sentence');
+  });
+
+  testWidgets('in an entry, holding a word and dragging opens the expression; with no entry of its own, one row per word', (t) async {
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await holdAndDrag(t, proseWord(t, 'punto'), proseWord(t, 'scambio'));
+    await settle(t);
+    expect(find.byType(ChoicePage), findsOneWidget);
+    expect(find.text('punto di scambio'), findsOneWidget, reason: 'the choice page is headed by the selection');
+  });
+
+  testWidgets('a definition word with several lemmas opens a choice page headed by that word, not the story\'s', (t) async {
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await t.tapAt(proseWord(t, 'passeggeri'));
+    await settle(t);
+    expect(find.byType(ChoicePage), findsOneWidget);
+    expect(find.text('passeggeri'), findsOneWidget);
+    expect(find.descendant(of: find.byType(ChoicePage), matching: find.text('stazione')), findsNothing);
+  });
+
+  testWidgets('an entry\'s More options has no "Voltar à história"; the bottom button is the way back', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await t.tap(label(ui.moreOptions));
+    await settle(t);
+    expect(find.text(ui.copy), findsOneWidget);
+    expect(find.text(ui.backToStory), findsNothing);
+    s.dispose();
+  });
+
+  testWidgets('the entry search with no result says so and offers "Você quis dizer"', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await t.tap(label(ui.searchItalian));
+    await settle(t);
+    await t.enterText(find.byType(TextField).last, 'finestrinno');
+    await settle(t);
+    expect(find.text(ui.noEntryFor('finestrinno')), findsOneWidget);
+    expect(find.text(ui.didYouMean.toUpperCase()), findsOneWidget);
+    await t.tap(find.text(ui.cancel));
+    await settle(t);
+    expect(find.text(ui.noEntryFor('finestrinno')), findsNothing, reason: 'Cancelar closes the layer');
+    s.dispose();
+  });
+
+  testWidgets('screen reader: "Marcar frase" marks the word\'s sentence; "Abrir verbete" opens a definition word (ACE-03)', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    final binario = find.semantics.byLabel('binario').evaluate().single;
+    binario.owner!.performAction(binario.id, SemanticsAction.customAction, CustomSemanticsAction.getIdentifier(CustomSemanticsAction(label: ui.markSentence)));
+    await settle(t);
+    expect(marks(t).first, 1);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    customAction(t, '${ui.openEntry}: merci');
+    await settle(t);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage, skipOffstage: false), findsNWidgets(2));
     s.dispose();
   });
 }

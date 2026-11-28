@@ -1043,8 +1043,8 @@ class _SearchPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tk;
-    return Align(
-      alignment: Alignment.centerLeft,
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
       child: Pressable(
         onTap: onTap,
         color: t.surface2,
@@ -1055,7 +1055,6 @@ class _SearchPill extends StatelessWidget {
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: ExcludeSemantics(child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Glyph(Glyphs.search, size: 18, color: t.inkMuted),
               const SizedBox(width: 8),

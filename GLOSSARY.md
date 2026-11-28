@@ -60,8 +60,8 @@ The three narration buttons in the **dock**: previous sentence, play/pause, list
 _Avoid_: player
 
 **Frase marcada** · *Marked sentence*:
-The **frase** the **narração** is reading or last read; it stays marked on pause.
-_Avoid_: frase ativa, frase atual
+The one **frase** the learner tapped or the **narração** is reading, marked in both halves of the **leitura com tradução**; the **narração** plays from it.
+_Avoid_: frase ativa, frase atual, par marcado
 
 ## Dictionary
 

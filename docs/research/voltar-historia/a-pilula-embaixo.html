@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A · Pílula embaixo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#3a3936;color:#ECEBE7;font-family:Georgia,serif;padding:32px 16px 56px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:22px;font-weight:normal}
+.thesis{color:#ACABA5;max-width:640px;text-align:center;margin:8px 0 28px;line-height:1.5;font-size:15px}
+.frames{display:flex;gap:40px;flex-wrap:wrap;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cap{font-size:13px;color:#ACABA5;font-family:system-ui,sans-serif}
+.cap b{color:#ECEBE7}
+.phone{width:390px;height:844px;background:#100F0D;border-radius:44px;border:8px solid #000;position:relative;overflow:hidden;color:#ECEBE7}
+.bar{height:56px;margin-top:44px;display:flex;align-items:center;padding:0 8px;gap:2px}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#ECEBE7;cursor:pointer;border-radius:999px}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.search{flex:1;display:flex;justify-content:center}
+.pill{width:150px;height:36px;border-radius:999px;background:#22221E;color:#ACABA5;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+.scroll{position:absolute;top:100px;bottom:0;left:0;right:0;overflow:auto;padding:16px 20px 140px}
+.scroll::-webkit-scrollbar{display:none}
+h2{font-size:44px;font-weight:normal;line-height:1.1}
+.ipa{color:#ACABA5;margin-top:8px;font-size:17px}
+.cls{color:#7C7A75;margin-top:6px;font-size:14px}
+.tr{display:inline-block;margin-top:16px;border:1px dashed #7C7A75;border-radius:999px;padding:10px 16px;color:#ACABA5;font-size:14px;min-height:44px}
+.lab{margin-top:28px;font-size:12px;letter-spacing:.12em;color:#7C7A75;font-variant:small-caps;text-transform:lowercase;font-size:14px}
+.sense{margin-top:10px;font-size:18px;line-height:1.5}
+.ex{margin-top:10px;border-left:2px solid #31302C;padding-left:12px;font-style:italic;color:#ACABA5;line-height:1.5}
+.rel a{color:#ECEBE7;text-decoration:underline;margin-right:16px;font-size:18px;display:inline-block;padding:10px 0}
+.src{margin-top:28px;font-size:12px;color:#7C7A75}
+.fab{position:absolute;left:50%;bottom:50px;transform:translate(-50%,0);background:#22221E;color:#ECEBE7;border:1px solid #31302C;border-radius:999px;min-height:44px;padding:6px 20px 6px 14px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.55);transition:opacity .2s,transform .2s;white-space:nowrap}
+.fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fab small{display:block;font-size:11px;color:#7C7A75;line-height:1.1}
+.fab span{line-height:1.2;text-align:left}
+.fab.hide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#ECEBE7}
+.stack{font-family:system-ui,sans-serif;font-size:12px;color:#7C7A75}
+.stack b{color:#ACABA5;font-weight:normal}
+.dim{opacity:.55}
+ul{max-width:640px;margin-top:32px;line-height:1.6;color:#ACABA5;font-size:15px;padding-left:20px}
+li{margin-bottom:6px}
+.hint{font-size:12px;color:#7C7A75;font-family:system-ui,sans-serif;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>A · pílula embaixo</h1>
+<p class="thesis">Um botão flutuante “Voltar à história” no rodapé, na zona do polegar, que aparece só com 2+ verbetes na pilha; o app bar não muda.</p>
+
+<div class="frames">
+  <div class="col">
+    <div class="cap"><b>Pilha com 1 verbete</b> · controle oculto</div>
+    <div class="stack">Leitor › <b>finestrino</b></div>
+    <div class="phone" id="p1"></div>
+  </div>
+  <div class="col">
+    <div class="cap"><b>Pilha com 3 verbetes</b> · controle visível</div>
+    <div class="stack" id="stk">Leitor › finestrino › finestra › <b>davanzale</b></div>
+    <div class="phone" id="p2"></div>
+    <div class="hint">Toque numa palavra sublinhada para empilhar; toque na pílula para voltar. Voltar (‹) tira um verbete.</div>
+  </div>
+</div>
+
+<ul>
+  <li>Ganha: um toque devolve à história, no alcance do polegar, sem mexer no app bar nem mudar o que o ‹ faz.</li>
+  <li>Custa: cobre o rodapé do conteúdo (exige padding extra) e sobrepõe o gesto de rolar com o polegar.</li>
+  <li>Aparece só com 2+ verbetes, então some e reaparece: o controle não é um lugar fixo para memória muscular.</li>
+  <li>Fundo surface-2 em vez de tinta cheia: mais calmo, não compete com o título; o amarelo fica livre.</li>
+</ul>
+
+<template id="tpl">
+<div class="bar">
+  <button class="ib back" aria-label="Voltar a finestrino"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="search"><div class="pill"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</div></div>
+  <button class="ib" aria-label="Pronúncia"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg></button>
+  <button class="ib" aria-label="Salvar"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+  <button class="ib" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+</div>
+<div class="scroll">
+  <h2 class="hw">davanzale</h2>
+  <div class="ipa">/da.vanˈt͡sa.le/</div>
+  <div class="cls">sostantivo maschile · plurale davanzali</div>
+  <div class="tr">PT · Mostrar tradução</div>
+  <div class="lab">Significati</div>
+  <p class="sense">1. Ripiano di pietra o di legno alla base esterna di una <a class="w" data-w="finestra" href="#" style="color:inherit;text-decoration:underline">finestra</a>.</p>
+  <p class="ex">Mette i vasi di fiori sul davanzale.</p>
+  <div class="lab">Termini correlati</div>
+  <div class="rel"><a class="w" data-w="finestra" href="#">finestra</a><a class="w" data-w="finestrino" href="#">finestrino</a><a class="w" data-w="persiana" href="#">persiana</a></div>
+  <div class="src">Fonte: Wikizionario, Wiktionary, WikDict · CC BY-SA</div>
+</div>
+<button class="fab"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span>Voltar à história<small>Il treno per Bologna</small></span></button>
+<div class="home"></div>
+</template>
+
+<script>
+const tpl=document.getElementById('tpl');
+function mount(el,stack){
+  el.appendChild(tpl.content.cloneNode(true));
+  const fab=el.querySelector('.fab'),hw=el.querySelector('.hw'),back=el.querySelector('.back');
+  const stk=el.id==='p2'?document.getElementById('stk'):null;
+  function render(){
+    const top=stack[stack.length-1];
+    hw.textContent=top;
+    fab.classList.toggle('hide',stack.length<2);
+    back.setAttribute('aria-label','Voltar a '+(stack.length>1?stack[stack.length-2]:'finestrino'));
+    if(stk)stk.innerHTML='Leitor › '+stack.map((s,i)=>i===stack.length-1?'<b>'+s+'</b>':s).join(' › ');
+  }
+  el.querySelectorAll('.w').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(el.id==='p2'){stack.push(a.dataset.w);render()}}));
+  back.addEventListener('click',()=>{if(stack.length>1){stack.pop();render()}});
+  fab.addEventListener('click',()=>{stack.splice(1);render()});
+  render();
+}
+mount(document.getElementById('p1'),['finestrino']);
+mount(document.getElementById('p2'),['finestrino','finestra','davanzale']);
+</script>
+</body>
+</html>

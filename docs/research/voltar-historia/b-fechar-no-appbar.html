@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · Fechar no app bar</title>
+<style>
+:root{--bg:#100F0D;--s:#191816;--s2:#22221E;--ink:#ECEBE7;--mut:#ACABA5;--faint:#7C7A75;--rule:#31302C;--acc:#F2C94C}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b2b;color:#ddd;font-family:Georgia,serif;padding:32px 16px 56px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:22px;font-weight:normal}
+.thesis{color:#aaa;margin:6px 0 28px;font-size:15px}
+.frames{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.col{width:390px}
+.cap{font:13px/1.4 system-ui,sans-serif;color:#bbb;margin-bottom:10px;text-align:center}
+.cap b{color:#fff}
+.phone{width:390px;height:844px;background:var(--bg);color:var(--ink);border-radius:44px;border:8px solid #000;overflow:hidden;position:relative;display:flex;flex-direction:column;box-sizing:content-box;margin-left:-8px}
+.status{height:44px;flex:none}
+.bar{height:56px;flex:none;display:flex;align-items:center;gap:2px;padding:0 10px;border-bottom:1px solid var(--rule)}
+.ib{width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);display:grid;place-items:center;border-radius:999px;cursor:pointer;position:relative}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ib.close{background:var(--s2);width:44px;height:44px;margin-left:2px}
+.ib.close .n{position:absolute;right:-1px;top:-1px;min-width:16px;height:16px;border-radius:8px;background:var(--bg);border:1px solid var(--rule);font:10px/14px system-ui;color:var(--mut);text-align:center}
+.sep{width:1px;height:24px;background:var(--rule);flex:none;margin:0 4px 0 2px}
+.pill{flex:1;min-width:0;height:36px;border-radius:999px;background:var(--s2);color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;margin:0 4px;position:relative;white-space:nowrap}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.pill i{position:absolute;bottom:-14px;left:0;right:0;text-align:center;font:10px system-ui;color:var(--faint);font-style:normal}
+.body{flex:1;overflow:auto;padding:28px 20px 24px}
+h2{font-size:44px;font-weight:normal;line-height:1.05;letter-spacing:-.5px}
+.ipa{color:var(--mut);margin-top:8px;font-size:16px}
+.cls{color:var(--mut);font-size:14px;margin-top:6px}
+.tr{display:inline-block;margin-top:16px;padding:0 16px;height:44px;line-height:42px;border:1px dashed var(--faint);border-radius:999px;color:var(--mut);font-size:14px}
+.lab{font-size:11px;letter-spacing:.12em;color:var(--faint);margin:28px 0 10px;font-variant:small-caps;text-transform:uppercase}
+.sense{font-size:17px;line-height:1.5}
+.ex{font-style:italic;color:var(--mut);border-left:2px solid var(--rule);padding-left:12px;margin:10px 0 0 4px;line-height:1.5}
+.rel{display:flex;gap:6px 18px;flex-wrap:wrap}
+.rel a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:17px}
+.src{margin-top:24px;font-size:12px;color:var(--faint)}
+.hl{width:36px;height:2px;background:var(--acc);margin-bottom:14px}
+.reader{padding:20px}
+.reader h3{font-weight:normal;font-size:13px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.reader p{font-size:19px;line-height:1.7;margin-bottom:16px}
+.reader u{text-decoration-color:var(--faint);text-underline-offset:4px}
+.toast{position:absolute;left:20px;right:20px;bottom:24px;background:var(--s);border:1px solid var(--rule);border-radius:20px;padding:14px 16px;font:13px/1.4 system-ui;color:var(--mut);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.tip{position:absolute;right:12px;top:106px;background:var(--s2);border:1px solid var(--rule);border-radius:12px;padding:8px 12px;font:12px/1.4 system-ui;color:var(--mut);max-width:220px;opacity:0;transition:.2s;pointer-events:none}
+.tip.on{opacity:1}
+.ctl{display:flex;justify-content:center;gap:8px;margin-top:12px;font:13px system-ui;color:#aaa;align-items:center}
+.ctl button{background:#3a3a3a;color:#eee;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:13px system-ui}
+.trail{font:12px system-ui;color:#999;text-align:center;margin-top:8px;min-height:18px}
+ul{max-width:640px;margin:36px auto 0;color:#bbb;font-size:15px;line-height:1.6;padding-left:20px}
+li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Direção B · b-fechar-no-appbar</h1>
+<p class="thesis">Um ✕ "Fechar dicionário" ao lado do voltar no app bar, só com 2+ verbetes; fecha a pilha inteira e devolve a história.</p>
+
+<div class="frames">
+  <div class="col"><div class="cap"><b>Pilha com 1 verbete</b> — controle oculto (toque em uma palavra para empilhar)</div><div id="f1"></div></div>
+  <div class="col"><div class="cap"><b>Pilha com 3 verbetes</b> — controle visível (Leitor › finestrino › finestra › davanzale)</div><div id="f2"></div></div>
+</div>
+
+<ul>
+  <li><b>Custa largura:</b> a pílula "Buscar" encolhe (valor medido aparece abaixo dela) para abrir espaço ao ✕; com 2+ verbetes ela fica bem mais apertada e perde respiro.</li>
+  <li><b>Ícone ambíguo:</b> ‹ (um passo) e ✕ (tudo) ficam lado a lado; só o fundo em círculo, o contador e a dica na primeira vez os diferenciam. Risco de toque errado entre dois alvos de 44px vizinhos.</li>
+  <li><b>Barato de aprender:</b> ✕ é convenção universal de "sair"; aparece só quando faz diferença, então com 1 verbete o app bar não muda.</li>
+  <li><b>Layout instável:</b> a pílula "pula" de tamanho ao empilhar o 2º verbete e ao voltar ao 1º.</li>
+</ul>
+</div>
+
+<script>
+var ICON={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ spk:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
+ bm:'<svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>',
+ more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+ s:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+};
+var D={
+ finestrino:{ipa:'/fi.nesˈtri.no/',cls:'sostantivo maschile · plurale finestrini',tr:'Piccola finestra di un veicolo.',ex:'Guarda il paesaggio dal finestrino del treno.',rel:['finestra','davanzale','persiana']},
+ finestra:{ipa:'/fiˈnɛs.tra/',cls:'sostantivo femminile · plurale finestre',tr:'Apertura nel muro per dare luce e aria a un ambiente.',ex:'Apre la finestra per far entrare l’aria.',rel:['finestrino','davanzale','persiana']},
+ davanzale:{ipa:'/da.vanˈt͡sa.le/',cls:'sostantivo maschile · plurale davanzali',tr:'Ripiano di pietra o di legno alla base esterna di una finestra.',ex:'Mette i vasi di fiori sul davanzale.',rel:['finestra','finestrino','persiana']},
+ persiana:{ipa:'/perˈsja.na/',cls:'sostantivo femminile · plurale persiane',tr:'Imposta a lamelle che protegge la finestra dal sole.',ex:'Chiude le persiane per il caldo.',rel:['finestra','finestrino','davanzale']}
+};
+function make(root,init){
+  var stack=init.slice(),shown=false;
+  root.innerHTML='<div class="phone"><div class="status"></div><div class="bar"></div><div class="body"></div><div class="tip"></div><div class="toast"></div></div>'+
+   '<div class="trail"></div><div class="ctl"><button data-r>Reiniciar</button></div>';
+  var bar=root.querySelector('.bar'),body=root.querySelector('.body'),trail=root.querySelector('.trail'),
+      toast=root.querySelector('.toast'),tip=root.querySelector('.tip');
+  var tt;
+  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2200)}
+  function render(){
+    var n=stack.length;
+    trail.textContent='Pilha: Leitor'+stack.map(function(w){return ' › '+w}).join('')+' ('+n+' verbete'+(n==1?'':'s')+')';
+    if(!n){
+      bar.innerHTML='<button class="ib" aria-label="Voltar">'+ICON.back+'</button><div style="flex:1;font-size:14px;color:var(--mut);padding-left:4px">Il treno per Bologna</div>';
+      body.className='body reader';
+      body.innerHTML='<h3>Finestrino · capitolo 1</h3><p>Il treno parte piano. Marta appoggia la fronte al <u>finestrino</u> e guarda le case che scorrono via, una dopo l’altra.</p><p>Dietro un vetro, una <u>finestra</u> aperta e un gatto sul <u>davanzale</u>.</p>';
+      tip.classList.remove('on');return;
+    }
+    var cur=stack[n-1],d=D[cur];
+    var close=n>=2;
+    bar.innerHTML='<button class="ib" data-back aria-label="Voltar a finestrino">'+ICON.back+'</button>'+
+      (close?'<button class="ib close" data-close aria-label="Fechar dicionário">'+ICON.x+'<span class="n">'+n+'</span></button><span class="sep"></span>':'')+
+      '<div class="pill">'+ICON.s+'Buscar<i></i></div>'+
+      '<button class="ib" aria-label="Pronúncia">'+ICON.spk+'</button><button class="ib" aria-label="Favoritar">'+ICON.bm+'</button><button class="ib" aria-label="Mais opções">'+ICON.more+'</button>';
+    var p=bar.querySelector('.pill');p.querySelector('i').textContent=Math.round(p.getBoundingClientRect().width)+'px';
+    body.className='body';
+    body.innerHTML='<div class="hl"></div><h2>'+cur+'</h2><div class="ipa">'+d.ipa+'</div><div class="cls">'+d.cls+'</div><div class="tr">PT · Mostrar tradução</div>'+
+      '<div class="lab">Significati</div><div class="sense">1. '+d.tr+'</div><div class="ex">'+d.ex+'</div>'+
+      '<div class="lab">Termini correlati</div><div class="rel">'+d.rel.map(function(w){return '<a data-w="'+w+'">'+w+'</a>'}).join('')+'</div>'+
+      '<div class="src">Fonte: Wikizionario, Wiktionary, WikDict · CC BY-SA</div>';
+    if(close&&!shown){shown=true;var c=bar.querySelector('[data-close]').getBoundingClientRect(),pr=root.querySelector('.phone').getBoundingClientRect();
+      tip.style.top='110px';tip.style.left=(c.left-pr.left-8)+'px';tip.style.right='auto';
+      tip.innerHTML='<b>‹</b> volta um verbete<br><b>✕</b> fecha tudo e volta à história';tip.classList.add('on');setTimeout(function(){tip.classList.remove('on')},3500)}
+    if(!close){tip.classList.remove('on');}
+  }
+  root.addEventListener('click',function(e){
+    var t=e.target.closest('[data-w],[data-back],[data-close],[data-r],.ib');
+    if(!t)return;
+    if(t.dataset.w){stack.push(t.dataset.w)}
+    else if('close' in t.dataset){stack=[];say('Dicionário fechado · de volta à história')}
+    else if('back' in t.dataset){stack.pop();say(stack.length?'Voltou um verbete':'De volta à história')}
+    else if('r' in t.dataset){stack=init.slice();shown=false}
+    else if(!stack.length){stack=init.slice().slice(0,1)}
+    render();
+  });
+  render();
+}
+make(document.getElementById('f1'),['finestrino']);
+make(document.getElementById('f2'),['finestrino','finestra','davanzale']);
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · Pressão no voltar</title>
+<style>
+:root{--bg:#100F0D;--s:#191816;--s2:#22221E;--ink:#ECEBE7;--mut:#ACABA5;--faint:#7C7A75;--rule:#31302C;--acc:#F2C94C}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2a28;color:#ddd;font-family:Georgia,serif;padding:32px 16px 48px}
+header,footer{max-width:900px;margin:0 auto 24px;text-align:center}
+h1{font-size:22px;margin:0 0 6px;font-weight:600}
+header p{margin:0;color:#aaa;font-size:15px}
+.frames{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.cap{text-align:center;font-size:13px;color:#999;margin-bottom:8px;font-family:system-ui,sans-serif}
+.phone{position:relative;width:390px;height:844px;background:var(--bg);color:var(--ink);border-radius:44px;border:8px solid #000;overflow:hidden;box-shadow:0 20px 50px #0008}
+.bar{height:56px;margin-top:40px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid var(--rule)}
+.ib{width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pill{background:var(--s2);border-radius:999px;width:150px;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:14px}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+.r{display:flex}
+.body{padding:24px 20px}
+h2{font-size:44px;font-weight:400;margin:0;line-height:1.1}
+.ipa{color:var(--mut);margin:8px 0 2px;font-size:16px}
+.gram{color:var(--ink-muted,var(--mut));font-size:14px;font-style:italic;margin:0 0 14px}
+.tr{display:inline-block;border:1px dashed var(--faint);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--mut);min-height:44px;line-height:26px}
+.lab{font-size:12px;letter-spacing:.12em;color:var(--mut);margin:26px 0 10px;font-variant:small-caps;text-transform:lowercase}
+.lab::first-line{text-transform:none}
+.sense{font-size:17px;line-height:1.45;margin:0 0 10px}
+.ex{border-left:2px solid var(--rule);padding-left:12px;font-style:italic;color:var(--mut);font-size:16px;margin:0}
+.links a{color:var(--ink);text-decoration:underline;margin-right:16px;font-size:17px}
+.src{position:absolute;left:20px;right:20px;bottom:24px;font-size:12px;color:var(--faint)}
+.toast{position:absolute;left:20px;right:20px;bottom:70px;background:var(--s2);border:1px solid var(--rule);border-radius:20px;padding:12px 16px;font-size:14px;color:var(--ink);display:flex;gap:10px;align-items:center}
+.toast i{font-style:normal;color:var(--acc)}
+.scrim{position:absolute;inset:0;background:rgb(0 0 0/.55)}
+.menu{position:absolute;left:12px;top:100px;width:290px;background:var(--s);border:1px solid var(--rule);border-radius:20px;padding:6px;box-shadow:0 12px 30px #000a}
+.menu::before{content:"";position:absolute;left:18px;top:-7px;width:12px;height:12px;background:var(--s);border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:rotate(45deg)}
+.mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:14px;font-size:16px;cursor:pointer;width:100%;background:none;border:0;color:var(--ink);font-family:inherit;text-align:left}
+.mi:hover{background:var(--s2)}
+.mi.story{background:var(--s2);font-weight:600}
+.mi.story small{color:var(--mut);font-weight:400;margin-left:auto;font-size:13px}
+.mi.cur{color:var(--faint);cursor:default}
+.mi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sep{height:1px;background:var(--rule);margin:4px 8px}
+.ind{padding-left:30px}.ind2{padding-left:48px}
+.hide{display:none}
+ul{max-width:640px;margin:28px auto 0;color:#bbb;font-size:15px;line-height:1.5}
+li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Direção C · Pressão no voltar</h1>
+<p>Segurar o ‹ abre a trilha da pilha (como o histórico do voltar no iOS): a história no topo e cada verbete abaixo; tocar pula direto. Nada novo na tela.</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 010 6"/></symbol>
+<symbol id="bm" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M9 7h6"/></symbol>
+<symbol id="word" viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/></symbol>
+</svg>
+
+<div class="frames">
+<div>
+<div class="cap">1 · Interativo (segure ‹ por ~400 ms)</div>
+<div class="phone" id="f1">
+  <div class="bar">
+    <button class="ib" id="back1" aria-label="Voltar a finestrino"><svg><use href="#back"/></svg></button>
+    <div class="pill"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</div>
+    <div class="r">
+      <button class="ib" aria-label="Pronúncia"><svg><use href="#spk"/></svg></button>
+      <button class="ib" aria-label="Favoritar"><svg><use href="#bm"/></svg></button>
+      <button class="ib" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    </div>
+  </div>
+  <div class="body">
+    <h2>davanzale</h2>
+    <div class="ipa">/da.vanˈt͡sa.le/</div>
+    <div class="gram">sostantivo maschile · plurale davanzali</div>
+    <span class="tr">PT · Mostrar tradução</span>
+    <div class="lab">SIGNIFICATI</div>
+    <p class="sense">1. Ripiano di pietra o di legno alla base esterna di una finestra.</p>
+    <p class="ex">Mette i vasi di fiori sul davanzale.</p>
+    <div class="lab">TERMINI CORRELATI</div>
+    <div class="links"><a>finestra</a><a>finestrino</a><a>persiana</a></div>
+  </div>
+  <div class="toast" id="toast"><i>↩</i><span>Segure ‹ para voltar direto à história</span></div>
+  <div class="src">Fonte: Wikizionario, Wiktionary, WikDict · CC BY-SA</div>
+  <div class="scrim hide" id="scrim"></div>
+  <div class="menu hide" id="menu">
+    <button class="mi story" data-go="Il treno per Bologna · ¶1"><svg viewBox="0 0 24 24"><use href="#book"/></svg>Il treno per Bologna<small>¶1</small></button>
+    <div class="sep"></div>
+    <button class="mi" data-go="finestrino"><svg viewBox="0 0 24 24"><use href="#word"/></svg>finestrino</button>
+    <button class="mi" data-go="finestra"><svg viewBox="0 0 24 24"><use href="#word"/></svg>finestra</button>
+    <div class="mi cur"><svg viewBox="0 0 24 24"><use href="#word"/></svg>davanzale</div>
+  </div>
+  <div class="toast hide" id="res" style="bottom:70px"><span id="rt"></span></div>
+</div>
+</div>
+
+<div>
+<div class="cap">2 · Trilha aberta (estático)</div>
+<div class="phone">
+  <div class="bar">
+    <button class="ib" aria-label="Voltar a finestrino"><svg><use href="#back"/></svg></button>
+    <div class="pill"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</div>
+    <div class="r">
+      <button class="ib"><svg><use href="#spk"/></svg></button>
+      <button class="ib"><svg><use href="#bm"/></svg></button>
+      <button class="ib"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    </div>
+  </div>
+  <div class="body">
+    <h2>davanzale</h2>
+    <div class="ipa">/da.vanˈt͡sa.le/</div>
+    <div class="gram">sostantivo maschile · plurale davanzali</div>
+    <span class="tr">PT · Mostrar tradução</span>
+    <div class="lab">SIGNIFICATI</div>
+    <p class="sense">1. Ripiano di pietra o di legno alla base esterna di una finestra.</p>
+    <p class="ex">Mette i vasi di fiori sul davanzale.</p>
+    <div class="lab">TERMINI CORRELATI</div>
+    <div class="links"><a>finestra</a><a>finestrino</a><a>persiana</a></div>
+  </div>
+  <div class="src">Fonte: Wikizionario, Wiktionary, WikDict · CC BY-SA</div>
+  <div class="scrim"></div>
+  <div class="menu">
+    <div class="mi story"><svg viewBox="0 0 24 24"><use href="#book"/></svg>Il treno per Bologna<small>¶1</small></div>
+    <div class="sep"></div>
+    <div class="mi"><svg viewBox="0 0 24 24"><use href="#word"/></svg>finestrino</div>
+    <div class="mi"><svg viewBox="0 0 24 24"><use href="#word"/></svg>finestra</div>
+    <div class="mi cur"><svg viewBox="0 0 24 24"><use href="#word"/></svg>davanzale</div>
+  </div>
+</div>
+</div>
+</div>
+
+<footer>
+<ul>
+<li><b>Descoberta:</b> o gesto é invisível; sem dica, a maioria nunca o encontra. Ideia: toast único na 2ª entrada empilhada ("Segure ‹ para voltar direto à história"), dispensado após o primeiro uso.</li>
+<li><b>Custo zero de tela:</b> nenhum botão, chip ou barra nova; o verbete fica idêntico e o leitor não perde espaço.</li>
+<li><b>Convenção da plataforma:</b> espelha o histórico do voltar no iOS, mas no Android o toque longo no voltar é menos familiar e conflita com o gesto de voltar do sistema.</li>
+<li><b>Acessibilidade:</b> exige ação alternativa para leitores de tela (por ex. ação customizada "Abrir trilha"); o alvo é o mesmo botão de 44px.</li>
+</ul>
+</footer>
+
+<script>
+const b=document.getElementById('back1'),m=document.getElementById('menu'),sc=document.getElementById('scrim'),
+t=document.getElementById('toast'),res=document.getElementById('res'),rt=document.getElementById('rt');
+let timer,held=false;
+function open(){m.classList.remove('hide');sc.classList.remove('hide');t.classList.add('hide');held=true}
+function close(){m.classList.add('hide');sc.classList.add('hide')}
+function start(e){held=false;timer=setTimeout(open,400)}
+function end(){clearTimeout(timer)}
+b.addEventListener('mousedown',start);b.addEventListener('touchstart',start,{passive:true});
+['mouseup','mouseleave','touchend'].forEach(ev=>b.addEventListener(ev,end));
+b.addEventListener('click',e=>{if(held){e.preventDefault();held=false}});
+sc.addEventListener('click',close);
+m.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{
+  close();rt.textContent='Saltou para: '+x.dataset.go;res.classList.remove('hide');
+  setTimeout(()=>res.classList.add('hide'),2000)}));
+</script>
+</body>
+</html>

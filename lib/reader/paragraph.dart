@@ -76,18 +76,16 @@ class ParagraphColors {
   int get hashCode => Object.hash(ink, sentenceInk, selectedBg, selectedLine, hoverBg, sentenceBg, sentencePressBg, gutter, focus);
 }
 
-/// The height a [ParagraphText] lays out at for `width`: the same painter setup as
-/// [RenderParagraphBox], so the lazy Reader can size every paragraph before building it (ARQ-52).
-double paragraphHeight(String text, TextStyle style, Locale locale, TextScaler scaler, double width) {
-  final tp = TextPainter(
-    text: TextSpan(text: text, style: style.copyWith(locale: locale)),
-    textDirection: TextDirection.ltr,
-    textScaler: scaler,
-  )..layout(maxWidth: width);
-  final h = tp.height;
-  tp.dispose();
-  return h;
-}
+/// A paragraph's text laid out at `width`, exactly as [RenderParagraphBox] sets its painter up
+/// (same span, ink color included): the lazy Reader sizes every paragraph by its height before
+/// building it (ARQ-52), then hands it to the paragraph, which reuses the layout. A span that
+/// differed even in color would make the painter build its paragraph again when it paints.
+TextPainter paragraphPainter(String text, TextStyle style, Color ink, Locale locale, TextScaler scaler, double width) =>
+    TextPainter(
+      text: TextSpan(text: text, style: style.copyWith(color: ink, locale: locale)),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
 
 class ParagraphText extends LeafRenderObjectWidget {
   const ParagraphText({
@@ -100,6 +98,7 @@ class ParagraphText extends LeafRenderObjectWidget {
     required this.colors,
     required this.locale,
     this.onActivateWord,
+    this.painter,
   });
   final String text;
   final TextStyle style;
@@ -110,8 +109,13 @@ class ParagraphText extends LeafRenderObjectWidget {
   final Locale locale;
   final ValueChanged<int>? onActivateWord; // screen reader tap action
 
+  /// The text already laid out by [paragraphPainter], or null to lay it out here. Its owner
+  /// (the Reader's measurement) keeps it; the paragraph never disposes it.
+  final TextPainter? painter;
+
   @override
   RenderParagraphBox createRenderObject(BuildContext context) => RenderParagraphBox(
+        painter: painter,
         text: text,
         style: style,
         words: words,
@@ -126,6 +130,7 @@ class ParagraphText extends LeafRenderObjectWidget {
   @override
   void updateRenderObject(BuildContext context, RenderParagraphBox renderObject) {
     renderObject
+      ..painter = painter // first: setText then sets the text on the painter in use
       ..setText(text, style, words, sentences, locale, MediaQuery.textScalerOf(context))
       ..marks = marks
       ..colors = colors
@@ -144,7 +149,10 @@ class RenderParagraphBox extends RenderBox {
     required Locale locale,
     required TextScaler textScaler,
     this.onActivateWord,
-  })  : _text = text,
+    TextPainter? painter,
+  })  : _tp = painter ?? TextPainter(textDirection: TextDirection.ltr),
+        _ownsTp = painter == null,
+        _text = text,
         _style = style,
         _words = words,
         _sentences = sentences,
@@ -164,7 +172,17 @@ class RenderParagraphBox extends RenderBox {
   Locale _locale;
   TextScaler _scaler;
   ValueChanged<int>? onActivateWord;
-  final TextPainter _tp = TextPainter(textDirection: TextDirection.ltr);
+  TextPainter _tp;
+  bool _ownsTp; // made here (disposed here) or given already laid out (its owner disposes it)
+
+  set painter(TextPainter? p) {
+    if (identical(p, _ownsTp ? null : _tp)) return;
+    if (_ownsTp) _tp.dispose();
+    _tp = p ?? TextPainter(textDirection: TextDirection.ltr);
+    _ownsTp = p == null;
+    _rebuildPainter();
+    markNeedsLayout();
+  }
 
   /// The text with the active sentence in full ink, laid out for `_inkFor`; -1 = stale.
   final TextPainter _ink = TextPainter(textDirection: TextDirection.ltr);
@@ -177,7 +195,7 @@ class RenderParagraphBox extends RenderBox {
 
   @override
   void dispose() {
-    _tp.dispose();
+    if (_ownsTp) _tp.dispose();
     _ink.dispose();
     super.dispose();
   }

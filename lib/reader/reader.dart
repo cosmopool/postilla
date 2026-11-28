@@ -60,13 +60,14 @@ const _readingLine = 24.0;
 const _paraGap = 16.0;
 
 /// A half's paragraphs as measured (ARQ-52): what for (`key`), each one's top in the paragraph
-/// list, and its text's height.
+/// list, its text's height and the painter that laid it out.
 class _Measure {
-  const _Measure(this.key, this.tops, this.heights);
+  const _Measure(this.key, this.tops, this.heights, this.painters);
   final Object key;
   final List<double> tops;
   final List<double> heights;
-  static const none = _Measure(Object(), [], []);
+  final List<TextPainter> painters; // each paragraph's text, laid out: handed to it when built
+  static const none = _Measure(Object(), [], [], []);
 }
 
 class ReaderPage extends StatefulWidget {
@@ -330,17 +331,21 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     }
   }
 
-  /// Heights of `paras` laid out at `width`, unless `m` was measured for the same `key`.
-  static _Measure _measured(_Measure m, Object key, List<Paragraph> paras, String Function(Paragraph) text, TextStyle style, Locale locale, TextScaler scaler, double width) {
+  /// `paras` laid out at `width`, unless `m` was measured for the same `key`. The painters go to
+  /// the paragraphs as they are built, so a paragraph scrolling or jumping into view (narration,
+  /// keyboard) doesn't lay its text out again. A replaced measurement's painters are left to the
+  /// garbage collector: paragraphs built before the change may still hold them for a frame.
+  static _Measure _measured(_Measure m, Object key, List<Paragraph> paras, String Function(Paragraph) text, TextStyle style, Color ink, Locale locale, TextScaler scaler, double width) {
     if (m.key == key) return m;
-    final heights = [for (final p in paras) paragraphHeight(text(p), style, locale, scaler, width)];
+    final painters = [for (final p in paras) paragraphPainter(text(p), style, ink, locale, scaler, width)];
+    final heights = [for (final tp in painters) tp.height];
     final tops = <double>[];
     var y = 0.0;
     for (final h in heights) {
       tops.add(y);
       y += h + _paraGap;
     }
-    return _Measure(key, tops, heights);
+    return _Measure(key, tops, heights, painters);
   }
 
   /// Where a half's paragraph list starts in its scroll (below the title page), or -1 before
@@ -844,7 +849,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final col = max(0.0, min(width - 40, 34 * style.fontSize!));
     final side = (width - col) / 2;
     final scaler = MediaQuery.textScalerOf(context);
-    final m = _itM = _measured(_itM, (col, style, scaler, _paras), _paras, (p) => p.it, style, const Locale('it'), scaler, col);
+    final m = _itM = _measured(_itM, (col, style, colors.ink, scaler, _paras), _paras, (p) => p.it, style, colors.ink, const Locale('it'), scaler, col);
     return Column(
       children: [
         // Half header: only with the translation open.
@@ -907,7 +912,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                   ),
                   SliverPadding(
                     padding: EdgeInsets.symmetric(horizontal: side),
-                    sliver: _paraList(_itList, m, (i) => _itPara(i, style, colors, split)),
+                    sliver: _paraList(_itList, m, (i) => _itPara(i, style, colors, split, m.painters[i])),
                   ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(side, 0, side, split ? 0 : 32),
@@ -1006,7 +1011,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final style = T.lead;
     final col = max(0.0, width - 40);
     final scaler = MediaQuery.textScalerOf(context);
-    final m = _ptM = _measured(_ptM, (col, style, scaler, _paras), _paras, (p) => p.pt, style, const Locale('pt', 'BR'), scaler, col);
+    final m = _ptM = _measured(_ptM, (col, style, colors.ink, scaler, _paras), _paras, (p) => p.pt, style, colors.ink, const Locale('pt', 'BR'), scaler, col);
     return ColoredBox(
       color: t.surface,
       child: Column(
@@ -1026,7 +1031,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                   slivers: [
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      sliver: _paraList(_ptList, m, (i) => _ptPara(i, style, colors)),
+                      sliver: _paraList(_ptList, m, (i) => _ptPara(i, style, colors, m.painters[i])),
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 240)),
                   ],
@@ -1047,7 +1052,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     return w;
   }
 
-  Widget _itPara(int i, TextStyle style, ParagraphColors colors, bool split) {
+  Widget _itPara(int i, TextStyle style, ParagraphColors colors, bool split, TextPainter painter) {
     final marks = ParagraphMarks(
       selStart: _selP == i ? _selS : -1,
       selEnd: _selP == i ? _selE : -1,
@@ -1058,7 +1063,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       focusWord: _focusWord?.p == i ? _focusWord!.w : -1,
       gutter: split && _focusPara == i,
     );
-    return _memo(_itMemo, i, (marks, style, colors), () => Padding(
+    return _memo(_itMemo, i, (marks, style, colors, painter), () => Padding(
       padding: const EdgeInsets.only(bottom: _paraGap),
       child: ParagraphGestures(
         onDown: (pos) => _down(i, pos),
@@ -1076,19 +1081,20 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           locale: const Locale('it'),
           colors: colors,
           marks: marks,
+          painter: painter,
           onActivateWord: (w) => _openWord(i, w, w),
         ),
       ),
     ));
   }
 
-  Widget _ptPara(int i, TextStyle style, ParagraphColors colors) {
+  Widget _ptPara(int i, TextStyle style, ParagraphColors colors, TextPainter painter) {
     final marks = ParagraphMarks(
       sentence: _actP == i ? _actS : -1,
       pressedSentence: _pressedSentence != null && _pressedSentence!.pt && _pressedSentence!.p == i ? _pressedSentence!.s : -1,
       gutter: _focusPara == i,
     );
-    return _memo(_ptMemo, i, (marks, style, colors), () => Padding(
+    return _memo(_ptMemo, i, (marks, style, colors, painter), () => Padding(
       padding: const EdgeInsets.only(bottom: _paraGap),
       child: ParagraphGestures(
         onDown: (pos) {
@@ -1106,6 +1112,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           locale: const Locale('pt', 'BR'),
           colors: colors,
           marks: marks,
+          painter: painter,
         ),
       ),
     ));

@@ -1,12 +1,12 @@
 // Reader (LEI-01..12) and Reader with translation (TRA-01..09). Every paragraph
-// is laid out on open (ARQ-52); the story's forms are resolved in batch
-// to lemmas (ARQ-53). The split screen syncs scrolling by paragraph,
+// is measured on open and only the ones near the screen are built (ARQ-52); the
+// story's forms are resolved in batch to lemmas (ARQ-53). The split screen syncs scrolling by paragraph,
 // led by the last half touched (TRA-07, ARQ-56).
 import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderSliver, ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
@@ -55,6 +55,19 @@ typedef WordPos = ({int p, int w});
 
 /// Split screen reading line: 24 px from the top of each half.
 const _readingLine = 24.0;
+
+/// The space under each paragraph.
+const _paraGap = 16.0;
+
+/// A half's paragraphs as measured (ARQ-52): what for (`key`), each one's top in the paragraph
+/// list, and its text's height.
+class _Measure {
+  const _Measure(this.key, this.tops, this.heights);
+  final Object key;
+  final List<double> tops;
+  final List<double> heights;
+  static const none = _Measure(Object(), [], []);
+}
 
 class ReaderPage extends StatefulWidget {
   const ReaderPage({
@@ -114,9 +127,13 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   final _itScroll = ScrollController();
   final _ptScroll = ScrollController();
-  final _itCol = GlobalKey();
-  final _ptCol = GlobalKey();
+  final _itList = GlobalKey(); // each half's paragraph list, for where it starts in the scroll
+  final _ptList = GlobalKey();
   final _titleKey = GlobalKey();
+
+  /// Each half's paragraphs as measured: the top of each in its list and its text's height, and
+  /// what they were measured for (width, style, text scale, the paragraphs) (ARQ-52).
+  _Measure _itM = _Measure.none, _ptM = _Measure.none;
   List<GlobalKey> _itKeys = const [];
   List<GlobalKey> _ptKeys = const [];
 
@@ -166,7 +183,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     setState(() {
       _paras = paras;
       _lemmas = lemmas;
-      _topsCache.clear(); // new paragraphs, new keys
       _itKeys = [for (final _ in paras) GlobalKey()];
       _ptKeys = [for (final _ in paras) GlobalKey()];
       _itMemo = List.filled(paras.length, null);
@@ -217,10 +233,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _actS = s;
     });
     if (!_following) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _reveal(0, p, s);
-      if (_split) _reveal(1, p, s);
-    });
+    // Now, not after the frame: a paragraph that isn't built yet is scrolled to before this frame
+    // builds, so the frame that marks the sentence also shows it.
+    _reveal(0, p, s);
+    if (_split) _reveal(1, p, s);
   }
 
   /// Plays from the start of sentence `g`, following it.
@@ -305,7 +321,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_following && !_syncing && _itScroll.position.userScrollDirection != ScrollDirection.idle) _following = false;
     final title = _titleKey.currentContext?.findRenderObject() as RenderBox?;
     final off = title != null && _itScroll.offset > title.size.height + 40;
-    final focus = _paraAtLine(_itCol, _itKeys, _itScroll);
+    final focus = _paraAtLine(0);
     if (off != _titleOff || focus != _focusPara) {
       setState(() {
         _titleOff = off;
@@ -314,32 +330,32 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     }
   }
 
-  /// Each half's paragraph tops and heights, and the column size they were measured at (ARQ-52).
-  final _topsCache = <GlobalKey, (Size, List<(double, double)>)>{};
-
-  /// Top and height of each paragraph in a half's scrollable content, measured once per layout:
-  /// again only when the column's size changes (text size, rotation, the split ratio).
-  List<(double, double)> _tops(GlobalKey col, List<GlobalKey> keys) {
-    final colBox = col.currentContext?.findRenderObject() as RenderBox?;
-    if (colBox == null || !colBox.hasSize) return const [];
-    final cached = _topsCache[col];
-    if (cached != null && cached.$1 == colBox.size && cached.$2.length == keys.length) return cached.$2;
-    final tops = <(double, double)>[];
-    for (final k in keys) {
-      final b = k.currentContext?.findRenderObject() as RenderBox?;
-      if (b == null || !b.attached || !b.hasSize) return const []; // not laid out yet: measure next time
-      tops.add((b.localToGlobal(Offset.zero, ancestor: colBox).dy, b.size.height));
+  /// Heights of `paras` laid out at `width`, unless `m` was measured for the same `key`.
+  static _Measure _measured(_Measure m, Object key, List<Paragraph> paras, String Function(Paragraph) text, TextStyle style, Locale locale, TextScaler scaler, double width) {
+    if (m.key == key) return m;
+    final heights = [for (final p in paras) paragraphHeight(text(p), style, locale, scaler, width)];
+    final tops = <double>[];
+    var y = 0.0;
+    for (final h in heights) {
+      tops.add(y);
+      y += h + _paraGap;
     }
-    _topsCache[col] = (colBox.size, tops);
-    return tops;
+    return _Measure(key, tops, heights);
+  }
+
+  /// Where a half's paragraph list starts in its scroll (below the title page), or -1 before
+  /// its first layout.
+  double _listStart(int pane) {
+    final list = (pane == 0 ? _itList : _ptList).currentContext?.findRenderObject() as RenderSliver?;
+    return list == null || list.geometry == null ? -1 : list.constraints.precedingScrollExtent;
   }
 
   /// The last paragraph whose top is at or above `y`, by binary search; 0 above the first.
-  static int _paraAt(List<(double, double)> tops, double y) {
+  static int _paraAt(List<double> tops, double y) {
     var lo = 0, hi = tops.length - 1, i = 0;
     while (lo <= hi) {
       final mid = (lo + hi) >> 1;
-      if (tops[mid].$1 <= y) {
+      if (tops[mid] <= y) {
         i = mid;
         lo = mid + 1;
       } else {
@@ -349,24 +365,28 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     return i;
   }
 
-  int _paraAtLine(GlobalKey col, List<GlobalKey> keys, ScrollController sc) {
-    if (!sc.hasClients) return 0;
-    return _paraAt(_tops(col, keys), sc.offset + _readingLine);
+  /// The paragraph on a half's reading line.
+  int _paraAtLine(int pane) {
+    final sc = pane == 0 ? _itScroll : _ptScroll;
+    final start = _listStart(pane);
+    if (!sc.hasClients || start < 0) return 0;
+    return _paraAt((pane == 0 ? _itM : _ptM).tops, sc.offset + _readingLine - start);
   }
 
   /// The leading half reports the paragraph on the reading line and the fraction
   /// already scrolled; the other goes to the same paragraph and fraction (ARQ-56).
   void _sync(int from) {
     if (!_split || _syncing) return;
-    final (srcSc, srcCol, srcKeys) = from == 0 ? (_itScroll, _itCol, _itKeys) : (_ptScroll, _ptCol, _ptKeys);
-    final (dstSc, dstCol, dstKeys) = from == 0 ? (_ptScroll, _ptCol, _ptKeys) : (_itScroll, _itCol, _itKeys);
-    if (!srcSc.hasClients || !dstSc.hasClients) return;
-    final src = _tops(srcCol, srcKeys), dst = _tops(dstCol, dstKeys);
-    if (src.isEmpty || dst.length != src.length) return;
-    final line = srcSc.offset + _readingLine;
-    final i = _paraAt(src, line);
-    final frac = src[i].$2 <= 0 ? 0.0 : ((line - src[i].$1) / src[i].$2).clamp(0.0, 1.0);
-    final target = (dst[i].$1 + frac * dst[i].$2 - _readingLine).clamp(0.0, dstSc.position.maxScrollExtent);
+    final to = 1 - from;
+    final (srcSc, dstSc) = from == 0 ? (_itScroll, _ptScroll) : (_ptScroll, _itScroll);
+    final (src, dst) = from == 0 ? (_itM, _ptM) : (_ptM, _itM);
+    final srcStart = _listStart(from), dstStart = _listStart(to);
+    if (!srcSc.hasClients || !dstSc.hasClients || srcStart < 0 || dstStart < 0) return;
+    if (src.tops.isEmpty || dst.tops.length != src.tops.length) return;
+    final line = srcSc.offset + _readingLine - srcStart;
+    final i = _paraAt(src.tops, line);
+    final frac = src.heights[i] <= 0 ? 0.0 : ((line - src.tops[i]) / src.heights[i]).clamp(0.0, 1.0);
+    final target = (dstStart + dst.tops[i] + frac * dst.heights[i] - _readingLine).clamp(0.0, dstSc.position.maxScrollExtent);
     _syncing = true;
     dstSc.jumpTo(target);
     _syncing = false;
@@ -448,20 +468,25 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     SemanticsService.sendAnnouncement(View.of(context), '${ui.paragraphN(p + 1)}, ${s + 1}. $text', TextDirection.ltr);
   }
 
-  void _reveal(int pane, int p, int s) {
-    final (sc, col, keys) = pane == 0 ? (_itScroll, _itCol, _itKeys) : (_ptScroll, _ptCol, _ptKeys);
+  /// Scrolls a half the minimum to show sentence `s` of paragraph `p`. A paragraph not built yet
+  /// is brought into view by its measured place first, and the sentence on the next frame.
+  void _reveal(int pane, int p, int s, {bool again = true}) {
+    final (sc, keys, m) = pane == 0 ? (_itScroll, _itKeys, _itM) : (_ptScroll, _ptKeys, _ptM);
+    final start = _listStart(pane);
+    if (!sc.hasClients || start < 0 || p >= m.tops.length) return;
+    final top = start + m.tops[p];
     final box = _box(keys, p);
-    final colBox = col.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || colBox == null || !sc.hasClients) return;
-    final r = box.sentenceRect(s).shift(box.localToGlobal(Offset.zero, ancestor: colBox));
+    final r = box != null ? box.sentenceRect(s).shift(Offset(0, top)) : Rect.fromLTWH(0, top, 0, m.heights[p]);
     final view = sc.position.viewportDimension;
     double? to;
     if (r.top < sc.offset) to = r.top - 8;
     if (r.bottom > sc.offset + view) to = r.bottom - view + 8;
-    if (to == null) return;
-    _syncing = true;
-    sc.jumpTo(to.clamp(0.0, sc.position.maxScrollExtent));
-    _syncing = false;
+    if (to != null) {
+      _syncing = true;
+      sc.jumpTo(to.clamp(0.0, sc.position.maxScrollExtent));
+      _syncing = false;
+    }
+    if (box == null && again) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(pane, p, s, again: false));
   }
 
   void _longStart(int p, Offset pos) {
@@ -643,13 +668,23 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (next == null) return KeyEventResult.ignored;
     _focus.requestFocus(); // so Enter opens the word, not whatever button had focus
     setState(() => _focusWord = next);
-    final box = _box(_itKeys, next.p);
-    if (box != null) {
-      final r = box.wordRect(next.w);
-      Scrollable.ensureVisible(_itKeys[next.p].currentContext!, alignment: 0.3, duration: Motion.of(context, Motion.fast));
-      box.showOnScreen(rect: r);
-    }
+    _showWord(next);
     return KeyEventResult.handled;
+  }
+
+  /// Brings the keyboard's word into view; a paragraph not built yet is first scrolled to by its
+  /// measured place.
+  void _showWord(WordPos w, {bool again = true}) {
+    final box = _box(_itKeys, w.p);
+    if (box != null) {
+      Scrollable.ensureVisible(_itKeys[w.p].currentContext!, alignment: 0.3, duration: Motion.of(context, Motion.fast));
+      box.showOnScreen(rect: box.wordRect(w.w));
+      return;
+    }
+    final start = _listStart(0);
+    if (!again || start < 0 || !_itScroll.hasClients) return;
+    _itScroll.jumpTo((start + _itM.tops[w.p] - _itScroll.position.viewportDimension * 0.3).clamp(0.0, _itScroll.position.maxScrollExtent));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showWord(w, again: false));
   }
 
   // ---------------------------------------------------------------- Aa sheet
@@ -741,8 +776,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                         builder: (context, c) {
                           final h = c.maxHeight;
                           // Built once per page build: each animation frame only resizes them.
-                          final itPane = _itPane(t, s, split);
-                          final ptPane = _ptPane(t, s);
+                          final itPane = _itPane(t, s, split, c.maxWidth);
+                          final ptPane = _ptPane(t, s, c.maxWidth);
                           return AnimatedBuilder(
                             animation: Listenable.merge([_open, _ratio]),
                             builder: (context, _) {
@@ -751,8 +786,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                               return Column(
                                 children: [
                                   SizedBox(height: itH, child: itPane),
-                                  // The Portuguese half is built and laid out with the story (ARQ-52), offstage
-                                  // while closed: opening the translation only moves it into view.
+                                  // The Portuguese half is built with the story, offstage while closed: opening
+                                  // the translation only moves it into view.
                                   if (_canTranslate || split)
                                     Offstage(
                                       offstage: !split,
@@ -800,11 +835,16 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     focus: t.focus,
   );
 
-  Widget _itPane(Tokens t, Settings s, bool split) {
+  Widget _itPane(Tokens t, Settings s, bool split, double width) {
     final story = widget.story;
     final meta = titleMeta(story, widget.lists, widget.state, s.navIt);
     final style = T.reader(s.textSize, s.leading);
     final colors = _colors(t);
+    // The text column: the width less 20 px gutters, at most 34 em, centered.
+    final col = max(0.0, min(width - 40, 34 * style.fontSize!));
+    final side = (width - col) / 2;
+    final scaler = MediaQuery.textScalerOf(context);
+    final m = _itM = _measured(_itM, (col, style, scaler, _paras), _paras, (p) => p.it, style, const Locale('it'), scaler, col);
     return Column(
       children: [
         // Half header: only with the translation open.
@@ -837,16 +877,13 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
             onPointerDown: (_) => _leader = 0,
             child: NotificationListener<ScrollNotification>(
               onNotification: (n) => _onScroll(0, n),
-              child: SingleChildScrollView(
+              child: CustomScrollView(
                 controller: _itScroll,
-                padding: EdgeInsets.fromLTRB(20, 8, 20, split ? 0 : 32),
-                // Its own layer: a scroll moves it instead of painting the title page and the end again.
-                child: RepaintBoundary(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: 34 * style.fontSize!),
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 0),
+                    sliver: SliverToBoxAdapter(
                       child: Column(
-                        key: _itCol,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           KeyedSubtree(
@@ -864,7 +901,20 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                               child: Text(ui.firstReadHint, style: T.meta.copyWith(color: t.inkMuted)),
                             ),
                           const SizedBox(height: 32),
-                          for (var i = 0; i < _paras.length; i++) _itPara(i, style, colors, split),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: side),
+                    sliver: _paraList(_itList, m, (i) => _itPara(i, style, colors, split)),
+                  ),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 0, side, split ? 0 : 32),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           _end(t, s),
                           // Room for the last paragraph to reach the reading line.
                           if (split) const SizedBox(height: 240),
@@ -872,7 +922,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -880,6 +930,18 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       ],
     );
   }
+
+  /// A half's paragraphs, built only near the screen: each sized by its measured height plus the
+  /// gap under it, so the scroll knows every paragraph's place without building it (ARQ-52).
+  Widget _paraList(GlobalKey key, _Measure m, Widget Function(int) para) => SliverVariedExtentList(
+    key: key,
+    itemExtentBuilder: (i, _) => i < m.heights.length ? m.heights[i] + _paraGap : null,
+    delegate: SliverChildBuilderDelegate(
+      (_, i) => para(i),
+      childCount: m.heights.length,
+      addRepaintBoundaries: false, // each paragraph is its own layer
+    ),
+  );
 
   /// Whether the hint had already been seen before opening this story.
   late final bool _hintSeenAtOpen = settings.value.hints.contains('reader');
@@ -939,9 +1001,12 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _ptPane(Tokens t, Settings s) {
+  Widget _ptPane(Tokens t, Settings s, double width) {
     final colors = _colors(t, pt: true);
     final style = T.lead;
+    final col = max(0.0, width - 40);
+    final scaler = MediaQuery.textScalerOf(context);
+    final m = _ptM = _measured(_ptM, (col, style, scaler, _paras), _paras, (p) => p.pt, style, const Locale('pt', 'BR'), scaler, col);
     return ColoredBox(
       color: t.surface,
       child: Column(
@@ -956,19 +1021,15 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
               onPointerDown: (_) => _leader = 1,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) => _onScroll(1, n),
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   controller: _ptScroll,
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: RepaintBoundary(
-                    child: Column(
-                      key: _ptCol,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < _paras.length; i++) _ptPara(i, style, colors),
-                        const SizedBox(height: 240),
-                      ],
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      sliver: _paraList(_ptList, m, (i) => _ptPara(i, style, colors)),
                     ),
-                  ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 240)),
+                  ],
                 ),
               ),
             ),
@@ -998,7 +1059,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       gutter: split && _focusPara == i,
     );
     return _memo(_itMemo, i, (marks, style, colors), () => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: _paraGap),
       child: ParagraphGestures(
         onDown: (pos) => _down(i, pos),
         onCancel: _cancel,
@@ -1028,7 +1089,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       gutter: _focusPara == i,
     );
     return _memo(_ptMemo, i, (marks, style, colors), () => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: _paraGap),
       child: ParagraphGestures(
         onDown: (pos) {
           final box = _box(_ptKeys, i);

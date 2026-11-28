@@ -83,7 +83,8 @@ class FakePlayer {
 /// The marked sentence in reading order (`order` lists every sentence's paragraph and index),
 /// or -1: the Italian paragraph whose mark is set.
 int marked(WidgetTester t, List<Paragraph> paras, List<(int, int)> order) {
-  for (final e in find.byType(ParagraphText).evaluate()) {
+  // Every built paragraph, on screen or just past it (only those near the screen are built).
+  for (final e in find.byType(ParagraphText, skipOffstage: false).evaluate()) {
     final w = e.widget as ParagraphText;
     if (w.locale.languageCode != 'it' || w.marks.sentence < 0) continue;
     return order.indexOf((paras.indexWhere((p) => p.it == w.text), w.marks.sentence));
@@ -93,7 +94,7 @@ int marked(WidgetTester t, List<Paragraph> paras, List<(int, int)> order) {
 
 /// The sentence mark of each Italian paragraph on screen.
 List<int> marks(WidgetTester t) => [
-      for (final e in find.byType(ParagraphText).evaluate())
+      for (final e in find.byType(ParagraphText, skipOffstage: false).evaluate())
         if ((e.widget as ParagraphText).locale.languageCode == 'it') (e.widget as ParagraphText).marks.sentence,
     ];
 
@@ -349,7 +350,8 @@ void main() {
     player.advance(500);
     final next = nextStory(first.story, first.catalog);
     expect(next.audioMs, greaterThan(0), reason: 'the recommended story is narrated');
-    await t.ensureVisible(find.text('Começar a ler').last);
+    // The end card is built only once it nears the screen (ARQ-52).
+    await t.scrollUntilVisible(find.text('Começar a ler'), 300, scrollable: find.byType(Scrollable).first);
     await settle(t);
     await t.tap(find.text('Começar a ler').last);
     await settle(t);

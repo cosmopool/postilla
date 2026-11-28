@@ -90,14 +90,15 @@ void main() {
     expect(find.byType(ReaderPage), findsOneWidget);
 
     // Toca no centro da palavra "serrande" (parágrafo 2) pelo RenderBox.
-    final para = find.byType(ParagraphText).at(1);
-    await t.ensureVisible(para);
-    await t.pumpAndSettle();
-    final box = t.renderObject<RenderParagraphBox>(para);
     final words = (await t.runAsync(() async {
       final stories = await dbStories();
       return dbParagraphs(stories.firstWhere((s) => s.title == 'Il treno per Bologna').id);
     }))!;
+    // Only the paragraphs near the screen are built (ARQ-52): scroll to it.
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == words[1].it);
+    await t.scrollUntilVisible(para, 200, scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    final box = t.renderObject<RenderParagraphBox>(para);
     final i = words[1].words.indexWhere((w) => words[1].it.substring(w.start, w.end) == 'serrande');
     final center = box.wordRect(i).center;
     await t.tapAt(t.getTopLeft(para) + center);

@@ -76,6 +76,19 @@ class ParagraphColors {
   int get hashCode => Object.hash(ink, sentenceInk, selectedBg, selectedLine, hoverBg, sentenceBg, sentencePressBg, gutter, focus);
 }
 
+/// The height a [ParagraphText] lays out at for `width`: the same painter setup as
+/// [RenderParagraphBox], so the lazy Reader can size every paragraph before building it (ARQ-52).
+double paragraphHeight(String text, TextStyle style, Locale locale, TextScaler scaler, double width) {
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: style.copyWith(locale: locale)),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+  )..layout(maxWidth: width);
+  final h = tp.height;
+  tp.dispose();
+  return h;
+}
+
 class ParagraphText extends LeafRenderObjectWidget {
   const ParagraphText({
     super.key,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 // Reader title page, colophon, wait, local error and choice page (LEI-02,
 // LEI-13, LEI-16, TRA-10, BIB-12), with the real databases of the lock.
 import 'package:flutter/material.dart';
@@ -203,13 +205,15 @@ void main() {
     await openPage(t, await treno(t));
     final paras = (await t.runAsync(() => dbParagraphs(t.widget<ReaderPage>(find.byType(ReaderPage)).story.id)))!;
     final i = paras[1].words.indexWhere((w) => paras[1].it.substring(w.start, w.end) == 'serrande');
-    final para = find.byType(ParagraphText).at(1);
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[1].it);
     final word = find.semantics.byLabel('serrande');
+    await t.scrollUntilVisible(para, 200, scrollable: find.byType(Scrollable).first);
+    await settle(t);
 
     // The word's node covers the word as painted.
     void expectOverWord() => expect(word.evaluate().single.rect, t.renderObject<RenderParagraphBox>(para).wordRect(i));
     expectOverWord();
-    await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -200));
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -100));
     await settle(t);
     expectOverWord();
     setReading(size: 4);
@@ -227,5 +231,42 @@ void main() {
     expect(find.byType(EntryPage), findsOneWidget);
     expect(find.text('serranda'), findsWidgets);
     sem.dispose();
+  });
+
+  testWidgets('every paragraph gets exactly its text\'s height, at every text size and width (ARQ-52)', (t) async {
+    final size = settings.value.textSize;
+    addTearDown(() => setReading(size: size));
+    await openPage(t, await treno(t));
+    await t.tap(find.text('Mostrar tradução'));
+    await settle(t);
+    // The list sizes each paragraph by a height measured before it is built; a wrong one would
+    // squeeze or stretch the paragraph and its text would run into the next.
+    Future<void> check(String when) async {
+      for (final scroll in find.byType(Scrollable).evaluate().toList()) {
+        for (var step = 0; step < 30; step++) {
+          for (final e in find.byType(ParagraphText, skipOffstage: false).evaluate()) {
+            final box = e.renderObject! as RenderParagraphBox;
+            expect(box.size.height, box.getMinIntrinsicHeight(box.size.width), reason: '$when: ${(e.widget as ParagraphText).text.substring(0, 20)}');
+          }
+          final pos = (scroll as StatefulElement).state as ScrollableState;
+          if (pos.position.pixels >= pos.position.maxScrollExtent) break;
+          pos.position.jumpTo(min(pos.position.pixels + 200, pos.position.maxScrollExtent));
+          await t.pump();
+        }
+        ((scroll as StatefulElement).state as ScrollableState).position.jumpTo(0);
+        await t.pump();
+      }
+    }
+
+    await check('default size');
+    setReading(size: 4);
+    await settle(t);
+    await check('largest size');
+    setReading(size: 0);
+    await settle(t);
+    await check('smallest size');
+    t.view.physicalSize = const Size(340 * 3, 874 * 3);
+    await settle(t);
+    await check('narrower screen');
   });
 }

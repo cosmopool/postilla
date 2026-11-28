@@ -12,25 +12,28 @@ import 'package:postilla/settings/settings.dart';
 import 'app_test.dart' show settle;
 import 'content.dart';
 
-/// The paragraphs of one half, top to bottom, as on screen.
-List<Rect> rectsOf(WidgetTester t, String lang) => [
+/// The built paragraphs of one half (only those near the screen are), top to bottom: each one's
+/// index in the story and its rect.
+List<(int, Rect)> rectsOf(WidgetTester t, String lang, List<Paragraph> paras) => [
       for (final e in find.byType(ParagraphText, skipOffstage: false).evaluate())
-        if ((e.widget as ParagraphText).locale.languageCode == lang) t.getRect(find.byWidget(e.widget)),
-    ];
+        if (e.widget case ParagraphText w when w.locale.languageCode == lang)
+          (paras.indexWhere((p) => (lang == 'it' ? p.it : p.pt) == w.text), t.getRect(find.byWidget(w, skipOffstage: false))),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
 
 /// The viewport of the half whose paragraphs are in `lang`.
 Rect viewportOf(WidgetTester t, String lang) {
-  final para = find.byWidgetPredicate((w) => w is ParagraphText && w.locale.languageCode == lang).first;
+  // Any built paragraph of the half, on screen or not (the title page may still fill the half).
+  final para = find.byWidgetPredicate((w) => w is ParagraphText && w.locale.languageCode == lang, skipOffstage: false).first;
   return t.getRect(find.ancestor(of: para, matching: find.byType(Scrollable)).first);
 }
 
 /// The paragraph that holds `y`, or null when a paragraph edge is within `margin` of it (the
 /// reading line sits a few points under the viewport's top; near an edge either is fair).
-int? holding(List<Rect> rects, double y, {double margin = 14}) {
+int? holding(List<(int, Rect)> rects, double y, {double margin = 14}) {
   for (var i = 0; i < rects.length; i++) {
-    final top = rects[i].top, next = i + 1 < rects.length ? rects[i + 1].top : double.infinity;
+    final top = rects[i].$2.top, next = i + 1 < rects.length ? rects[i + 1].$2.top : double.infinity;
     if ((y - top).abs() < margin || (y - next).abs() < margin) return null;
-    if (y >= top && y < next) return i;
+    if (y >= top && y < next) return rects[i].$1;
   }
   return null;
 }
@@ -48,7 +51,7 @@ void main() {
   });
 
   /// Opens the seed's longest story in the Reader with translation.
-  Future<int> openSplit(WidgetTester t) async {
+  Future<List<Paragraph>> openSplit(WidgetTester t) async {
     t.view.physicalSize = const Size(402 * 3, 874 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -72,23 +75,23 @@ void main() {
     expect(find.byType(ReaderPage), findsOneWidget);
     await t.tap(find.text('Mostrar tradução'));
     await settle(t);
-    return paras.length;
+    return paras;
   }
 
   /// Scrolls the Italian half down in steps; after each, the counter names the Italian paragraph
   /// on the reading line and the Portuguese half has the same paragraph there.
-  Future<void> scrollAndCheck(WidgetTester t, int count) async {
+  Future<void> scrollAndCheck(WidgetTester t, List<Paragraph> paras) async {
     var checked = 0;
     for (var step = 0; step < 40; step++) {
       final it = viewportOf(t, 'it'), pt = viewportOf(t, 'pt');
-      final i = holding(rectsOf(t, 'it'), it.top + 32);
-      final p = holding(rectsOf(t, 'pt'), pt.top + 32);
+      final i = holding(rectsOf(t, 'it', paras), it.top + 32);
+      final p = holding(rectsOf(t, 'pt', paras), pt.top + 32);
       if (i != null) {
         expect(counter(t), i, reason: 'counter at step $step');
         checked++;
         if (p != null) expect(p, i, reason: 'the Portuguese half at step $step');
       }
-      if (counter(t) == count - 1 && step > 0) break;
+      if (counter(t) == paras.length - 1 && step > 0) break;
       await t.dragFrom(it.center, const Offset(0, -90));
       await settle(t);
     }
@@ -96,12 +99,11 @@ void main() {
   }
 
   testWidgets('the counter and the Portuguese half follow the Italian paragraph on the reading line', (t) async {
-    final count = await openSplit(t);
-    await scrollAndCheck(t, count);
+    await scrollAndCheck(t, await openSplit(t));
   });
 
   testWidgets('after the text size changes, they still follow it', (t) async {
-    final count = await openSplit(t);
+    final paras = await openSplit(t);
     // Some scrolling first, so the Reader has measured the paragraphs at the old size.
     await t.dragFrom(viewportOf(t, 'it').center, const Offset(0, -200));
     await settle(t);
@@ -109,6 +111,6 @@ void main() {
     await settle(t);
     await t.dragFrom(viewportOf(t, 'it').center, const Offset(0, 400));
     await settle(t);
-    await scrollAndCheck(t, count);
+    await scrollAndCheck(t, paras);
   });
 }

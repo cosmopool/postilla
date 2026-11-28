@@ -69,6 +69,20 @@
 .dic-note { font: var(--type-small); color: var(--color-ink-muted); }
 .dic-source { margin: 0; font: var(--type-meta); color: var(--color-ink-muted); }
 
+/* entry app bar: the search pill fills the title slot (DIC-08) */
+.dic-barsearch { position: relative; width: 100%; min-height: 36px; border: 0; gap: var(--space-2); padding-inline: var(--space-3); text-align: start; }
+.dic-barsearch > svg, .dic-barsearch > [data-lucide] { width: 18px; height: 18px; flex: none; }
+.dic-barsearch > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-small); color: var(--color-ink-faint); }
+.dic-barsearch::after { content: ""; position: absolute; inset: -4px 0; } /* 44px hit area */
+/* search inside an entry (DIC-11): suggestions drop over the entry, under the scrim */
+.dic-under { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dic-sugs { grid-area: 1 / 1; align-self: start; padding: var(--space-1) var(--space-3) var(--space-2); background: var(--color-bg); border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: var(--shadow-2); }
+/* "Voltar à história": 2+ entries in the stack, floats 16px above the bottom edge (DIC-06) */
+.dic-back { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--safe-bottom) + var(--space-4)); z-index: 1; padding-inline: var(--space-5) var(--space-6); box-shadow: var(--shadow-2); }
+.dic-back svg, .dic-back [data-lucide] { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.dic-back ~ .ui-toast { bottom: calc(var(--safe-bottom) + var(--space-4) + var(--space-12) + var(--space-3)); }
+.phone__body:has(.dic-back) .dic-page { padding-bottom: calc(var(--space-12) * 2 + var(--space-4)); }
+
 /* search screen + tab root */
 .dic-searchbar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-3) var(--space-3) var(--gutter); }
 .dic-searchbar > :first-child { flex: 1; }
@@ -149,7 +163,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     </div>
     <p class="book-series">Livro 4 de 5 · Dicionário</p>
     <h1 class="book-title">Dicionário</h1>
-    <p class="book-lede">Uma página inteira para cada palavra: definição em italiano, exemplos, flexão, etimologia e palavras vizinhas. A tradução fica guardada atrás de um toque, como no Leitor.</p>
+    <p class="book-lede">Uma página inteira para cada palavra, aberta com uma pressão longa na história: definição em italiano, exemplos, flexão, etimologia e palavras vizinhas. Dentro do verbete, qualquer palavra abre o seu verbete com um toque. A tradução fica guardada atrás de um toque, como no Leitor.</p>
     <nav class="book-toc" aria-label="Seções">
       <a href="#estrutura">Estrutura</a><a href="#estados">Estados</a><a href="#telas">Telas</a><a href="#finestrino">Verbete interativo</a><a href="#navegacao">Navegação</a><a href="#copia">Conteúdo e cópia</a>
     </nav>
@@ -157,14 +171,6 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
 </header>
 
 <main id="conteudo">
-
-<section class="book-section" aria-label="Aviso de desatualizado">
-  <div class="book-wrap">
-    <div class="book-callout" role="note">
-      <p><strong>Desatualizado.</strong> Os gestos mudaram (<a href="../adr/0006-reader-tap-is-the-sentence.md">ADR 0006</a>): no Leitor o toque marca a frase e a pressão longa abre a palavra; no verbete toda palavra abre o seu verbete, a busca fica no app bar e "Voltar à história" flutua no rodapé. Onde este livro diverge, vale a spec: DIC-06, DIC-08 e DIC-11. O redesenho é a fatia 11 do roadmap.</p>
-    </div>
-  </div>
-</section>
 
 <!-- ================================================================ 01 ESTRUTURA -->
 <section class="book-section" id="estrutura" aria-labelledby="estrutura-h">
@@ -180,7 +186,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
         <h3>O que levamos do Livio</h3>
         <ul>
           <li>Verbete monolíngue, com todas as seções do Wikizionario.</li>
-          <li>Palavras do verbete são links: tocar abre outro verbete.</li>
+          <li>Toda palavra do verbete abre o seu verbete, com toque ou pressão longa. Na prosa ela parece texto, sem sublinhado.</li>
           <li>Histórico e favoritos como listas próprias (aqui, <em>Histórico | Salvas</em>).</li>
           <li>Conjugador completo para verbos e leitura em voz alta.</li>
           <li>Busca com curingas: <code>?</code> para uma letra, <code>*</code> para várias.</li>
@@ -213,17 +219,17 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     <div class="book-feature">
       <div class="dic-specimen" data-render="anatomy"></div>
       <ol class="book-legend">
-        <li><span class="book-pin" aria-hidden="true">A</span><div><strong>Lema</strong><p>Newsreader 44/48, <code>--type-headword</code>. Sempre a forma de dicionário: tocar em “si siede” na história abre <span lang="it">sedersi</span>.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">A</span><div><strong>Lema</strong><p>Newsreader 44/48, <code>--type-headword</code>. Sempre a forma de dicionário: a pressão longa em “si siede” na história abre <span lang="it">sedersi</span>.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">B</span><div><strong>Pronúncia</strong><p>IPA em <code>.ipa</code> (Noto Serif) e sillabazione com a tônica acentuada, separada por filetes. O áudio (<code>volume-2</code>) fica no app bar, ao alcance durante toda a rolagem.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">C</span><div><strong>Classe, gênero, plural</strong><p>Classe em itálico, em tinta suave. O plural (ou o auxiliar, nos verbos) vem em tinta e semibold, porque é o que o aluno procura.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">D</span><div><strong>Glosa em português</strong><p>Oculta por padrão. Uma pílula tracejada com a etiqueta “PT”. Um toque revela, outro esconde. Não fica aberta de um verbete para o outro.</p></div></li>
-        <li><span class="book-pin" aria-hidden="true">E</span><div><strong>Acepções numeradas</strong><p>A numeração é informação: o sentido mais comum vem primeiro. Número em Newsreader, definição em <code>--type-def</code> 17/26.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">E</span><div><strong>Acepções numeradas</strong><p>A numeração é informação: o sentido mais comum vem primeiro. Número em Newsreader, definição em <code>--type-def</code> 17/26. Cada palavra da definição abre o seu verbete, sem parecer link.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">F</span><div><strong>Rótulo de registro ou área</strong><p><span lang="it">estens., fig., colloq., letter., tecn.</span> Pílula de filete, itálico 12px, com <code>&lt;abbr title&gt;</code> para a forma completa.</p></div></li>
-        <li><span class="book-pin" aria-hidden="true">G</span><div><strong>Exemplos</strong><p>Itálico em tinta suave, com filete de 1,5px à esquerda. Até três por acepção.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">G</span><div><strong>Exemplos</strong><p>Itálico em tinta suave, com filete de 1,5px à esquerda. Até três por acepção. As palavras abrem como na definição.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">H</span><div><strong>Nella storia</strong><p>A frase da história onde a palavra apareceu, com o grifo. É o único amarelo da tela. Tocar no cartão volta ao trecho.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">I</span><div><strong>Flexão</strong><p>Tabela compacta: singular e plural nos nomes; nos verbos, conjugação por tempo, com seletor.</p></div></li>
-        <li><span class="book-pin" aria-hidden="true">J</span><div><strong>Etimologia</strong><p>Prosa curta. A palavra-base em italiano vira link; o étimo latino fica em itálico.</p></div></li>
-        <li><span class="book-pin" aria-hidden="true">K</span><div><strong>Sinonimi · Contrari</strong><p>Palavras tocáveis que empilham outro verbete. Notas de uso entre parênteses, em tinta suave.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">J</span><div><strong>Etimologia</strong><p>Prosa curta. Toda palavra italiana abre o seu verbete, sem sublinhado; o étimo latino fica em itálico.</p></div></li>
+        <li><span class="book-pin" aria-hidden="true">K</span><div><strong>Sinonimi · Contrari</strong><p>Palavras sublinhadas (<code>.ui-wordlink</code>) que empilham outro verbete. Notas de uso entre parênteses, em tinta suave.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">L</span><div><strong>Termini correlati</strong><p>Mesma regra, também em Parole derivate, Alterati e Da non confondere con. Palavras salvas ganham o pontilhado neutro, como no Leitor.</p></div></li>
         <li><span class="book-pin" aria-hidden="true">M</span><div><strong>Fonte</strong><p>Atribuição do Wikizionario (CC BY-SA), obrigatória quando o conteúdo vem de lá.</p></div></li>
       </ol>
@@ -237,7 +243,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     <header class="book-section__head">
       <p class="book-kicker">02 · Estados</p>
       <h2 class="book-h2" id="estados-h">Componentes do verbete</h2>
-      <p class="book-note">Tudo aqui é composto com tokens e com os componentes de <code>book.css</code>. Acepção, rótulo, tabela, link de palavra, linha de lista, busca, estado vazio e aviso agora são de <code>book.css</code> (<code>.ui-senses</code>, <code>.ui-reg</code>, <code>.ui-table</code>, <code>.ui-wordlink</code>, <code>.ui-row</code>, <code>.ui-search</code>, <code>.ui-empty</code>, <code>.ui-toast</code>); só a glosa e o cartão “Nella storia” ficam neste livro, com o prefixo <code>dic-</code>. Ordem dos estados: padrão, hover, pressionado, foco, selecionado.</p>
+      <p class="book-note">Tudo aqui é composto com tokens e com os componentes de <code>book.css</code>. Acepção, rótulo, tabela, link de palavra, linha de lista, busca, estado vazio e aviso agora são de <code>book.css</code> (<code>.ui-senses</code>, <code>.ui-reg</code>, <code>.ui-table</code>, <code>.ui-word</code>, <code>.ui-wordlink</code>, <code>.ui-row</code>, <code>.ui-search</code>, <code>.ui-empty</code>, <code>.ui-toast</code>); só a glosa e o cartão “Nella storia” ficam neste livro, com o prefixo <code>dic-</code>. Ordem dos estados: padrão, hover, pressionado, foco, selecionado.</p>
     </header>
 
     <h3 class="book-h3" style="margin-top:0">Bloco do lema</h3>
@@ -276,6 +282,13 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <figure class="book-state"><div class="book-state__stage on-bg"><button class="ui-chip is-focus" type="button" tabindex="-1" aria-pressed="false" lang="it">Imperfetto</button></div><figcaption class="book-state__label"><strong>Foco</strong></figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><button class="ui-chip" type="button" tabindex="-1" aria-pressed="true" lang="it">Presente</button></div><figcaption class="book-state__label"><strong>Selecionado</strong> · tinta, nunca amarelo</figcaption></figure>
       <figure class="book-state book-state--span"><div class="book-state__stage on-bg"><div class="book-state__fill" style="max-width:400px;justify-self:center" data-render="conj-static"></div></div><figcaption class="book-state__label"><strong>Tabela</strong> · <span lang="it">persona | forma</span>, um tempo por vez; pronome reflexivo em tinta suave, forma alternativa abaixo, a linha da história em surface</figcaption></figure>
+    </div>
+
+    <h3 class="book-h3">Palavra na definição, no exemplo e na etimologia</h3>
+    <div class="book-states" lang="it">
+      <figure class="book-state"><div class="book-state__stage on-bg"><p class="ui-sense__def" style="margin:0;font:var(--type-def)"><span class="ui-word">Piccola</span> <span class="ui-word">finestra</span>, <span class="ui-word">in</span> <span class="ui-word">particolare</span> <span class="ui-word">quella</span> <span class="ui-word">di</span> <span class="ui-word">un</span> <span class="ui-word">veicolo</span>.</p></div><figcaption class="book-state__label" lang="pt-BR"><strong>Padrão</strong> · texto corrido, sem sublinhado, como no Leitor</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><p class="ui-sense__def" style="margin:0;font:var(--type-def)"><span class="ui-word">Piccola</span> <span class="ui-word is-active">finestra</span>, <span class="ui-word">in</span> <span class="ui-word">particolare</span> <span class="ui-word">quella</span> <span class="ui-word">di</span> <span class="ui-word">un</span> <span class="ui-word">veicolo</span>.</p></div><figcaption class="book-state__label" lang="pt-BR"><strong>Pressionado</strong> · caixa <code>--color-word-hover-bg</code> e toque háptico; ao soltar, empilha <span lang="it">finestra</span></figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><p class="ui-sense__def" style="margin:0;font:var(--type-def)"><span class="ui-word">Piccola</span> <span class="ui-word">finestra</span>, <span class="ui-word is-active">in particolare</span> <span class="ui-word">quella</span> <span class="ui-word">di</span> <span class="ui-word">un</span> <span class="ui-word">veicolo</span>.</p></div><figcaption class="book-state__label" lang="pt-BR"><strong>Arrastando</strong> · pressão longa + arrasto seleciona a expressão, que abre ao soltar (DIC-07)</figcaption></figure>
     </div>
 
     <h3 class="book-h3">Palavra relacionada</h3>
@@ -320,7 +333,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="search-x" aria-hidden="true"></i></span><p class="ui-empty__title">Nenhum verbete para “finestrinno”</p><p class="ui-empty__text">Confira a grafia. Plurais e formas conjugadas também funcionam.</p></div></div><figcaption class="book-state__label"><strong>Não encontrada</strong> · com sugestão abaixo</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact" role="status"><span class="ui-empty__icon"><i data-lucide="loader" aria-hidden="true"></i></span><p class="ui-empty__title">Preparando o dicionário</p><p class="ui-empty__text">Acontece só na primeira abertura.</p></div></div><figcaption class="book-state__label"><strong>Preparando</strong> · primeira abertura (OFF-11)</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="hard-drive" aria-hidden="true"></i></span><p class="ui-empty__title">Falta espaço no aparelho</p><p class="ui-empty__text">O dicionário precisa de 90 MB livres. Libere espaço e toque em Tentar de novo.</p><button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" tabindex="-1">Tentar de novo</button></div></div><figcaption class="book-state__label"><strong>Sem espaço</strong> · diz quanto falta (OFF-12)</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="bookmark" aria-hidden="true"></i></span><p class="ui-empty__title">Nenhuma palavra salva ainda</p><p class="ui-empty__text">Toque numa palavra da história e use o marcador do verbete.</p></div></div><figcaption class="book-state__label"><strong>Salvas vazia</strong></figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="ui-empty ui-empty--compact"><span class="ui-empty__icon"><i data-lucide="bookmark" aria-hidden="true"></i></span><p class="ui-empty__title">Nenhuma palavra salva ainda</p><p class="ui-empty__text">Segure uma palavra da história e use o marcador do verbete.</p></div></div><figcaption class="book-state__label"><strong>Salvas vazia</strong></figcaption></figure>
     </div>
   </div>
 </section>
@@ -330,8 +343,8 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
   <div class="book-wrap">
     <header class="book-section__head">
       <p class="book-kicker">03 · Telas</p>
-      <h2 class="book-h2" id="telas-h">Do toque na história ao verbete</h2>
-      <p class="book-note">Aberto do Leitor, o verbete é uma página empilhada, sem barra de abas, com voltar, áudio, marcador e mais opções. Aberto pela aba, ele mora dentro do Dicionário. Os dois primeiros telefones e o de <span lang="it">sedersi</span> funcionam: revele a glosa, salve a palavra, troque o tempo verbal, role.</p>
+      <h2 class="book-h2" id="telas-h">Da pressão longa na história ao verbete</h2>
+      <p class="book-note">Aberto do Leitor com uma pressão longa na palavra, o verbete é uma página empilhada, sem barra de abas, com voltar, a pílula de busca, áudio, marcador e mais opções. Aberto pela aba, ele mora dentro do Dicionário. Os dois primeiros telefones e o de <span lang="it">sedersi</span> funcionam: revele a glosa, salve a palavra, toque numa palavra da definição, troque o tempo verbal, role.</p>
     </header>
 
     <div class="book-screens">
@@ -369,7 +382,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
           <div class="phone__body" data-screen="entry-scrolled"></div>
           <div class="phone__home" aria-hidden="true"></div>
         </div></div>
-        <figcaption class="phone__caption"><strong>Verbete</strong> · rolado: o lema sobe para o app bar</figcaption>
+        <figcaption class="phone__caption"><strong>Verbete</strong> · rolado: o app bar não muda, só ganha o filete</figcaption>
       </figure>
 
       <figure class="phone" id="sedersi" aria-label="Verbete sedersi com a conjugação">
@@ -379,6 +392,24 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
           <div class="phone__home" aria-hidden="true"></div>
         </div></div>
         <figcaption class="phone__caption"><strong>Verbo</strong> · <span lang="it">sedersi</span>, conjugação por tempo (interativo)</figcaption>
+      </figure>
+
+      <figure class="phone" id="tela-pilha" aria-label="Verbete finestrino aberto de uma palavra do verbete sedersi, com o botão Voltar à história">
+        <div class="phone__device"><div class="phone__screen">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body" data-screen="entry-stack"></div>
+          <div class="phone__home" aria-hidden="true"></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Pilha com 2 verbetes</strong> · <span lang="it">sedersi</span> › <span lang="it">finestrino</span>, “Voltar à história” no rodapé</figcaption>
+      </figure>
+
+      <figure class="phone" id="tela-busca-verbete" aria-label="Busca dentro do verbete, com sugestões por cima do verbete">
+        <div class="phone__device"><div class="phone__screen">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body" data-screen="entry-search"></div>
+          <div class="phone__home" aria-hidden="true"></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Busca no verbete</strong> · a pílula vira o campo; sugestões por cima do verbete</figcaption>
       </figure>
 
       <figure class="phone" aria-label="Aba Dicionário com histórico e palavras salvas">
@@ -419,13 +450,13 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     <header class="book-section__head">
       <p class="book-kicker">04 · Especificação</p>
       <h2 class="book-h2" id="navegacao-h">Uma pilha de verbetes, sempre com volta</h2>
-      <p class="book-note">O dicionário é uma página inteira, nunca um modal ou uma folha. Cada toque numa palavra relacionada empilha um verbete novo. Voltar desempilha um por vez, e o último passo devolve a história exatamente onde estava.</p>
+      <p class="book-note">O dicionário é uma página inteira, nunca um modal ou uma folha. Cada toque numa palavra do verbete empilha um verbete novo. Voltar desempilha um por vez, e o último passo devolve a história exatamente onde estava.</p>
     </header>
 
     <ol class="dic-flow">
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span aria-current="true">Leitor ¶1</span></li></ul>
-        <p>Toque em <span lang="it">finestrino</span>. O Leitor grava história, parágrafo e deslocamento da rolagem, e a palavra recebe o grifo.</p>
+        <p>Pressão longa em <span lang="it">finestrino</span> (300 ms por padrão; o toque marca a frase). O Leitor grava história, parágrafo e deslocamento da rolagem, e a palavra recebe o grifo.</p>
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span>Leitor</span></li><li><span aria-current="true" lang="it">finestrino</span></li></ul>
@@ -433,11 +464,11 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span>Leitor</span></li><li><span lang="it">finestrino</span></li><li><span aria-current="true" lang="it">finestra</span></li></ul>
-        <p>Toque em <span lang="it">finestra</span> (Termini correlati ou Etimologia). Outro push. O voltar passa a dizer “Voltar a <span lang="it">finestrino</span>”, e cada verbete guarda a própria rolagem.</p>
+        <p>Toque em <span lang="it">finestra</span> (na definição, na Etimologia ou em Termini correlati). Outro push. O voltar passa a dizer “Voltar a <span lang="it">finestrino</span>”, cada verbete guarda a própria rolagem e o botão “↩ Voltar à história” aparece no rodapé.</p>
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span>Leitor</span></li><li><span aria-current="true" lang="it">finestrino</span></li></ul>
-        <p>Chevron, gesto de borda ou botão voltar do sistema: desempilha um. O verbete reaparece no ponto em que foi deixado.</p>
+        <p>Chevron, gesto de borda ou botão voltar do sistema: desempilha um. O verbete reaparece no ponto em que foi deixado. Com um verbete só, o botão do rodapé some.</p>
       </li>
       <li class="dic-step">
         <ul class="dic-stack" aria-label="Pilha"><li><span aria-current="true">Leitor ¶1</span></li></ul>
@@ -447,12 +478,14 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
 
     <h3 class="book-h3">Atalhos e regras</h3>
     <dl class="book-spec">
-      <dt>Voltar direto</dt><dd>Com dois ou mais verbetes na pilha, “Mais opções” mostra “Voltar à história”, que desempilha tudo de uma vez. O cartão “Nella storia” faz o mesmo e posiciona o parágrafo no topo.</dd>
+      <dt>Voltar à história</dt><dd>Com dois ou mais verbetes na pilha, um botão primário em pílula (tinta, <code>.ui-btn--primary</code>) com o ícone <code>undo-2</code> e o texto “Voltar à história” flutua a 16px da borda de baixo (<a href="#tela-pilha">telefone</a>). Ele desempilha tudo de uma vez e devolve o Leitor no mesmo ponto. Não leva o título da história. Com um verbete só, ele não aparece: o chevron já volta à história. O cartão “Nella storia” também desempilha tudo e posiciona o parágrafo no topo.</dd>
       <dt>Rótulo do voltar</dt><dd>Nome da tela anterior no <code>aria-label</code>: “Voltar à história”, “Voltar a finestrino”, “Voltar ao Dicionário”. O app bar não mostra texto, só o chevron.</dd>
-      <dt>Título</dt><dd>Vazio no topo. Quando o lema sai da tela, ele sobe para o app bar e a barra ganha <code>.is-scrolled</code>.</dd>
-      <dt>App bar</dt><dd>Voltar + <code>volume-2</code>, marcador e <code>ellipsis</code>: três ações à direita, o máximo do app bar compacto (<code>components-shared.md</code>). O áudio fica ao alcance durante toda a rolagem.</dd>
+      <dt>App bar</dt><dd>Voltar · pílula de busca “Buscar” (aparência de <code>.ui-search</code>, 36px de altura) ocupando o espaço do título · <code>volume-2</code>, marcador e <code>ellipsis</code>: três ações à direita, o máximo do app bar compacto (<code>components-shared.md</code>). O lema não sobe para o app bar ao rolar; a barra só ganha o filete <code>.is-scrolled</code>. O áudio fica ao alcance durante toda a rolagem. “Mais opções” tem Copiar, Compartilhar e Fonte.</dd>
+      <dt>Busca no verbete</dt><dd>Tocar na pílula troca o app bar pelo campo, com “Cancelar” (<a href="#tela-busca-verbete">telefone</a>). As sugestões descem por cima do verbete, num painel em <code>--color-bg</code> com os cantos de baixo arredondados, sobre o scrim. Escolher uma empilha o verbete dela na mesma pilha. Cancelar fecha a camada e deixa o verbete onde estava. Busca com curingas e “Você quis dizer”, como na aba (DIC-11).</dd>
+      <dt>Palavras do verbete</dt><dd>Toda palavra de Significati, dos exemplos e da Etimologia que leva a um lema abre o verbete dele, com toque ou pressão longa (AJU-09); pressão longa arrastando seleciona uma expressão, que abre ao soltar. Na prosa, as palavras parecem texto, como no Leitor, sem sublinhado; só as de Sinonimi, Contrari, Parole derivate, Termini correlati, Alterati e Da non confondere con mantêm o sublinhado de <code>.ui-wordlink</code>. A palavra pressionada ganha o fundo <code>--color-word-hover-bg</code> e um toque háptico. Forma que leva a mais de um lema empilha a página de escolha do LEI-02, com a palavra tocada como título (não a forma da história); palavra sem verbete mostra “Sem verbete no dicionário”. Um toque que para uma rolagem inercial só para a rolagem. O étimo latino não abre.</dd>
+      <dt>Leitor de tela</dt><dd>No verbete, as palavras da prosa não são anunciadas como links. Cada parágrafo de Significati, dos exemplos e da Etimologia oferece uma ação personalizada “Abrir verbete: <span lang="it">finestra</span>” por palavra (ACE-03).</dd>
       <dt>Pela aba</dt><dd>Busca ou toque numa linha empilha o verbete dentro da aba Dicionário. A barra de abas fica, e o traço amarelo da aba passa a ser o único amarelo: o cartão “Nella storia” perde o grifo e a ocorrência ganha só o sublinhado em tinta. Tocar de novo na aba ativa volta à raiz.</dd>
-      <dt id="expressao">Expressão</dt><dd>Pressão longa numa palavra da história, arrastando, seleciona uma expressão (<span lang="it">a un certo punto</span>). Ela abre como qualquer verbete, em página inteira empilhada: a expressão inteira é o lema (pode quebrar em duas linhas), a classe é a da locução (<span lang="it"><em>locuzione avverbiale</em></span>), sem sillabazione nem flexão, e “Nella storia” grifa a expressão toda. Expressão sem verbete próprio empilha a mesma página de escolha do toque numa forma ambígua (LEI-02), com uma linha para cada palavra da seleção que tem verbete. O marcador salva a expressão como uma entrada só em Salvas; nenhum gesto na história salva.</dd>
+      <dt id="expressao">Expressão</dt><dd>Pressão longa numa palavra da história, arrastando, seleciona uma expressão (<span lang="it">a un certo punto</span>). Ela abre como qualquer verbete, em página inteira empilhada: a expressão inteira é o lema (pode quebrar em duas linhas), a classe é a da locução (<span lang="it"><em>locuzione avverbiale</em></span>), sem sillabazione nem flexão, e “Nella storia” grifa a expressão toda. No verbete, a mesma pressão longa arrastada vale nas palavras da prosa (DIC-07). Expressão sem verbete próprio empilha a mesma página de escolha de uma forma ambígua (LEI-02), encabeçada pela seleção, com uma linha para cada palavra da seleção que tem verbete. O marcador salva a expressão como uma entrada só em Salvas; nenhum gesto na história salva.</dd>
       <dt>Revisão</dt><dd>A raiz do Dicionário não tem o cartão “Revisão de hoje”: ele mora na raiz da 4ª aba, Revisão (NAV-01, <a href="book-revisao.html">book-revisao</a>). A raiz fica com busca e <em>Histórico | Salvas</em>. O verbete aberto durante uma sessão de Revisão ou Treino entra no Histórico com a origem “Revisão” no lugar do nome da história (SAL-01).</dd>
       <dt>Pilha</dt><dd>Até 20 verbetes. Acima disso, o mais antigo sai; o Leitor nunca sai.</dd>
       <dt>Movimento</dt><dd>Push e pop com <code>--dur-base</code>. Com movimento reduzido, a troca é instantânea, sem deslocamento.</dd>
@@ -525,6 +558,8 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
             <tr><td>Salvar</td><td>Salva em Dicionário › Salvas</td></tr>
             <tr><td>Remover</td><td>Removida das Salvas</td></tr>
             <tr><td>Busca</td><td>Buscar em italiano</td></tr>
+            <tr><td>Busca no verbete</td><td>Buscar · Cancelar</td></tr>
+            <tr><td>Sem verbete</td><td>Sem verbete no dicionário</td></tr>
             <tr><td>Sem resultado</td><td>Nenhum verbete para “finestrinno”</td></tr>
             <tr><td>Primeira abertura</td><td>Preparando o dicionário</td></tr>
             <tr><td>Sem espaço</td><td>Falta espaço no aparelho. O dicionário precisa de 90 MB livres.</td></tr>
@@ -637,6 +672,13 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
   const pinF = (on) => on ? (l, cls = '') => `<span class="book-pin dic-at${cls}" aria-hidden="true">${l}</span>` : () => '';
   const gloss = (pt, open) => `<button class="dic-gloss" type="button" lang="pt-BR" aria-pressed="${open}" data-gloss="${pt}"><span class="dic-gloss__tag" aria-hidden="true">PT</span><span class="dic-gloss__text">${open ? `<span class="visually-hidden">Tradução: </span>${pt}` : 'Mostrar tradução'}</span></button>`;
   const rel = (w, saved) => `<a class="ui-wordlink${saved ? ' is-saved' : ''}" href="#navegacao" data-msg="“${w}” abre por cima deste verbete. Voltar retorna aqui."><span>${w}</span></a>`;
+  /* prose words (Significati, examples, Etimologia): plain text that opens its lemma on tap (DIC-06) */
+  const LEMMA = { piccola: 'piccolo', quella: 'quello', al: 'a', dal: 'da', una: 'uno', lascia: 'lasciare', siede: 'sedersi', appoggiando: 'appoggiare', 'l’indirizzo': 'indirizzo', 'un’altra': 'altro' };
+  const W = (text) => text.split(/(\s+)/).map(t => {
+    const m = t.match(/^([«"(]*)(.*?)([.,:;!?»")]*)$/);
+    if (/^\s*$/.test(t) || !m[2]) return t;
+    return `${m[1]}<span class="ui-word" data-open="${LEMMA[m[2].toLowerCase()] || m[2].toLowerCase()}">${m[2]}</span>${m[3]}`;
+  }).join('');
   const source = `<p class="dic-source" lang="pt-BR">Fonte: <span lang="it">Wikizionario</span> · CC BY-SA</p>`;
   const ctx = (quote, extra = '') => `<a class="dic-ctx" href="#navegacao" data-msg="Volta à história, com o ¶1 no topo da tela.">
       <p class="dic-ctx__quote">${quote}</p>${extra}
@@ -663,10 +705,10 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <section class="ui-block ui-block--first dic-part">${P('E', ' dic-at--first')}
         <h4 class="ui-label">Significati</h4>
         <ol class="ui-senses" role="list">
-          <li class="ui-sense"><p class="ui-sense__def">Piccola finestra, in particolare quella di un veicolo (treno, automobile, aereo).</p>
-            <ul class="ui-examples" role="list"><li class="ui-example dic-part">${P('G', ' dic-at--ex')}Si siede vicino al finestrino.</li><li class="ui-example">Abbassare il finestrino.</li></ul></li>
-          <li class="ui-sense">${P('F')}<p class="ui-sense__def"><abbr class="ui-reg" title="per estensione">estens.</abbr> Apertura trasparente in una busta, che lascia vedere l’indirizzo.</p>
-            <ul class="ui-examples" role="list"><li class="ui-example">Una busta con il finestrino.</li></ul></li>
+          <li class="ui-sense"><p class="ui-sense__def">${W('Piccola finestra, in particolare quella di un veicolo (treno, automobile, aereo).')}</p>
+            <ul class="ui-examples" role="list"><li class="ui-example dic-part">${P('G', ' dic-at--ex')}${W('Si siede vicino al finestrino.')}</li><li class="ui-example">${W('Abbassare il finestrino.')}</li></ul></li>
+          <li class="ui-sense">${P('F')}<p class="ui-sense__def"><abbr class="ui-reg" title="per estensione">estens.</abbr> ${W('Apertura trasparente in una busta, che lascia vedere l’indirizzo.')}</p>
+            <ul class="ui-examples" role="list"><li class="ui-example">${W('Una busta con il finestrino.')}</li></ul></li>
         </ol>
       </section>
       <section class="ui-block dic-part" data-anchor="storia">${P('H', ' dic-at--block')}
@@ -679,7 +721,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       </section>
       <section class="ui-block dic-part">${P('J', ' dic-at--block')}
         <h4 class="ui-label">Etimologia</h4>
-        <p>Diminutivo di <a class="ui-wordlink ui-wordlink--inline" href="#navegacao" data-msg="“finestra” abre por cima deste verbete. Voltar retorna aqui."><span>finestra</span></a>, dal latino <i lang="la">fenestra</i>.</p>
+        <p>${W('Diminutivo di finestra, dal latino')} <i lang="la">fenestra</i>.</p>
       </section>
       <section class="ui-block dic-part">${P('K', ' dic-at--block')}
         <h4 class="ui-label">Sinonimi</h4>
@@ -699,7 +741,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       <div>${gloss('sentar-se', false)}</div>
       <section class="ui-block ui-block--first">
         <h4 class="ui-label">Significati</h4>
-        <ol class="ui-senses" role="list"><li class="ui-sense"><p class="ui-sense__def">Mettersi a sedere, appoggiando il corpo su una sedia o un’altra superficie.</p><ul class="ui-examples" role="list"><li class="ui-example">Si siede vicino al finestrino.</li></ul></li></ol>
+        <ol class="ui-senses" role="list"><li class="ui-sense"><p class="ui-sense__def">${W('Mettersi a sedere, appoggiando il corpo su una sedia o un’altra superficie.')}</p><ul class="ui-examples" role="list"><li class="ui-example">${W('Si siede vicino al finestrino.')}</li></ul></li></ol>
       </section>
       <section class="ui-block" data-anchor="storia">
         <h4 class="ui-label">Nella storia</h4>
@@ -716,7 +758,7 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       </section>
       <section class="ui-block">
         <h4 class="ui-label">Etimologia</h4>
-        <p>Dal latino <i lang="la">sedēre</i>.</p>
+        <p>${W('Dal latino')} <i lang="la">sedēre</i>.</p>
       </section>
       <section class="ui-block">
         <h4 class="ui-label">Contrari</h4>
@@ -735,17 +777,18 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
   }
 
   const appbarEntry = (o) => `
-    <div class="ui-appbar${o.scrolled ? ' is-scrolled' : ''}" data-appbar>
-      <button class="ui-iconbtn" type="button" aria-label="Voltar à história" data-msg="Volta ao Leitor, no mesmo ponto da leitura.">${ic('chevron-left')}</button>
-      <p class="ui-appbar__title" lang="it" data-title>${o.scrolled ? o.word : ''}</p>
+    <div class="ui-appbar" data-appbar>
+      <button class="ui-iconbtn" type="button" aria-label="${o.back || 'Voltar à história'}" data-msg="${o.backMsg || 'Volta ao Leitor, no mesmo ponto da leitura.'}">${ic('chevron-left')}</button>
+      <button class="ui-search ui-search--link dic-barsearch" type="button" data-msg="Vira o campo de busca, com as sugestões por cima do verbete.">${ic('search')}<span>Buscar</span></button>
       <div class="ui-appbar__actions">
         <button class="ui-iconbtn" type="button" aria-label="Ouvir pronúncia" data-msg="Lê “${o.word}” em voz alta.">${ic('volume-2')}</button>
         <button class="ui-iconbtn ui-iconbtn--bookmark" type="button" aria-label="Salvar palavra" aria-pressed="${!!o.saved}" data-bookmark>${ic('bookmark')}</button>
-        <button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: copiar, compartilhar, voltar à história, fonte.">${ic('ellipsis')}</button>
+        <button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: copiar, compartilhar, fonte.">${ic('ellipsis')}</button>
       </div>
     </div>`;
   const live = (inner, start) => `<div class="phone__scroll"><div class="ui-scroll" data-live${start ? ` data-start="${start}"` : ''} tabindex="0" role="region" aria-label="Conteúdo do verbete"><div class="dic-page">${inner}</div></div></div>`;
   const toastEl = `<p class="ui-toast" role="status" lang="pt-BR"></p>`;
+  const backToStory = (n) => `<button class="ui-btn ui-btn--primary dic-back" type="button" data-msg="Desempilha os ${n} verbetes e volta ao Leitor, no mesmo ponto da leitura.">${ic('undo-2')}Voltar à história</button>`;
   const tabbar = `<nav class="ui-tabbar" aria-label="Principal">
       <a class="ui-tab" href="#telas">${ic('library-big')}Biblioteca</a>
       <a class="ui-tab" href="#telas" aria-current="page">${ic('book-a')}Dicionário</a>
@@ -768,8 +811,26 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
     'entry-hidden': () => appbarEntry({ word: 'finestrino' }) + live(finestrino({ uid: 'fa' })) + toastEl,
     'entry-dark':   () => appbarEntry({ word: 'finestrino' }) + live(finestrino({ uid: 'fd' })) + toastEl,
     'entry-open':   () => appbarEntry({ word: 'finestrino', saved: true }) + live(finestrino({ uid: 'fo', gloss: true })) + toastEl,
-    'entry-scrolled': () => appbarEntry({ word: 'finestrino', scrolled: true }) + live(finestrino({ uid: 'fs' }), 'flessione') + toastEl,
-    'verb': () => appbarEntry({ word: 'sedersi', scrolled: true }) + live(sedersi({ uid: 'sv' }), 'storia') + toastEl,
+    'entry-scrolled': () => appbarEntry({ word: 'finestrino' }) + live(finestrino({ uid: 'fs' }), 'flessione') + toastEl,
+    'verb': () => appbarEntry({ word: 'sedersi' }) + live(sedersi({ uid: 'sv' }), 'storia') + toastEl,
+    'entry-stack': () => appbarEntry({ word: 'finestrino', back: 'Voltar a sedersi', backMsg: 'Desempilha um: volta a “sedersi”, na rolagem em que ficou.' }) + live(finestrino({ uid: 'fk' })) + backToStory(2) + toastEl,
+    'entry-search': () => `
+      <div class="dic-searchbar">
+        <div class="ui-search is-focus">${ic('search')}<span class="ui-search__value" lang="it">fines<span class="ui-search__caret" aria-hidden="true"></span></span><button class="ui-iconbtn ui-search__clear" type="button" aria-label="Limpar busca" data-msg="Limpa o campo.">${ic('x')}</button></div>
+        <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-msg="Fecha a busca; o verbete fica onde estava.">Cancelar</button>
+      </div>
+      <div class="dic-under">
+        ${live(sedersi({ uid: 'sq' }))}
+        <div class="ui-overlay"><div class="ui-scrim"></div>
+          <ul class="ui-list dic-sugs" role="list" aria-label="Sugestões">
+            ${row('finestra', 'sostantivo femminile', false, { icon: 'search', typed: 'fines', msg: 'Empilha “finestra” por cima de “sedersi”.', noMark: true, compact: true })}
+            ${row('finestrella', 'sostantivo femminile', false, { icon: 'search', typed: 'fines', msg: 'Empilha “finestrella” por cima de “sedersi”.', noMark: true, compact: true })}
+            ${row('finestrino', 'no seu histórico', false, { icon: 'history', typed: 'fines', msg: 'Empilha “finestrino” por cima de “sedersi”.', noMark: true, compact: true })}
+            ${row('finestrone', 'sostantivo maschile', false, { icon: 'search', typed: 'fines', msg: 'Empilha “finestrone” por cima de “sedersi”.', noMark: true, compact: true })}
+          </ul>
+        </div>
+      </div>
+      ${toastEl}`,
     'root': () => `
       <div class="ui-appbar ui-appbar--large"><p class="ui-appbar__title">Dicionário</p><div class="ui-appbar__actions"><button class="ui-iconbtn" type="button" aria-label="Mais opções" data-msg="Mais opções: limpar histórico (pede confirmação). Em Salvas: ordenar.">${ic('ellipsis')}</button></div></div>
       <div class="phone__scroll">
@@ -893,24 +954,27 @@ kbd.dic-k { display: inline-grid; place-items: center; min-width: var(--space-6)
       body.querySelectorAll('[data-list]').forEach(l => { l.hidden = l.dataset.list !== seg.dataset.seg; });
       return;
     }
+    const ow = e.target.closest('[data-open]');
+    if (ow && ow.closest('.phone')) { toast(ow, `“${ow.dataset.open}” abre por cima deste verbete. Voltar retorna aqui.`); return; }
     const m = e.target.closest('[data-msg]');
     if (m && m.closest('.phone')) { e.preventDefault(); toast(m, m.dataset.msg); }
   });
 
-  /* scroll-linked title + initial scroll positions */
+  /* pressed prose word gets the press highlight */
+  document.addEventListener('pointerdown', (e) => {
+    const w = e.target.closest('[data-open]'); if (!w) return;
+    w.classList.add('is-active');
+    const off = () => w.classList.remove('is-active');
+    window.addEventListener('pointerup', off, { once: true });
+    window.addEventListener('pointercancel', off, { once: true });
+  });
+
+  /* app bar hairline on scroll (the headword never moves into the bar) + initial scroll positions */
   const lives = [...document.querySelectorAll('[data-live]')];
   function setup(sc) {
-    const body = sc.closest('.phone__body');
-    const bar = body.querySelector('[data-appbar]');
-    const hw = sc.querySelector('.ui-headword');
-    if (!bar || !hw) return;
-    const title = bar.querySelector('[data-title]');
-    const word = hw.textContent;
-    const update = () => {
-      const past = hw.getBoundingClientRect().bottom <= sc.getBoundingClientRect().top + 4;
-      bar.classList.toggle('is-scrolled', sc.scrollTop > 0);
-      title.textContent = past ? word : '';
-    };
+    const bar = sc.closest('.phone__body').querySelector('[data-appbar]');
+    if (!bar) return;
+    const update = () => bar.classList.toggle('is-scrolled', sc.scrollTop > 0);
     sc.addEventListener('scroll', update, { passive: true });
     sc._update = update;
   }

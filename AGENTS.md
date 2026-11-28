@@ -52,6 +52,7 @@ Each kind of fact has one home. A fact that would appear in two places is writte
 - A small decision becomes the spec's text; there are no decision tables.
 - Every code change ends with its docs, in the same commit, without being asked: the spec ids it touches, `docs/architecture/`, the design (`components-shared.md` and every book that draws the screen, redrawn, not just annotated), `docs/roadmap.md`, `GLOSSARY.md` and `docs/open.md`. The work is not done until the docs match the code.
 - An outdated notice in a book is only for a spec change made with no code yet; it names the ids and goes away with the code change that redraws the book.
+- A mock or prototype is scaffolding: once the UI it chose is implemented, everything it decided moves into `components-shared.md` and the books, and then every mock and prototype for that decision, the chosen one included, is deleted in the same change.
 - Formats owned by another repository (`postilla-backend`, `postilla-content`) are documented there; this repo documents only what it requires from them (`docs/architecture/pipeline.md`).
 
 ## Testing

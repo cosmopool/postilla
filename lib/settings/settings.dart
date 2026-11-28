@@ -23,6 +23,8 @@ class Settings {
     this.glossIt = false,
     this.split = 50,
     this.hints = const {},
+    this.tapWord = false,
+    this.longPressMs = 300,
   });
 
   final int textSize; // 0…4 (LEI-08)
@@ -31,6 +33,10 @@ class Settings {
   final bool navIt, uiIt, dictIt, glossIt; // Immersion (AJU-02)
   final int split; // 50 or 65 (TRA-02)
   final Set<String> hints; // first-use hints already seen (LEI-11)
+  final bool tapWord;
+  final int longPressMs;
+
+  static const longPressSteps = [200, 300, 400, 500, 600];
 
   Settings copyWith({
     int? textSize,
@@ -42,6 +48,8 @@ class Settings {
     bool? glossIt,
     int? split,
     Set<String>? hints,
+    bool? tapWord,
+    int? longPressMs,
   }) => Settings(
     textSize: textSize ?? this.textSize,
     leading: leading ?? this.leading,
@@ -52,6 +60,8 @@ class Settings {
     glossIt: glossIt ?? this.glossIt,
     split: split ?? this.split,
     hints: hints ?? this.hints,
+    tapWord: tapWord ?? this.tapWord,
+    longPressMs: longPressMs ?? this.longPressMs,
   );
 
   int get italianAreas => [navIt, uiIt, dictIt, glossIt].where((x) => x).length;
@@ -59,6 +69,8 @@ class Settings {
   static Settings fromStore(Map<String, Object?> m) {
     final r = (m['reading'] as Map?) ?? const {};
     final i = (m['immersion'] as Map?) ?? const {};
+    final g = (m['gestures'] as Map?) ?? const {};
+    final lp = g['longPressMs'] as int?;
     return Settings(
       textSize: (r['size'] as int?) ?? 1,
       leading: (r['leading'] as int?) ?? 1,
@@ -69,6 +81,8 @@ class Settings {
       glossIt: (i['gloss'] as bool?) ?? false,
       split: (m['split'] as int?) == 65 ? 65 : 50,
       hints: {for (final h in (m['hints'] as List?) ?? const []) h as String},
+      tapWord: g['tap'] == 'word',
+      longPressMs: longPressSteps.contains(lp) ? lp! : 300,
     );
   }
 }
@@ -133,6 +147,12 @@ void setImmersion({bool? navIt, bool? uiIt, bool? dictIt, bool? glossIt}) {
 void setSplit(int ratio) {
   applySettings(settings.value.copyWith(split: ratio));
   dbSettingSet('split', ratio);
+}
+
+void setGestures({bool? tapWord, int? longPressMs}) {
+  final s = settings.value.copyWith(tapWord: tapWord, longPressMs: longPressMs);
+  applySettings(s);
+  dbSettingSet('gestures', {'tap': s.tapWord ? 'word' : 'sentence', 'longPressMs': s.longPressMs});
 }
 
 void markHintSeen(String hint) {
@@ -370,8 +390,62 @@ class _ReadingPage extends StatelessWidget {
   const _ReadingPage();
   @override
   Widget build(BuildContext context) {
-    watchSettings(context);
-    return _Page(title: nav.reading, child: const ReadingControls());
+    final s = watchSettings(context);
+    final t = context.tk;
+    Widget field(String label, String hint, Widget control, {Widget? below}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: T.small.copyWith(color: t.inkMuted)),
+        const SizedBox(height: 8),
+        control,
+        ?below,
+        const SizedBox(height: 8),
+        Text(hint, style: T.meta.copyWith(color: t.inkMuted)),
+      ],
+    );
+    return _Page(
+      title: nav.reading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ReadingControls(),
+          const SizedBox(height: 28),
+          field(
+            ui.tapOnText,
+            s.tapWord ? ui.tapWordHint : ui.tapSentenceHint,
+            Segmented(
+              label: ui.tapOnText,
+              options: [ui.tapSentence, ui.tapWord],
+              selected: s.tapWord ? 1 : 0,
+              onSelect: (i) => setGestures(tapWord: i == 1),
+            ),
+          ),
+          const SizedBox(height: 20),
+          field(
+            ui.longPress,
+            ui.longPressHint,
+            Segmented(
+              label: ui.longPress,
+              options: [for (final ms in Settings.longPressSteps) ui.milliseconds(ms)],
+              selected: Settings.longPressSteps.indexOf(s.longPressMs),
+              onSelect: (i) => setGestures(longPressMs: Settings.longPressSteps[i]),
+            ),
+            below: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(ui.faster, style: T.meta.copyWith(color: t.inkMuted)),
+                    Text(ui.slower, style: T.meta.copyWith(color: t.inkMuted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

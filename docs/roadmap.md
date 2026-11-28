@@ -153,13 +153,13 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | Id | Status | Notes |
 |---|---|---|
 | LEI-01 | done | The dock has the transport once the narration is ready, then the translation button, which shrinks to fit at large text sizes (narration slice). |
-| LEI-02..04 | partial | Long press opens the word, tap marks the sentence (ADR 0006): slice 11. |
-| LEI-05 | partial | During playback a tap outside a word jumps to that sentence (narration slice); no double-tap guard yet. Tap = sentence in every state: slice 11. |
+| LEI-02..04 | done | Long press opens the word, tap marks the sentence (ADR 0006, slice 11). LEI-11's hint still says "Toque numa palavra" ([open](open.md) #61). |
+| LEI-05 | partial | During playback a tap outside a word jumps to that sentence (narration slice); no double-tap guard yet. Tap = sentence in every state, a tap that stops a fling only stops it (slice 11). |
 | LEI-06 | done | |
 | LEI-08 | done | |
 | LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). |
 | LEI-14 | done | `dbNarration` returns the file or downloads it in the background, checked by size and sha256; the transport and the colophon's narration line appear only then; seeded stories have theirs (narration slice). |
-| LEI-15 | partial | Narration time line; opening an entry by long press: slice 11. `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, a word tap pauses, leaving stops, the background pauses (narration slice). Seen on the iOS Simulator (iPhone 17, iOS 26.5): the transport appears, Play marks and follows the sentences; not yet heard on an Android phone. |
+| LEI-15 | done | Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, a word tap pauses, leaving stops, the background pauses (narration slice). Seen on the iOS Simulator (iPhone 17, iOS 26.5): the transport appears, Play marks and follows the sentences; not yet heard on an Android phone. |
 | LEI-16 | done | |
 
 #### Reader with translation
@@ -167,7 +167,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | Id | Status | Notes |
 |---|---|---|
 | TRA-01..03, TRA-05 | done | |
-| TRA-04, TRA-06 | partial | Tap marks the pair, long press opens the word (ADR 0006): slice 11. |
+| TRA-04, TRA-06 | done | Tap marks the pair, long press opens the word (ADR 0006, slice 11). |
 | TRA-07 | partial | Not resynced on a text size change or rotation. |
 | TRA-08 | done | Pairs come from the target and native `.tilla`, dropped when they don't line up (sync slice). |
 | TRA-09 | done | |
@@ -178,14 +178,14 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | Id | Status | Notes |
 |---|---|---|
 | DIC-01..05, DIC-07, DIC-09, DIC-10 | done | |
-| DIC-06, DIC-08, DIC-11 | partial | Every entry word opens its entry, search pill, "Voltar à história" button: slice 11. |
+| DIC-06, DIC-08, DIC-11 | done | Every word of definitions, examples and etymology opens its entry; search pill with suggestions over the entry; "Voltar à história" with 2+ entries (slice 11). |
 
 #### Settings
 
 | Id | Status | Notes |
 |---|---|---|
 | AJU-01..04 | done | |
-| AJU-09 | not started | Slice 11. |
+| AJU-09 | done | Settings › Reading (slice 11). |
 | AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice). |
 
 #### Accessibility
@@ -194,7 +194,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 |---|---|---|
 | ACE-01 | done | |
 | ACE-02 | done | A pushed page's focus starts on its back button (the shared header's, `autofocus`); a tapped control takes focus first, so going back returns it there; keyboard reading moves focus into the Reader (focus slice). Checked with Flutter's focus in tests; what VoiceOver and TalkBack do with it isn't checked on a device. |
-| ACE-03 | partial | Not checked on a device. "Marcar frase" rotor action and entry word actions: slice 11. |
+| ACE-03 | partial | "Marcar frase" and "Abrir verbete" custom actions (slice 11); not checked with VoiceOver or TalkBack on a device. |
 | ACE-04..06 | done | |
 
 #### Architecture
@@ -273,7 +273,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 8. **Leftovers.** TRA-07 resync on size change and rotation; LEI-05 double-tap guard; ARQ-62 `form_norm` fallback with the backend's normalization table; ARQ-47 typed paragraph index and offsets; ARQ-90 one database per test; ARQ-33 where the language pair lives (decide); ARQ-08 move the dictionary docs to `postilla-content`; BIB-01 long kicker check.
 9. **Reader scroll cost.** ARQ-51, ARQ-52, ACE-03. Scrolling repainted the whole story's text every frame (no repaint boundary inside `SingleChildScrollView`), and the Portuguese paragraph with the marked sentence laid its text out twice on every paint; both fixed 2026-11-27 in `lib/reader/paragraph.dart` and checked in a profile build on a device (paint 4.6 ms, raster 5.1 ms on a janky frame). A focus or narrated-sentence change now rebuilds only the paragraphs whose marks changed (each paragraph's widget is reused while what it was built from is equal), and `ParagraphColors ==` compares all nine colors; still to check in a profile build. A profile recording on Android with a password manager's accessibility service on (which turns on Flutter's semantics) then showed semantics at 10–18 ms on 104 of 105 scroll frames: every paragraph built new word labels on each pass, and since `LocaleStringAttribute` has no `==` every word node counted as changed and the whole story went to the platform again each frame; the paragraph's label and its word configurations are now built once per text. The next recording (with Enhance Tracing on, which inflates it) left two spikes worth fixing: opening the translation laid out every Portuguese paragraph mid-animation (13.7 ms), and each half's scroll repainted its title page and end card. The Portuguese half is now built and laid out with the story, offstage while closed, and each half's scroll content is one repaint layer; a later recording showed the translation's open and close animations rebuilding the whole page on every frame (`_open`'s listener called `setState`; the divider's drag and snap did too), so the split's heights now follow the animation and the ratio through an `AnimatedBuilder` and the page rebuilds only when the animation starts and ends; all of it then checked in a profile build (2026-11-27: UI p50 1.7 ms, p90 3.3 ms, 24 of 1,401 frames over 8.3 ms). What remained was semantics while scrolling (5–9 ms a frame): Flutter marks every node under a scroll view for rebuild on each scroll, so each paragraph assembled its words again; each paragraph now hands back the same word nodes until its next layout (`test/reader_test.dart` checks each word's node against its painted rect after a scroll, a text size change and a narrower screen), still to check in a profile build. Each paragraph node was still resent to the platform on every scroll frame, so the cost grew with the story's length; the owner chose a lazy paragraph list (2026-11-27), which reverses ARQ-52's laid-out column: each half now measures every paragraph's height on open and builds only those near the screen, so layout, paint and semantics depend on the screen. Traced 2026-11-27 on a Galaxy S20 FE (120 Hz, Bitwarden's accessibility service on), profile build, no DevTools tracing, "L'ultimo autobus", against the build before it: scrolling UI p50/p90 6.3/9.0 ms → 3.3/4.3 ms and 36 of 237 frames over 8.3 ms → 0; scrolling with the translation open 32 of 188 → 0; opening and closing the translation 109 of 130 → 0 of 238; semantics while scrolling 5.8 → 2.4 ms. Narration with the translation open then spiked to 19 ms when a jump built new paragraphs (7.5 ms of it their text layout), so each paragraph now takes the painter that measured it: worst narration frame 12.3 ms, layout about 2 ms. Left: narration's mark changes still cost 9–12 ms in about one frame per sentence with the translation open (page rebuild, both halves' reveal, semantics of newly built paragraphs); one-off raster spikes on first use (glyph atlas growth, 19 ms; GPU program link, 26 ms, on a phone where Impeller fell back from Vulkan to OpenGL ES) and the first layout of the reading font (17.5 ms); the page's other widgets (bar, title page, end card, dock) still rebuild on each change; the Library under the Reader was seen rebuilding (6 `StoryCard` builds) while a story was open.
 10. **Narration across Readers.** LEI-10, LEI-15. Done 2026-11-27 (`c02780a` and the next commit). The story "Próxima história" opens did not play: `pushReplacement` disposes the Reader it replaces after the next one loaded its narration, and the platform has one player and one event listener. Its `stop` unloaded the next story's file, and cancelling its event stream removed the next Reader's listener too, so the transport never showed Pause and the mark stopped following. The `Narration` that loaded last owns the player and the one event subscription; only the owner stops them, and the next owner's `listen` cancels the old subscription before opening its own. `test/narration_test.dart`'s fake player keeps the native rules (one player, `stop` unloads it, a cancelled stream drops the sink); its tests open a story from "Próxima história" and one after going back to the Library, on the seed alone. Found along the way and fixed in the commit after: opening or closing the translation cleared the narration's mark until the next sentence, on any story (`_toggleTranslation` cleared `_actP`/`_actS` but kept `_cur`); it now clears only a tapped sentence.
-11. **Gestures, entry and narration time line.** LEI-02, LEI-03, LEI-05, LEI-15, TRA-04, TRA-06, DIC-06, DIC-08, DIC-11, AJU-09, ACE-03; [ADR 0006](adr/0006-reader-tap-is-the-sentence.md). Tap = sentence and long press = word in the Reader; every word of the entry opens its entry; search pill in the entry app bar with suggestions over the entry; "↩ Voltar à história" at the bottom with 2+ entries; "Toque no texto" and long-press duration in Settings › Reading; narration time line on the dock. Then redraw book-leitor, book-leitor-traducao and book-dicionario, which carry an outdated notice until then. Throwaway prototype: `docs/research/prototype-gestos-busca.html`, `docs/research/voltar-historia/`.
+11. **Gestures, entry and narration time line.** Done in the app 2026-11-28, seen on the iOS Simulator; the book redraw is still to do. LEI-02, LEI-03, LEI-05, LEI-15, TRA-04, TRA-06, DIC-06, DIC-08, DIC-11, AJU-09, ACE-03; [ADR 0006](adr/0006-reader-tap-is-the-sentence.md). Tap = sentence and long press = word in the Reader; every word of the entry opens its entry; search pill in the entry app bar with suggestions over the entry; "↩ Voltar à história" at the bottom with 2+ entries; "Toque no texto" and long-press duration in Settings › Reading; narration time line on the dock. Then redraw book-leitor, book-leitor-traducao and book-dicionario, which carry an outdated notice until then. Throwaway prototype: `docs/research/prototype-gestos-busca.html`, `docs/research/voltar-historia/`.
 12. **Settings book.** A design book for Settings, which has none: Idiomas first, with the two rows and the AJU-08 note; Reading; Immersion without onboarding (AJU-03); Review with the three AJU-07 items; Data with Export and Import (AJU-05); About with the en.wiktionary credits and the app's colophon (AJU-04, OFF-13).
 13. **Review book.** Redesign `book-revisao.html` after the Review and Practice rethink; until then it carries an outdated notice.
 

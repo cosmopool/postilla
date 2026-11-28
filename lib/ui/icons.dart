@@ -40,7 +40,8 @@ enum Glyphs {
     'M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
   ]),
   skipBack(['M19 20L9 12L19 4Z', 'M5 19V5']),
-  rotateCcw(['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5']);
+  rotateCcw(['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5']),
+  undo2(['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11']);
 
   const Glyphs(this.paths, [this.circles = const []]);
   final List<String> paths;

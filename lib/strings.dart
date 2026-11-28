@@ -87,6 +87,19 @@ abstract class UiStrings {
   String get compact;
   String get standard;
   String get loose;
+  String get tapOnText;
+  String get tapSentence;
+  String get tapWord;
+  String get tapSentenceHint;
+  String get tapWordHint;
+  String get longPress;
+  String get longPressHint;
+  String get faster;
+  String get slower;
+  String milliseconds(int ms);
+  String get markSentence;
+  String get search;
+  String get openEntry;
   String get theme;
   String get light;
   String get dark;
@@ -282,6 +295,32 @@ class UiPortuguese implements UiStrings {
   String get standard => 'Padrão';
   @override
   String get loose => 'Ampla';
+  @override
+  String get tapOnText => 'Toque no texto';
+  @override
+  String get tapSentence => 'Frase';
+  @override
+  String get tapWord => 'Palavra';
+  @override
+  String get tapSentenceHint => 'Tocar marca a frase e leva a narração até ela. Segure uma palavra para abrir o verbete; segure e arraste para uma expressão.';
+  @override
+  String get tapWordHint => 'Tocar abre o verbete da palavra. Segure para marcar a frase e levar a narração até ela; segure e arraste para uma expressão.';
+  @override
+  String get longPress => 'Pressão longa';
+  @override
+  String get longPressHint => 'Quanto tempo segurar até a palavra ser selecionada, no Leitor e no verbete.';
+  @override
+  String get faster => 'Mais rápida';
+  @override
+  String get slower => 'Mais lenta';
+  @override
+  String milliseconds(int ms) => '$ms ms';
+  @override
+  String get markSentence => 'Marcar frase';
+  @override
+  String get search => 'Buscar';
+  @override
+  String get openEntry => 'Abrir verbete';
   @override
   String get theme => 'Tema';
   @override
@@ -621,6 +660,32 @@ class UiItalian implements UiStrings {
   String get standard => 'Normale';
   @override
   String get loose => 'Ampia';
+  @override
+  String get tapOnText => 'Tocco sul testo';
+  @override
+  String get tapSentence => 'Frase';
+  @override
+  String get tapWord => 'Parola';
+  @override
+  String get tapSentenceHint => 'Toccare segna la frase e porta la narrazione lì. Tieni premuta una parola per aprire la voce; tieni premuto e trascina per un\'espressione.';
+  @override
+  String get tapWordHint => 'Toccare apre la voce della parola. Tieni premuto per segnare la frase e portarci la narrazione; tieni premuto e trascina per un\'espressione.';
+  @override
+  String get longPress => 'Pressione prolungata';
+  @override
+  String get longPressHint => 'Quanto tenere premuto prima che la parola venga selezionata, nel lettore e nella voce.';
+  @override
+  String get faster => 'Più rapida';
+  @override
+  String get slower => 'Più lenta';
+  @override
+  String milliseconds(int ms) => '$ms ms';
+  @override
+  String get markSentence => 'Segna la frase';
+  @override
+  String get search => 'Cerca';
+  @override
+  String get openEntry => 'Apri la voce';
   @override
   String get theme => 'Tema';
   @override

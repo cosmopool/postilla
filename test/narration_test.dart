@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
@@ -16,6 +17,7 @@ import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
+import 'package:postilla/ui/widgets.dart' show ListRow;
 
 import 'app_test.dart' show settle;
 import 'content.dart';
@@ -264,7 +266,7 @@ void main() {
     s.dispose();
   });
 
-  testWidgets('a tap on a word pauses and opens the entry; leaving the Reader stops playback', (t) async {
+  testWidgets('a long press on a word pauses and opens the entry; leaving the Reader stops playback', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);
     await t.tap(label('Ouvir narração a partir daqui'));
@@ -273,7 +275,7 @@ void main() {
 
     final para = find.byType(ParagraphText).first;
     final box = t.renderObject<RenderParagraphBox>(para);
-    await t.tapAt(t.getTopLeft(para) + box.wordRect(0).center);
+    await t.longPressAt(t.getTopLeft(para) + box.wordRect(0).center);
     await settle(t);
     expect(player.calls, contains('pause'));
 
@@ -385,7 +387,7 @@ void main() {
     expect(marked(t, paras, order), m, reason: 'opening the translation keeps the mark');
     await heardIsMarked(t, player, paras, 1000);
 
-    // A tap on a word highlights it, pauses and opens the entry.
+    // A long press on a word highlights it, pauses and opens the entry.
     // The first Italian word a finger can reach, past the title page.
     await t.dragFrom(const Offset(200, 300), const Offset(0, -300));
     await settle(t);
@@ -404,12 +406,12 @@ void main() {
       }
     }
     expect(para, isNotNull, reason: 'an Italian word on screen');
-    await t.tapAt(at);
+    await t.longPressAt(at);
     await t.pump();
-    expect(t.widget<ParagraphText>(para!).marks.selStart, word, reason: 'the tapped word is highlighted');
+    expect(t.widget<ParagraphText>(para!).marks.selStart, word, reason: 'the pressed word is highlighted');
     await settle(t);
     expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget, reason: 'the entry opens');
-    expect(player.playing, isFalse, reason: 'a tap on a word pauses the narration');
+    expect(player.playing, isFalse, reason: 'opening a word pauses the narration');
     s.dispose();
   });
 
@@ -437,6 +439,132 @@ void main() {
     expect(story.id, third.id);
     expectFresh(t, player);
     await expectPlays(t, player, story, paras);
+    s.dispose();
+  });
+
+  // Gestures (LEI-02, LEI-03, LEI-05, AJU-09, DIC-06, DIC-08, DIC-11; ADR 0006).
+
+  Offset sentenceWord(WidgetTester t, Paragraph p, int sentence) {
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == p.it);
+    final box = t.renderObject<RenderParagraphBox>(para);
+    return t.getTopLeft(para) + box.wordRect(p.words.indexWhere((x) => x.start >= p.itSents[sentence].start)).center;
+  }
+
+  Offset namedWord(WidgetTester t, Paragraph p, String word) {
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == p.it);
+    final box = t.renderObject<RenderParagraphBox>(para);
+    return t.getTopLeft(para) + box.wordRect(p.words.indexWhere((x) => p.it.substring(x.start, x.end) == word)).center;
+  }
+
+  testWidgets('a tap marks the sentence and never opens the entry; a second tap unmarks it; Play starts from the marked one', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    await t.tapAt(sentenceWord(t, paras[0], 1));
+    await settle(t);
+    expect(marks(t).first, 1);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+    expect(player.calls, isNot(contains('play')));
+
+    await t.tapAt(sentenceWord(t, paras[0], 1));
+    await settle(t);
+    expect(marks(t).first, -1);
+
+    await t.tapAt(sentenceWord(t, paras[0], 2));
+    await settle(t);
+    await t.tap(label('Continuar narração'));
+    await settle(t);
+    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[2].$1}', 'play']));
+    s.dispose();
+  });
+
+  testWidgets('while it plays, a tap on a sentence moves the sound to its start', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    await t.tapAt(sentenceWord(t, paras[0], 2));
+    await settle(t);
+    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[2].$1}', 'play']));
+    expect(player.playing, isTrue);
+    expect(marks(t).first, 2);
+    s.dispose();
+  });
+
+  testWidgets('the narration line shows from the first Play and follows the sound', (t) async {
+    final s = t.ensureSemantics();
+    await openTreno(t);
+    final line = find.descendant(of: find.byType(ReaderPage), matching: find.byType(FractionallySizedBox));
+    expect(line, findsNothing);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    player.at(41924 ~/ 2);
+    await heard(t);
+    expect(t.widget<FractionallySizedBox>(line).widthFactor, closeTo(0.5, 0.01));
+    s.dispose();
+  });
+
+  testWidgets('with "Toque no texto" = Palavra, a tap opens the word and a long press marks the sentence', (t) async {
+    await t.runAsync(() async => setGestures(tapWord: true));
+    final paras = await openTreno(t);
+    await t.longPressAt(sentenceWord(t, paras[0], 1));
+    await settle(t);
+    expect(marks(t).first, 1);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+    await t.tapAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget);
+  });
+
+  /// A definition word of the top entry that has an entry itself, and where it is on screen.
+  Future<(String, Offset)> definitionWord(WidgetTester t) async {
+    final prose = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Prose');
+    for (final e in find.descendant(of: prose, matching: find.byType(RichText)).evaluate()) {
+      final rp = e.renderObject! as RenderParagraph;
+      final text = rp.text.toPlainText();
+      for (final m in RegExp(r"\p{L}{4,}", unicode: true).allMatches(text)) {
+        final refs = (await t.runAsync(() => dbLemmas(m[0]!)))!;
+        if (refs.length != 1) continue;
+        final box = rp.getBoxesForSelection(TextSelection(baseOffset: m.start, extentOffset: m.end)).first.toRect();
+        return (m[0]!, rp.localToGlobal(box.center));
+      }
+    }
+    return ('', Offset.zero);
+  }
+
+  testWidgets('in an entry a tap on a definition word stacks its entry; "Voltar à história" shows from two entries and goes back', (t) async {
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    expect(find.byType(EntryPage), findsOneWidget);
+    expect(find.text(ui.backToStory), findsNothing);
+
+    final (word, at) = await definitionWord(t);
+    expect(word, isNotEmpty, reason: 'a definition word with one entry');
+    await t.tapAt(at);
+    await settle(t);
+    expect(find.byType(EntryPage, skipOffstage: false), findsNWidgets(2));
+    expect(find.text(ui.backToStory), findsOneWidget);
+
+    await t.tap(find.text(ui.backToStory));
+    await settle(t);
+    expect(find.byType(EntryPage, skipOffstage: false), findsNothing);
+    expect(find.byType(ReaderPage), findsOneWidget);
+  });
+
+  testWidgets('the entry search opens over the entry, and a suggestion stacks its entry', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await t.tap(label(ui.searchItalian));
+    await settle(t);
+    await t.enterText(find.byType(TextField).last, 'finestrino');
+    await settle(t);
+    await t.tap(find.descendant(of: find.byType(ListRow), matching: find.text('finestrino')).first);
+    await settle(t);
+    expect(find.byType(EntryPage, skipOffstage: false), findsNWidgets(2));
+    expect(find.text('finestrino'), findsWidgets);
+    expect(find.text(ui.backToStory), findsOneWidget);
     s.dispose();
   });
 }

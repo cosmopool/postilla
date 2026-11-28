@@ -77,7 +77,7 @@ void main() {
     expect(find.text('FAMÍLIA · COZINHA · FAMÍLIA · +1'), findsOneWidget);
   });
 
-  testWidgets('Leitor: tocar numa palavra abre o verbete do lema, com "Na história"', (t) async {
+  testWidgets('Leitor: segurar uma palavra abre o verbete do lema, com "Na história" (LEI-02)', (t) async {
     t.view.physicalSize = const Size(402 * 3, 874 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -89,7 +89,7 @@ void main() {
     await settle(t);
     expect(find.byType(ReaderPage), findsOneWidget);
 
-    // Toca no centro da palavra "serrande" (parágrafo 2) pelo RenderBox.
+    // Segura o centro da palavra "serrande" (parágrafo 2) pelo RenderBox.
     final words = (await t.runAsync(() async {
       final stories = await dbStories();
       return dbParagraphs(stories.firstWhere((s) => s.title == 'Il treno per Bologna').id);
@@ -101,7 +101,7 @@ void main() {
     final box = t.renderObject<RenderParagraphBox>(para);
     final i = words[1].words.indexWhere((w) => words[1].it.substring(w.start, w.end) == 'serrande');
     final center = box.wordRect(i).center;
-    await t.tapAt(t.getTopLeft(para) + center);
+    await t.longPressAt(t.getTopLeft(para) + center);
     await settle(t);
 
     expect(find.byType(EntryPage), findsOneWidget);

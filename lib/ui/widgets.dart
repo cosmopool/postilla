@@ -591,8 +591,10 @@ class CompactBar extends StatelessWidget {
     this.scrolled = false,
     this.actions = const [],
     this.italianTitle = false,
+    this.center,
   });
   final String? backLabel;
+  final Widget? center;
   final String title;
   final bool titleVisible;
   final bool scrolled;
@@ -620,7 +622,7 @@ class CompactBar extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Expanded(
-            child: AnimatedOpacity(
+            child: center ?? AnimatedOpacity(
               opacity: titleVisible ? 1 : 0,
               duration: Motion.of(context, Motion.fast),
               child: Text(

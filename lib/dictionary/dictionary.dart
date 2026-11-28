@@ -2,7 +2,11 @@
 // tab root with search (DIC-10, DIC-11) and "Did you mean".
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../db/db.dart';
 import '../main.dart' show AppTab, tabReselected;
@@ -43,6 +47,8 @@ Future<void> openLookup(
   required String backLabel,
   StoryContext? story,
   bool root = false,
+  bool fromStory = false,
+  String? form,
 }) async {
   final navigator = Navigator.of(context, rootNavigator: root);
   if (refs.isEmpty) {
@@ -50,19 +56,19 @@ Future<void> openLookup(
     return;
   }
   if (refs.length == 1) {
-    await pushEntry(navigator, refs.first, backLabel: backLabel, story: story);
+    await pushEntry(navigator, refs.first, backLabel: backLabel, story: story, fromStory: fromStory);
     return;
   }
-  await navigator.push(PushRoute(ChoicePage(refs: refs, backLabel: backLabel, story: story)));
+  await navigator.push(PushRoute(ChoicePage(refs: refs, backLabel: backLabel, story: story, fromStory: fromStory, form: form)));
 }
 
-Future<void> pushEntry(NavigatorState navigator, EntryRef ref, {required String backLabel, StoryContext? story}) async {
+Future<void> pushEntry(NavigatorState navigator, EntryRef ref, {required String backLabel, StoryContext? story, bool fromStory = false}) async {
   final stack = _stacks[navigator] ??= [];
   if (stack.length >= maxEntries) {
     final oldest = stack.removeAt(0);
     if (oldest.isActive) navigator.removeRoute(oldest);
   }
-  final route = PushRoute<void>(EntryPage(ref: ref, backLabel: backLabel, story: story));
+  final route = PushRoute<void>(EntryPage(ref: ref, backLabel: backLabel, story: story, fromStory: fromStory || story != null));
   stack.add(route);
   await navigator.push(route);
   stack.remove(route);
@@ -71,17 +77,19 @@ Future<void> pushEntry(NavigatorState navigator, EntryRef ref, {required String 
 // ---------------------------------------------------------------- lemma choice
 
 class ChoicePage extends StatelessWidget {
-  const ChoicePage({super.key, required this.refs, required this.backLabel, this.story});
+  const ChoicePage({super.key, required this.refs, required this.backLabel, this.story, this.fromStory = false, this.form});
   final List<EntryRef> refs;
   final String backLabel;
   final StoryContext? story;
+  final bool fromStory;
+  final String? form;
 
   @override
   Widget build(BuildContext context) {
     watchSettings(context);
     final t = context.tk;
     // From a story (LEI-02): the tapped form as heading and how many words it leads to.
-    final form = story?.form ?? '';
+    final form = this.form ?? story?.form ?? '';
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -118,7 +126,7 @@ class ChoicePage extends StatelessWidget {
                         style: T.body.copyWith(color: t.ink),
                         locale: const Locale('it'),
                       ),
-                      onTap: () => pushEntry(Navigator.of(context), r, backLabel: ui.backTo(ui.chooseEntry), story: story),
+                      onTap: () => pushEntry(Navigator.of(context), r, backLabel: ui.backTo(ui.chooseEntry), story: story, fromStory: fromStory),
                     ),
                 ],
               ),
@@ -133,10 +141,11 @@ class ChoicePage extends StatelessWidget {
 // ---------------------------------------------------------------- entry
 
 class EntryPage extends StatefulWidget {
-  const EntryPage({super.key, required this.ref, required this.backLabel, this.story});
+  const EntryPage({super.key, required this.ref, required this.backLabel, this.story, this.fromStory = false});
   final EntryRef ref;
   final String backLabel;
   final StoryContext? story;
+  final bool fromStory;
 
   @override
   State<EntryPage> createState() => _EntryPageState();
@@ -152,8 +161,14 @@ class _EntryPageState extends State<EntryPage> {
   bool _gloss = false; // always closed on open (DIC-03)
   int _tense = 1;
   final _scroll = ScrollController();
-  final _headKey = GlobalKey();
-  bool _scrolled = false, _titleOn = false;
+  bool _scrolled = false;
+  bool _searching = false;
+  final _query = TextEditingController();
+  final _queryFocus = FocusNode();
+  List<SearchHit> _hits = const [];
+  List<EntryRef> _guess = const [];
+  String _searched = '';
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -167,22 +182,69 @@ class _EntryPageState extends State<EntryPage> {
       });
     });
     _scroll.addListener(() {
-      final head = _headKey.currentContext?.findRenderObject() as RenderBox?;
-      final titleOn = head != null && _scroll.offset > head.size.height + 8;
       final scrolled = _scroll.offset > 0;
-      if (titleOn != _titleOn || scrolled != _scrolled) {
-        setState(() {
-          _titleOn = titleOn;
-          _scrolled = scrolled;
-        });
-      }
+      if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
     });
+    _query.addListener(_queryChanged);
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _scroll.dispose();
+    _query.dispose();
+    _queryFocus.dispose();
     super.dispose();
+  }
+
+  bool get _fromStory => widget.fromStory || widget.story != null;
+
+  void _startSearch() {
+    setState(() => _searching = true);
+    _queryFocus.requestFocus();
+  }
+
+  void _endSearch() {
+    _debounce?.cancel();
+    _query.clear();
+    _queryFocus.unfocus();
+    setState(() {
+      _searching = false;
+      _hits = const [];
+      _guess = const [];
+      _searched = '';
+    });
+  }
+
+  void _queryChanged() {
+    _debounce?.cancel();
+    final q = _query.text;
+    _debounce = Timer(const Duration(milliseconds: 60), () async {
+      if (q.trim().isEmpty) {
+        if (mounted) {
+          setState(() {
+            _hits = const [];
+            _guess = const [];
+            _searched = '';
+          });
+        }
+        return;
+      }
+      final hits = await dbSearch(q);
+      final guess = hits.isEmpty ? await dbDidYouMean(q) : const <EntryRef>[];
+      if (!mounted || q != _query.text) return;
+      setState(() {
+        _hits = hits;
+        _guess = guess;
+        _searched = q.trim();
+      });
+    });
+  }
+
+  void _pick(EntryRef r) {
+    final navigator = Navigator.of(context);
+    _endSearch();
+    pushEntry(navigator, r, backLabel: ui.backTo(_e.word), fromStory: _fromStory);
   }
 
   /// Tense the story's form appears in, to open the Conjugation on it (DIC-05).
@@ -222,15 +284,6 @@ class _EntryPageState extends State<EntryPage> {
                   copyText(context, _e.word);
                 },
               ),
-              if (widget.story != null)
-                ListRow(
-                  title: ui.backToStory,
-                  compact: true,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _toStory();
-                  },
-                ),
               ListRow(
                 title: ui.source,
                 meta:
@@ -248,44 +301,131 @@ class _EntryPageState extends State<EntryPage> {
   /// Goes straight back to the story: pops every entry and choice from the stack.
   void _toStory() => Navigator.of(context).popUntil((r) => r is! PushRoute || r.settings.name == 'reader');
 
-  void _open(String word) async {
-    final refs = await dbLemmas(word);
+  Future<void> _open(String word) async {
+    var refs = await dbLemmas(word);
+    if (refs.isEmpty && word.contains(' ')) {
+      final all = <EntryRef>[];
+      for (final w in word.split(' ')) {
+        for (final r in await dbLemmas(w)) {
+          if (!all.contains(r)) all.add(r);
+        }
+      }
+      refs = all;
+    }
     if (!mounted) return;
-    openLookup(context, refs: refs, backLabel: ui.backTo(_e.word), story: widget.story);
+    await openLookup(context, refs: refs, backLabel: ui.backTo(_e.word), story: widget.story, fromStory: _fromStory, form: word);
   }
 
   @override
   Widget build(BuildContext context) {
     final s = watchSettings(context);
     final t = context.tk;
+    final toStory = _fromStory && (_stacks[Navigator.of(context)]?.length ?? 0) >= 2;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            CompactBar(
-              backLabel: widget.backLabel,
-              title: _e.word,
-              titleVisible: _titleOn,
-              scrolled: _scrolled,
-              actions: [IconBtn(Glyphs.ellipsis, label: ui.moreOptions, onTap: _loaded && !_e.isNil ? _more : null)],
-            ),
+            if (_searching)
+              Container(
+                height: 56,
+                padding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
+                color: t.bg,
+                child: Row(
+                  children: [
+                    Expanded(child: SearchField(controller: _query, focusNode: _queryFocus, hint: ui.searchItalian, italian: true)),
+                    const SizedBox(width: 4),
+                    Btn(ui.cancel, kind: BtnKind.ghost, small: true, onTap: _endSearch),
+                  ],
+                ),
+              )
+            else
+              CompactBar(
+                backLabel: widget.backLabel,
+                scrolled: _scrolled,
+                center: _SearchPill(onTap: _startSearch),
+                actions: [IconBtn(Glyphs.ellipsis, label: ui.moreOptions, onTap: _loaded && !_e.isNil ? _more : null)],
+              ),
             Expanded(
-              child: !_loaded
-                  ? const SizedBox()
-                  : _e.isNil
-                  ? EmptyState(glyph: Glyphs.searchX, title: ui.noEntry)
-                  : Semantics(
-                      label: 'Conteúdo do verbete',
-                      child: ListView(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
-                        children: _sections(t, s),
-                      ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: !_loaded
+                        ? const SizedBox()
+                        : _e.isNil
+                        ? EmptyState(glyph: Glyphs.searchX, title: ui.noEntry)
+                        : Semantics(
+                            label: 'Conteúdo do verbete',
+                            child: ListView(
+                              controller: _scroll,
+                              padding: EdgeInsets.fromLTRB(20, 8, 20, toStory ? 104 : 48),
+                              children: _sections(t, s),
+                            ),
+                          ),
+                  ),
+                  if (toStory && !_searching)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 16,
+                      child: Center(child: Btn(ui.backToStory, glyph: Glyphs.undo2, onTap: _toStory)),
                     ),
+                  if (_searching) Positioned.fill(child: _suggestions(t)),
+                ],
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _suggestions(Tokens t) {
+    final q = normalize(_query.text.trim());
+    Widget row(EntryRef r, Glyphs g) => ListRow(
+      title: r.lemma,
+      meta: r.meta,
+      compact: true,
+      glyph: g,
+      titleWidget: Text(r.lemma, style: T.body.copyWith(color: t.ink), locale: const Locale('it')),
+      onTap: () => _pick(r),
+    );
+    final rows = <Widget>[
+      if (q.isNotEmpty && _hits.isEmpty && _searched.isNotEmpty) ...[
+        EmptyState(glyph: Glyphs.searchX, title: ui.noEntryFor(_searched), text: ui.checkSpelling),
+        if (_guess.isNotEmpty) ...[SectionHeader(ui.didYouMean), for (final r in _guess) row(r, Glyphs.search)],
+      ],
+      for (final h in _hits.take(8)) row(h.ref, Glyphs.search),
+    ];
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            onTap: _endSearch,
+            child: ColoredBox(color: t.scrim),
+          ),
+        ),
+        if (rows.isNotEmpty)
+          Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+              decoration: BoxDecoration(
+                color: t.bg,
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+              ),
+              child: Semantics(
+                label: ui.suggestions,
+                container: true,
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  children: rows,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -315,7 +455,6 @@ class _EntryPageState extends State<EntryPage> {
     final plural = e.flex.where((f) => f.tags == 'plurale').map((f) => f.form).toList();
     out.add(
       KeyedSubtree(
-        key: _headKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -452,7 +591,7 @@ class _EntryPageState extends State<EntryPage> {
 
     // 6. Etimologia
     if (e.etym.isNotEmpty) {
-      section(dict.etymology, [Text(e.etym, style: T.def.copyWith(color: t.ink), locale: it)]);
+      section(dict.etymology, [_prose(e.etym, T.def.copyWith(color: t.ink))]);
     }
 
     // 7. Words that lead to another entry (DIC-06)
@@ -481,14 +620,18 @@ class _EntryPageState extends State<EntryPage> {
     return out;
   }
 
+  Widget _prose(String text, TextStyle style) => _Prose(text: text, style: style, scroll: _scroll, onOpen: _open);
+
   Widget _sense(Tokens t, Sense s) {
-    const it = Locale('it');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
+        _Prose(
+          text: s.gloss,
+          style: T.def.copyWith(color: t.ink),
+          scroll: _scroll,
+          onOpen: _open,
+          lead: [
               for (final l in s.labels)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
@@ -505,11 +648,7 @@ class _EntryPageState extends State<EntryPage> {
                     ),
                   ),
                 ),
-              TextSpan(text: s.gloss),
-            ],
-          ),
-          style: T.def.copyWith(color: t.ink),
-          locale: it,
+          ],
         ),
         if (s.examples.isNotEmpty)
           Container(
@@ -524,11 +663,7 @@ class _EntryPageState extends State<EntryPage> {
                 for (final x in s.examples.take(3))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      x,
-                      style: T.def.copyWith(color: t.inkMuted, fontStyle: FontStyle.italic),
-                      locale: it,
-                    ),
+                    child: _prose(x, T.def.copyWith(color: t.inkMuted, fontStyle: FontStyle.italic)),
                   ),
               ],
             ),
@@ -897,6 +1032,162 @@ class _WordLink extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tk;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Pressable(
+        onTap: onTap,
+        color: t.surface2,
+        hoverColor: t.surface2,
+        pressedColor: t.ruleStrong,
+        semanticLabel: ui.searchItalian,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: ExcludeSemantics(child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Glyph(Glyphs.search, size: 18, color: t.inkMuted),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(ui.search, style: T.small.copyWith(color: t.inkFaint), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ],
+          )),
+        ),
+      ),
+    );
+  }
+}
+
+final _wordRe = RegExp(r"\p{L}+(?:['’]\p{L}+)?", unicode: true);
+
+class _Prose extends StatefulWidget {
+  const _Prose({required this.text, required this.style, required this.scroll, required this.onOpen, this.lead = const []});
+  final String text;
+  final TextStyle style;
+  final ScrollController scroll;
+  final Future<void> Function(String) onOpen;
+  final List<InlineSpan> lead;
+
+  @override
+  State<_Prose> createState() => _ProseState();
+}
+
+class _ProseState extends State<_Prose> {
+  final _key = GlobalKey();
+  late List<RegExpMatch> _words = _wordRe.allMatches(widget.text).toList();
+  int _selS = -1, _selE = -1, _anchor = -1, _pressed = -1;
+  bool _moving = false;
+
+  @override
+  void didUpdateWidget(_Prose old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _words = _wordRe.allMatches(widget.text).toList();
+  }
+
+  int _wordAt(Offset local) {
+    final rp = _key.currentContext?.findRenderObject();
+    if (rp is! RenderParagraph) return -1;
+    final i = rp.getPositionForOffset(local).offset - widget.lead.length;
+    for (var w = 0; w < _words.length; w++) {
+      if (i >= _words[w].start && i <= _words[w].end) return w;
+    }
+    return -1;
+  }
+
+  Future<void> _openRange(int a, int b) async {
+    setState(() {
+      _selS = a;
+      _selE = b;
+      _pressed = -1;
+    });
+    await widget.onOpen(widget.text.substring(_words[a].start, _words[b].end));
+    if (mounted) setState(() => _selS = _selE = -1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tk;
+    final text = widget.text;
+    TextSpan seg(int a, int b, [TextStyle? st]) => TextSpan(text: text.substring(a, b), style: st);
+    final (a, b, mark) = _selS >= 0
+        ? (_words[_selS].start, _words[_selE].end, TextStyle(backgroundColor: t.wordSelectedBg, decoration: TextDecoration.underline, decorationColor: t.wordSelectedLine, decorationThickness: 2))
+        : _pressed >= 0
+        ? (_words[_pressed].start, _words[_pressed].end, TextStyle(backgroundColor: t.wordHoverBg))
+        : (0, 0, null);
+    final unique = {for (final m in _words) m[0]!};
+    return Semantics(
+      customSemanticsActions: {
+        for (final w in unique) CustomSemanticsAction(label: '${ui.openEntry}: $w'): () => widget.onOpen(w),
+      },
+      child: RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        gestures: {
+          TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(TapGestureRecognizer.new, (r) {
+            r.onTapDown = (d) {
+              _moving = widget.scroll.hasClients && widget.scroll.position.isScrollingNotifier.value;
+              if (_moving) return;
+              setState(() => _pressed = _wordAt(d.localPosition));
+            };
+            r.onTapCancel = () => setState(() => _pressed = -1);
+            r.onTapUp = (d) {
+              setState(() => _pressed = -1);
+              final w = _moving ? -1 : _wordAt(d.localPosition);
+              if (w >= 0) _openRange(w, w);
+            };
+          }),
+          LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+            () => LongPressGestureRecognizer(duration: Duration(milliseconds: settings.value.longPressMs)),
+            (r) {
+              r.onLongPressStart = (d) {
+                final w = _moving ? -1 : _wordAt(d.localPosition);
+                if (w < 0) return;
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _anchor = _selS = _selE = w;
+                  _pressed = -1;
+                });
+              };
+              r.onLongPressMoveUpdate = (d) {
+                final w = _anchor < 0 ? -1 : _wordAt(d.localPosition);
+                if (w < 0) return;
+                setState(() {
+                  _selS = w < _anchor ? w : _anchor;
+                  _selE = w > _anchor ? w : _anchor;
+                });
+              };
+              r.onLongPressEnd = (_) {
+                if (_anchor < 0) return;
+                _anchor = -1;
+                _openRange(_selS, _selE);
+              };
+              r.onLongPressCancel = () => setState(() => _anchor = _selS = _selE = -1);
+            },
+          ),
+        },
+        child: Text.rich(
+          TextSpan(
+            children: [
+              ...widget.lead,
+              if (mark == null) TextSpan(text: text) else ...[seg(0, a), seg(a, b, mark), seg(b, text.length)],
+            ],
+          ),
+          key: _key,
+          style: widget.style,
+          locale: const Locale('it'),
+        ),
+      ),
     );
   }
 }

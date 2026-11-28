@@ -98,6 +98,8 @@ class ParagraphText extends LeafRenderObjectWidget {
     required this.colors,
     required this.locale,
     this.onActivateWord,
+    this.onMarkSentence,
+    this.markSentenceLabel = '',
     this.painter,
   });
   final String text;
@@ -108,6 +110,8 @@ class ParagraphText extends LeafRenderObjectWidget {
   final ParagraphColors colors;
   final Locale locale;
   final ValueChanged<int>? onActivateWord; // screen reader tap action
+  final ValueChanged<int>? onMarkSentence;
+  final String markSentenceLabel;
 
   /// The text already laid out by [paragraphPainter], or null to lay it out here. Its owner
   /// (the Reader's measurement) keeps it; the paragraph never disposes it.
@@ -125,6 +129,8 @@ class ParagraphText extends LeafRenderObjectWidget {
         locale: locale,
         textScaler: MediaQuery.textScalerOf(context),
         onActivateWord: onActivateWord,
+        onMarkSentence: onMarkSentence,
+        markSentenceLabel: markSentenceLabel,
       );
 
   @override
@@ -134,7 +140,9 @@ class ParagraphText extends LeafRenderObjectWidget {
       ..setText(text, style, words, sentences, locale, MediaQuery.textScalerOf(context))
       ..marks = marks
       ..colors = colors
-      ..onActivateWord = onActivateWord;
+      ..onActivateWord = onActivateWord
+      ..onMarkSentence = onMarkSentence
+      ..markSentenceLabel = markSentenceLabel;
   }
 }
 
@@ -149,6 +157,8 @@ class RenderParagraphBox extends RenderBox {
     required Locale locale,
     required TextScaler textScaler,
     this.onActivateWord,
+    this.onMarkSentence,
+    String markSentenceLabel = '',
     TextPainter? painter,
   })  : _tp = painter ?? TextPainter(textDirection: TextDirection.ltr),
         _ownsTp = painter == null,
@@ -159,7 +169,8 @@ class RenderParagraphBox extends RenderBox {
         _marks = marks,
         _colors = colors,
         _locale = locale,
-        _scaler = textScaler {
+        _scaler = textScaler,
+        _markLabel = markSentenceLabel {
     _rebuildPainter();
   }
 
@@ -172,7 +183,17 @@ class RenderParagraphBox extends RenderBox {
   Locale _locale;
   TextScaler _scaler;
   ValueChanged<int>? onActivateWord;
+  ValueChanged<int>? onMarkSentence;
+  String _markLabel;
   TextPainter _tp;
+
+  set markSentenceLabel(String l) {
+    if (l == _markLabel) return;
+    _markLabel = l;
+    _wordConfigs = const [];
+    _wordOut = const [];
+    markNeedsSemanticsUpdate();
+  }
   bool _ownsTp; // made here (disposed here) or given already laid out (its owner disposes it)
 
   set painter(TextPainter? p) {
@@ -496,7 +517,10 @@ class RenderParagraphBox extends RenderBox {
                 ..isButton = true
                 ..textDirection = TextDirection.ltr
                 ..attributedLabel = AttributedString(label, attributes: [LocaleStringAttribute(range: TextRange(start: 0, end: label.length), locale: _locale)])
-                ..onTap = () => onActivateWord?.call(i),
+                ..onTap = (() => onActivateWord?.call(i))
+                ..customSemanticsActions = {
+                  if (_markLabel.isNotEmpty) CustomSemanticsAction(label: _markLabel): () => onMarkSentence?.call(i),
+                },
         ];
       }
       final out = <SemanticsNode>[];
@@ -525,7 +549,7 @@ extension on Rect {
 }
 
 /// Paragraph gestures: tap, press (for the "pressed" background) and
-/// 500 ms long press with drag (LEI-03). Coordinates local to the paragraph.
+/// long press with drag (LEI-02, LEI-03, AJU-09). Coordinates local to the paragraph.
 class ParagraphGestures extends StatelessWidget {
   const ParagraphGestures({
     super.key,
@@ -536,8 +560,10 @@ class ParagraphGestures extends StatelessWidget {
     this.onLongStart,
     this.onLongMove,
     this.onLongEnd,
+    this.longPress = const Duration(milliseconds: 300),
   });
   final Widget child;
+  final Duration longPress;
   final void Function(Offset)? onDown;
   final VoidCallback? onCancel;
   final void Function(Offset)? onTapUp;
@@ -557,7 +583,7 @@ class ParagraphGestures extends StatelessWidget {
         }),
         if (onLongStart != null)
           LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-            () => LongPressGestureRecognizer(duration: const Duration(milliseconds: 500)),
+            () => LongPressGestureRecognizer(duration: longPress),
             (r) {
               r.onLongPressStart = (d) => onLongStart?.call(d.localPosition);
               r.onLongPressMoveUpdate = (d) => onLongMove?.call(d.localPosition);

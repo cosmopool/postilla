@@ -119,6 +119,12 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   bool _playing = false;
   bool _following = false; // the text scrolls to the marked sentence; a manual scroll stops it
   int _cur = -1; // the marked sentence, in reading order; -1 before the first Play
+  bool _started = false;
+  bool _seekOnPlay = false;
+  int _durMs = 0;
+  final _played = ValueNotifier(0.0);
+  int _longP = -1;
+  bool _flinging = false;
   List<int> _starts = const []; // every sentence's start_ms, in reading order
   List<(int, int)> _order = const []; // every sentence's (paragraph, sentence), in reading order
   ({int p, int s, bool pt})? _pressedSentence;
@@ -204,7 +210,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_audio || _story.audioMs == 0 || _paras.isEmpty || _paras.first.times.isEmpty) return;
     final path = await dbNarration(widget.story.id);
     if (path.isEmpty || !mounted || _audio) return;
-    if (await _narration.load(path) <= 0 || !mounted) return;
+    final dur = await _narration.load(path);
+    if (dur <= 0 || !mounted) return;
+    _durMs = dur;
     _narration.listen(_onPosition);
     setState(() {
       _order = [
@@ -219,6 +227,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   /// The player's position: the sentence it reads is marked while it plays (LEI-15).
   void _onPosition(int ms, bool playing, bool ended) {
     if (!mounted) return;
+    if (_durMs > 0) _played.value = (ms / _durMs).clamp(0.0, 1.0);
     if (playing != _playing) setState(() => _playing = playing);
     if (!playing) return;
     final g = sentenceAt(_starts, ms);
@@ -243,6 +252,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   /// Plays from the start of sentence `g`, following it.
   Future<void> _playFrom(int g) async {
     _following = true;
+    _seekOnPlay = false;
+    if (!_started) setState(() => _started = true);
     _mark(g);
     await _narration.seek(_starts[g]);
     await _narration.play();
@@ -260,20 +271,15 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _playFrom(g < 0 ? 0 : g);
       return;
     }
+    if (_seekOnPlay) {
+      _playFrom(_cur);
+      return;
+    }
     _following = true;
     _mark(_cur);
     _narration.play();
   }
 
-  /// During playback, a tap outside a word jumps to that sentence (LEI-05, LEI-15); in the split
-  /// view the same tap marks the pair.
-  bool _jumpTo(int p, int s) {
-    if (!_audio || !_playing || s < 0) return false;
-    final g = _order.indexOf((p, s));
-    if (g < 0) return false;
-    _playFrom(g);
-    return true;
-  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -304,6 +310,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     narrationReady.removeListener(_prepareNarration);
     WidgetsBinding.instance.removeObserver(this);
     _narration.dispose(); // leaving the Reader stops playback (LEI-15)
+    _played.dispose();
     _open.dispose();
     _ratio.dispose();
     _snap.dispose();
@@ -411,13 +418,17 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   RenderParagraphBox? _box(List<GlobalKey> keys, int p) =>
       keys.length > p ? keys[p].currentContext?.findRenderObject() as RenderParagraphBox? : null;
 
+  bool _scrollMoving(ScrollController sc) => sc.hasClients && sc.position.isScrollingNotifier.value;
+
   void _down(int p, Offset pos) {
     final box = _box(_itKeys, p);
-    if (box == null) return;
-    final w = box.wordAt(pos, exact: _split);
+    _flinging = _scrollMoving(_itScroll);
+    if (box == null || _flinging) return;
+    final tapWord = settings.value.tapWord;
+    final w = tapWord ? box.wordAt(pos, exact: _split) : -1;
     setState(() {
       _pressed = w >= 0 ? (p: p, w: w) : null;
-      _pressedSentence = w < 0 && _split ? (p: p, s: box.sentenceAt(pos), pt: false) : null;
+      _pressedSentence = w < 0 ? (p: p, s: box.sentenceAt(pos), pt: false) : null;
       _focusWord = null;
     });
   }
@@ -430,26 +441,29 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   void _tapIt(int p, Offset pos) {
     final box = _box(_itKeys, p);
     _cancel();
-    if (box == null) return;
-    final w = box.wordAt(pos, exact: _split);
+    if (box == null || _flinging) return;
+    final w = settings.value.tapWord ? box.wordAt(pos, exact: _split) : -1;
     if (w >= 0) {
       _openWord(p, w, w);
-    } else if (!_jumpTo(p, box.sentenceAt(pos)) && _split) {
-      _toggleSentence(p, box.sentenceAt(pos), fromPt: false);
+    } else {
+      _tapSentence(p, box.sentenceAt(pos), fromPt: false);
     }
   }
 
   void _tapPt(int p, Offset pos) {
     final box = _box(_ptKeys, p);
     _cancel();
-    if (box == null) return;
-    if (!_jumpTo(p, box.sentenceAt(pos))) _toggleSentence(p, box.sentenceAt(pos), fromPt: true);
+    if (box == null || _flinging) return;
+    _tapSentence(p, box.sentenceAt(pos), fromPt: true);
   }
 
-  /// One active sentence at a time; tapping again deselects (TRA-05). If the pair is
-  /// out of view, the other half scrolls the minimum.
-  void _toggleSentence(int p, int s, {required bool fromPt}) {
+  void _tapSentence(int p, int s, {required bool fromPt}) {
     if (s < 0) return;
+    final g = _audio ? _order.indexOf((p, s)) : -1;
+    if (_playing && g >= 0) {
+      _playFrom(g);
+      return;
+    }
     if (p == _actP && s == _actS) {
       setState(() {
         _actP = _actS = -1;
@@ -460,9 +474,13 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     setState(() {
       _actP = p;
       _actS = s;
+      if (g >= 0) {
+        _cur = g;
+        _seekOnPlay = true;
+      }
     });
     _announceSentence(p, s, fromPt);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(fromPt ? 0 : 1, p, s));
+    if (_split) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(fromPt ? 0 : 1, p, s));
   }
 
   void _announceSentence(int p, int s, bool fromPt) {
@@ -496,10 +514,19 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _longStart(int p, Offset pos) {
     final box = _box(_itKeys, p);
-    if (box == null) return;
+    if (box == null || _flinging) return;
     final w = box.nearestWord(pos);
     if (w < 0) return;
     HapticFeedback.selectionClick();
+    if (settings.value.tapWord) {
+      setState(() {
+        _longP = p;
+        _anchor = w;
+        _pressed = null;
+        _pressedSentence = (p: p, s: box.sentenceOfWord(w), pt: false);
+      });
+      return;
+    }
     setState(() {
       _pressed = null;
       _pressedSentence = null;
@@ -511,9 +538,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _longMove(int p, Offset pos) {
     final box = _box(_itKeys, p);
-    if (box == null || _selP != p) return;
+    final waiting = _longP == p && _selP < 0;
+    if (box == null || (_selP != p && !waiting)) return;
     var w = box.nearestWord(pos);
-    if (w < 0) return;
+    if (w < 0 || (waiting && w == _anchor)) return;
     // In split screen, the expression stays inside the sentence (TRA-06).
     if (_split) {
       final s = box.sentenceOfWord(_anchor);
@@ -525,12 +553,23 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       }
     }
     setState(() {
+      _selP = p;
+      _handles = true;
+      _pressedSentence = null;
       _selS = min(_anchor, w);
       _selE = max(_anchor, w);
     });
   }
 
   void _longEnd() {
+    final longP = _longP;
+    _longP = -1;
+    if (longP >= 0 && _selP < 0) {
+      final s = _box(_itKeys, longP)?.sentenceOfWord(_anchor) ?? -1;
+      _cancel();
+      _tapSentence(longP, s, fromPt: false);
+      return;
+    }
     if (_selP < 0) return;
     setState(() => _handles = false);
     _openWord(_selP, _selS, _selE);
@@ -538,7 +577,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   /// Highlights and, after 150 ms, pushes the entry, the choice page or the notice.
   Future<void> _openWord(int p, int s, int e) async {
-    // A tap on a word pauses the narration and opens the entry (LEI-15).
     if (_playing) _narration.pause();
     final para = _paras[p];
     setState(() {
@@ -1058,14 +1096,16 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       selEnd: _selP == i ? _selE : -1,
       handles: _handles && _selP == i,
       pressedWord: _pressed?.p == i ? _pressed!.w : -1,
-      sentence: (split || _cur >= 0) && _actP == i ? _actS : -1,
+      sentence: _actP == i ? _actS : -1,
       pressedSentence: _pressedSentence != null && !_pressedSentence!.pt && _pressedSentence!.p == i ? _pressedSentence!.s : -1,
       focusWord: _focusWord?.p == i ? _focusWord!.w : -1,
       gutter: split && _focusPara == i,
     );
-    return _memo(_itMemo, i, (marks, style, colors, painter), () => Padding(
+    final longPress = Duration(milliseconds: settings.value.longPressMs);
+    return _memo(_itMemo, i, (marks, style, colors, painter, longPress, ui.markSentence), () => Padding(
       padding: const EdgeInsets.only(bottom: _paraGap),
       child: ParagraphGestures(
+        longPress: longPress,
         onDown: (pos) => _down(i, pos),
         onCancel: _cancel,
         onTapUp: (pos) => _tapIt(i, pos),
@@ -1083,6 +1123,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           marks: marks,
           painter: painter,
           onActivateWord: (w) => _openWord(i, w, w),
+          onMarkSentence: (w) => _tapSentence(i, _box(_itKeys, i)?.sentenceOfWord(w) ?? -1, fromPt: false),
+          markSentenceLabel: ui.markSentence,
         ),
       ),
     ));
@@ -1099,7 +1141,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       child: ParagraphGestures(
         onDown: (pos) {
           final box = _box(_ptKeys, i);
-          if (box != null) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
+          _flinging = _scrollMoving(_ptScroll);
+          if (box != null && !_flinging) setState(() => _pressedSentence = (p: i, s: box.sentenceAt(pos), pt: true));
         },
         onCancel: _cancel,
         onTapUp: (pos) => _tapPt(i, pos),
@@ -1218,7 +1261,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   Widget _dock(Tokens t, bool split) {
     final hiding = split && _open.status != AnimationStatus.reverse;
-    return Container(
+    final dock = Container(
       color: t.bg,
       // The transport's glyphs, not its 44 px targets, align to the 20 px gutter.
       padding: const EdgeInsets.fromLTRB(8, 0, 12, 4),
@@ -1244,6 +1287,27 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           ),
         ),
       ]),
+    );
+    if (!_audio || !_started) return dock;
+    return Stack(
+      children: [
+        dock,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 2,
+          child: ExcludeSemantics(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _played,
+              builder: (_, v, _) => Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: t.accent)),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

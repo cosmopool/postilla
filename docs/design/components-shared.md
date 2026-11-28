@@ -271,13 +271,9 @@ One convention for every book: add `.is-hover`, `.is-active` (pressed) or `.is-f
 - `--text-reader-1-size` … `--text-reader-5-size` (18 · 20 · 22 · 24 · 26px; step 2 = `--text-reader-size`) and `--leading-reader-compact / -default / -loose` (1.5 · 1.7 · 2): the Aa sheet steps. Line height = size × leading.
 - `--border-mark` (2px: grifo/saved underline, progress, active-tab bar, paragraph rule) and `--border-focus` (2px focus ring).
 
-### Pending requests to the brand lead (from `book-revisao.html` › Em aberto)
+### Pending requests to the brand lead
 
-- Revisão tab icon (A1) and the four verdict/link icons (A2), above.
-- `.ui-tabbar` with 4 tabs and `.ui-toast--action` are already in `book.css` with existing tokens only (A3): confirm or adjust.
-- A field-outline token with 3:1 contrast at rest (A4). `--color-rule-strong`, today's input outline, gives 1.66:1 on light and 1.91:1 on dark.
-- Promote the "Nella storia" card (`.dic-ctx`, copied as `.rev-ctx`) and the gloss pill (`.dic-gloss`, copied as `.rev-gloss`) to `book.css` (A5).
-- A `.ui-menu` for "Mais opções" (A6): every book mocks those actions in a toast today.
+In [open.md](../open.md#design).
 
 ---
 

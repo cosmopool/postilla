@@ -50,7 +50,8 @@ Each kind of fact has one home. A fact that would appear in two places is writte
 | `docs/todo.md` | The owner's inbox, any language. A processed item is deleted, not checked. |
 
 - A small decision becomes the spec's text; there are no decision tables.
-- When the spec changes behavior a book draws, fix the book in the same change, or put a visible outdated notice in it that names the ids.
+- Every code change ends with its docs, in the same commit, without being asked: the spec ids it touches, `docs/architecture/`, the design (`components-shared.md` and every book that draws the screen, redrawn, not just annotated), `docs/roadmap.md`, `GLOSSARY.md` and `docs/open.md`. The work is not done until the docs match the code.
+- An outdated notice in a book is only for a spec change made with no code yet; it names the ids and goes away with the code change that redraws the book.
 - Formats owned by another repository (`postilla-backend`, `postilla-content`) are documented there; this repo documents only what it requires from them (`docs/architecture/pipeline.md`).
 
 ## Testing

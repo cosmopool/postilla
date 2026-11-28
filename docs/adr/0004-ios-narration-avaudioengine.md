@@ -1,0 +1,3 @@
+# iOS narration plays through AVAudioEngine
+
+On iOS the `audio` channel decodes with `AVAudioFile` and plays from the exact sample with an `AVAudioPlayerNode`, not with `AVAudioPlayer` (Android keeps ExoPlayer). `AVAudioPlayer` plays the Ogg Opus narration, but its seek keeps playing from 0:00 while `currentTime` reports the target, so "Frase anterior" and "Ouvir de novo" restarted the story while the mark looked right (2026-11-27). A single player in C over FFI was considered and left for later: it costs a native build per target and C shared with the audio callback, while AVAudioEngine fixes the bug in one Swift file.

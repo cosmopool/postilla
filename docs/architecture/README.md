@@ -4,18 +4,16 @@ How the app and the content pipeline are built. Behavior is in the [functional s
 
 Related documents:
 - [spec](../spec/README.md): what the app does.
-- [dictionary-data.md](dictionary-data.md): entry fields and transformations.
-- [dictionary-pipeline.md](dictionary-pipeline.md): how the dictionary is generated.
+- [postilla-content dictionary-data.md](../../../postilla-content/docs/dictionary-data.md): entry fields and transformations.
+- [postilla-content dictionary-pipeline.md](../../../postilla-content/docs/dictionary-pipeline.md): how the dictionary is generated.
 
 Files:
 - [Flutter app](app.md) (ARQ-)
 - [Build, CI and tests](build.md) (ARQ-)
 - [Content on the device and updates](content-sync.md) (ARQ-)
-- [Dicionário: campos](dictionary-data.md)
-- [Pipeline do dicionário](dictionary-pipeline.md)
 - [Dictionary](dictionary.md) (ARQ-)
 - [Overview](overview.md) (ARQ-)
-- [Pipeline](pipeline.md)
+- [What the app requires from content and backend](pipeline.md)
 - [Reader](reader.md) (ARQ-)
 - [Review and Practice](review.md) (ARQ-)
 - [On-device databases](storage.md) (ARQ-)

@@ -47,12 +47,12 @@ Reference implementation: `identity.html` uses every class below.
 | Revisão tab root, theme and rule pages (Treino) | active-tab bar | — (the "Revisão de hoje" card is surface; weak-pattern lines are plain text) |
 | Revisão / Treino session: question (every format), presentation, reinforcement line, end | none | progress line and buttons are ink |
 | Revisão / Treino session: answer | grifo on the word inside the "Na história" card | none when the word has no source sentence |
-| Story excerpt pushed from an answer (D22) | grifo on the saved form | — |
+| Story excerpt pushed from an answer | grifo on the saved form | — |
 
 ## 1. Navigation (decided)
 
 - **Bottom tab bar, 4 tabs:** `Biblioteca` · `Dicionário` · `Revisão` · `Ajustes` (IT: *Biblioteca · Dizionario · Ripasso · Impostazioni*). Active tab = ink label, weight 600, and a 2px yellow bar under the label. The columns are equal but give way to the longest label, so *Impostazioni* in semibold never overflows on a 323px screen.
-- **Revisão is the 4th tab** (decision D5 of `research/revisao-treino-decisoes.md`): its root holds the "Revisão de hoje" card and the Treino list; theme and rule pages are pushed inside the tab. A review or training session is pushed full screen with no tab bar, like the Reader. The Dicionário root no longer has a review card.
+- **Revisão is the 4th tab** (NAV-01): its root holds the "Revisão de hoje" card and the Treino list; theme and rule pages are pushed inside the tab. A review or training session is pushed full screen with no tab bar, like the Reader. The Dicionário root no longer has a review card.
 - **Saved words live inside Dicionário**, as a `.ui-segmented` switch at the top of the tab root: `Histórico | Salvas`.
 - The **Reader** is not a tab. It is pushed from Biblioteca and is full-screen with no tab bar. A dictionary entry opened from the Reader is a pushed full page ("Voltar à história") with no tab bar either.
 - **Top app bar:** `large` on tab roots (display title under a 56px bar) and `compact` on pushed pages (back + centered title + **up to 3** trailing icon buttons, e.g. dictionary entry: `volume-2`, `bookmark`, `ellipsis`).

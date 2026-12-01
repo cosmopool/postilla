@@ -235,6 +235,27 @@ void main() {
     sem.dispose();
   });
 
+  testWidgets('a sentence\'s capitalized first word opens its lowercase lemma: "La" is the article, not the abbreviation (ARQ-61)', (t) async {
+    final sem = t.ensureSemantics();
+    final all = (await t.runAsync(dbStories))!;
+    await openPage(t, all.firstWhere((s) => s.title == 'La chiave sotto il vaso'));
+    final paras = (await t.runAsync(() => dbParagraphs(t.widget<ReaderPage>(find.byType(ReaderPage)).story.id)))!;
+    final (p, i) = [
+      for (var p = 0; p < paras.length; p++)
+        for (var i = 0; i < paras[p].words.length; i++)
+          if (paras[p].it.substring(paras[p].words[i].start, paras[p].words[i].end) == 'La' && opensSentence(paras[p], i)) (p, i),
+    ].first;
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[p].it);
+    await t.scrollUntilVisible(para, 200, scrollable: find.byType(Scrollable).first);
+    await settle(t);
+    final rect = t.renderObject<RenderParagraphBox>(para).wordRect(i);
+    t.semantics.tap(find.semantics.byPredicate((n) => n.label == 'La' && n.rect == rect));
+    await settle(t);
+    expect(find.textContaining('abbreviazione'), findsNothing);
+    expect(find.textContaining('articolo'), findsWidgets);
+    sem.dispose();
+  });
+
   testWidgets('every paragraph gets exactly its text\'s height, at every text size and width (ARQ-52)', (t) async {
     final size = settings.value.textSize;
     addTearDown(() => setReading(size: size));

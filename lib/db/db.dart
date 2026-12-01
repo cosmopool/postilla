@@ -780,6 +780,25 @@ List<String> formCandidates(String form) {
   return out;
 }
 
+/// Whether word `i` of `p` is the first word of its target-language sentence (ARQ-61).
+bool opensSentence(Paragraph p, int i) {
+  final w = p.words[i];
+  for (final s in p.itSents) {
+    if (w.start >= s.start && w.start < s.end) return i == 0 || p.words[i - 1].start < s.start;
+  }
+  return false;
+}
+
+bool _isUpper(int c) => (c >= 0x41 && c <= 0x5a) || (c >= 0xc0 && c <= 0xde && c != 0xd7);
+
+/// `form` with its first letter lowercased when it is capitalized (an uppercase first letter,
+/// A–Z or À–Þ, and no other uppercase letter); otherwise `form` (ARQ-61).
+String lowerFirst(String form) {
+  final r = form.runes.toList();
+  if (r.isEmpty || !_isUpper(r[0]) || r.skip(1).any(_isUpper)) return form;
+  return String.fromCharCodes([r[0] + 0x20, ...r.skip(1)]);
+}
+
 /// Lemmas of a form exactly as written: entry with that word and
 /// entries it is a form of. Own entry first.
 List<EntryRef> _lemmasExact(Database dict, String s) {

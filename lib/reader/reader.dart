@@ -169,11 +169,26 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     _open.addStatusListener((_) => setState(() {}));
   }
 
-  /// Every target-language word of `paras`, as written: the keys of the lemma batch (ARQ-53).
+  /// Every target-language word of `paras`, as written, and a sentence's capitalized first
+  /// word also lowercased: the keys of the lemma batch (ARQ-53, ARQ-61).
   static List<String> _forms(List<Paragraph> paras) => {
         for (final p in paras)
-          for (final w in p.words) p.it.substring(w.start, w.end),
+          for (var i = 0; i < p.words.length; i++) ...[
+            p.it.substring(p.words[i].start, p.words[i].end),
+            if (opensSentence(p, i)) lowerFirst(p.it.substring(p.words[i].start, p.words[i].end)),
+          ],
       }.toList();
+
+  /// Lemmas of word `i` of `para`: a sentence's capitalized first word by its lowercase form
+  /// first ("La" → the article, not the abbreviation), then as written (ARQ-61).
+  List<EntryRef> _refsOf(Paragraph para, int i) {
+    final text = para.it.substring(para.words[i].start, para.words[i].end);
+    if (opensSentence(para, i)) {
+      final lower = _lemmas[lowerFirst(text)] ?? const <EntryRef>[];
+      if (lower.isNotEmpty) return lower;
+    }
+    return _lemmas[text] ?? const <EntryRef>[];
+  }
 
   /// A newer `dict.db` came in (ARQ-24): the batch is looked up again; the text stays as it
   /// was opened, and an entry already on screen keeps what it shows (OFF-23).
@@ -645,12 +660,12 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     });
     final text = para.it.substring(para.words[s].start, para.words[e].end);
     final grifo = Motion.of(context, Motion.fast);
-    var refs = s == e ? (_lemmas[text] ?? const <EntryRef>[]) : await dbLemmas(text);
+    var refs = s == e ? _refsOf(para, s) : await dbLemmas(text);
     if (refs.isEmpty && s != e) {
       // Expression without its own entry: one row per word that has an entry (DIC-07).
       final all = <EntryRef>[];
       for (var i = s; i <= e; i++) {
-        for (final r in _lemmas[para.it.substring(para.words[i].start, para.words[i].end)] ?? const <EntryRef>[]) {
+        for (final r in _refsOf(para, i)) {
           if (!all.contains(r)) all.add(r);
         }
       }

@@ -240,7 +240,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-53 | done | |
 | ARQ-56 | done | |
 | ARQ-60 | done | |
-| ARQ-61 | done | |
+| ARQ-61 | done | Sentence capitals looked up in lowercase first in the Reader (slice 15); not yet in the entry's prose. |
 | ARQ-62 | partial | Falls back to lowercase, not to `form_norm` with the backend's generated table (handoff §5). |
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
@@ -278,6 +278,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 13. **Review book.** Redesign `book-revisao.html` after the Review and Practice rethink; until then it carries an outdated notice.
 14. **Background narration and lock-screen controls.** Done 2026-12-01. `LEI-15`, `DIC-08` (TTS pause rule documented for v1.1), `ARQ-28`, `ARQ-73`. Continue narration in background/lock screen while the Reader is open; iOS `UIBackgroundModes: audio` + `MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` and Android Media3 `MediaSessionService` (`−10 s · Play/Pause · +10 s`, interactive scrubber, story title + author or `Postilla` + app icon); pause without auto-resume on headphone unplug / audio focus loss, duck on short prompts; Android 13+ in-app notification dialog (`Permitir` / `Não permitir`) on first Play before `POST_NOTIFICATIONS` with silent fallback; in-memory position sync on return to Reader (SQLite `progress` persistence stays in v1.1 `ARQ-55`). Verified with `flutter test` (169 passed, 1 live skipped), standalone `test/narration_test.dart` (26 passed), iOS release build (`Runner.app`), and Android prod release APK; lock-screen controls still to verify on physical iOS/Android devices.
 
+15. **Sentence capitals.** Done 2026-12-01. ARQ-61. A long press on *La*, *A*, *E*, *Io* or *Nella* opening a sentence found the abbreviation, the letter or the name before the article, preposition or pronoun; the Reader now looks a sentence's capitalized first word up in lowercase first, the rule the backend's `band_words` follows. Left: the same in an entry's prose (DIC-06, ARQ-67), whose word comes from the text position and does not know its sentence.
 ---
 
 ## v1.1

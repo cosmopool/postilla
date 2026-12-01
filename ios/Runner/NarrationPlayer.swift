@@ -87,6 +87,12 @@ final class NarrationPlayer {
     let target = min(max(AVAudioFramePosition(Double(ms) / 1000 * sampleRate), 0), f.length)
     let was = playing
     if was { halt() }
+    if target >= f.length {
+      start = f.length
+      ended = was
+      if was { changed?() }
+      return
+    }
     start = target
     ended = false
     if was {

@@ -2,7 +2,7 @@
 
 - Account, login, sync between devices and any user server (v1).
 - Gamification: day streaks, XP, trophies, goals and celebrations.
-- In narration (LEI-14, LEI-15): speed control, scrubber, time display, a "next sentence" button, playback in the background or on the lock screen, and narration in the native language.
+- In narration (LEI-14, LEI-15): speed control, a scrubber or time display inside the Reader, a "next sentence" button, and narration in the native language.
 - Vocabulary coverage on the card or as a filter (LEI-13 shows it only at the story's start).
 - Dictionary search in Portuguese (reverse search PT → IT).
 - Pinch zoom, manual Library sorting, preview or context menu on cards.

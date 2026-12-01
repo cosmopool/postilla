@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · Formatos — Postilla</title>
+<style>
+:root{--bg:#FDFDFC;--s:#F6F6F3;--s2:#EDECE8;--ink:#181713;--mu:#5C5B55;--fa:#878681;--rule:#DDDCD8;--ac:#F2C200;--acs:#FFEB99;
+--disp:'Newsreader','Iowan Old Style',Palatino,Georgia,serif;--txt:'Literata','Iowan Old Style',Charter,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#CFCFCC;font-family:var(--txt);color:var(--ink);padding:32px 20px 48px}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font-family:var(--disp);font-weight:500;font-size:30px}
+.thesis{font-size:15px;color:#3a3935;margin:6px 0 14px;max-width:820px;line-height:1.5}
+.brief{background:#E4E4E0;border-radius:12px;padding:14px 18px;max-width:820px;font-size:14px;line-height:1.6;margin-bottom:28px}
+.brief b{font-family:var(--disp)}
+.frames{display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:12px;color:#44433e;text-align:center;margin-bottom:8px;letter-spacing:.04em}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.25);border:6px solid #1c1b18;display:flex;flex-direction:column}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;padding:10px 24px 0;font-size:12px;font-weight:600}
+.body{flex:1;overflow:hidden;padding:0 18px}
+.tabs{flex:none;height:72px;border-top:1px solid var(--rule);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--fa);background:var(--bg)}
+.tabs div{text-align:center}.tabs .on{color:var(--ink);font-weight:700}
+.tabs i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+.lt{font-family:var(--disp);font-weight:500;font-size:32px;margin-top:6px}
+.st{font-size:12.5px;color:var(--mu);margin:2px 0 10px}
+.search{background:var(--s);border-radius:999px;padding:9px 16px;font-size:13px;color:var(--fa);margin-bottom:10px}
+.fmts{display:flex;gap:7px;overflow:hidden;margin:0 -18px 12px;padding:0 18px}
+.fmt{flex:none;border-radius:999px;padding:7px 13px;font-size:12.5px;background:var(--s);border:1px solid var(--rule);color:var(--mu);white-space:nowrap}
+.fmt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 7px}
+.sh h3{font-family:var(--disp);font-weight:500;font-size:18px}
+.sh span{font-size:11.5px;color:var(--fa)}
+.row{display:flex;gap:10px;margin:0 -18px 8px;padding:0 18px;overflow:hidden}
+.mini{flex:none;width:150px;border-radius:16px;padding:11px;border:1px solid var(--rule);background:var(--s);height:128px;display:flex;flex-direction:column;justify-content:space-between}
+.mini .k{font-size:9.5px;letter-spacing:.08em;color:var(--mu)}
+.mini .t{font-family:var(--disp);font-size:15px;font-weight:500;line-height:1.2;margin-top:3px}
+.mini .m{font-size:10.5px;color:var(--mu);display:flex;gap:6px;align-items:center}
+.chip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:600;color:#0E3629}
+.A1{background:#DEF7EC}.A2{background:#C6EBDC}.B1{background:#A5D8C3}.B2{background:#7DBBA3}
+.ic{font-size:20px}
+.chat{background:#EAF1E6}.letter{background:#FAF3E0}.news{background:#F1F1EE}.rec{background:#FBEFE3}.sign{background:#E8EEF3}
+.card{background:var(--s);border-radius:20px;padding:13px 14px;margin-top:4px}
+.card .k{font-size:10px;letter-spacing:.08em;color:var(--mu)}
+.card .t{font-family:var(--disp);font-size:20px;font-weight:500;margin:2px 0}
+.card .sub{font-size:12.5px;color:var(--mu);margin-bottom:8px}
+.card .m{font-size:11.5px;color:var(--mu);display:flex;gap:8px;align-items:center}
+.bar{height:3px;background:var(--rule);border-radius:3px;margin-top:9px}.bar i{display:block;height:3px;width:40%;background:var(--ac);border-radius:3px}
+/* reader */
+.rh{display:flex;justify-content:space-between;align-items:center;padding:6px 0 10px;font-size:13px;color:var(--mu)}
+.rh b{font-family:var(--disp);font-weight:500;color:var(--ink);font-size:16px}
+.chatbg{background:#EFEAE2;margin:0 -18px;padding:14px 16px;flex:1}
+.day{text-align:center;font-size:11px;color:var(--mu);background:rgba(255,255,255,.7);display:table;margin:0 auto 10px;padding:3px 10px;border-radius:999px}
+.b{max-width:78%;padding:8px 12px 6px;border-radius:16px;font-size:17px;line-height:1.4;margin-bottom:7px;position:relative}
+.b small{display:block;font-size:10px;color:var(--fa);text-align:right;margin-top:2px}
+.in{background:#fff;border-top-left-radius:4px}
+.out{background:#F6E58C;margin-left:auto;border-top-right-radius:4px}
+.nm{font-size:11px;font-weight:700;color:#6a5a00;margin-bottom:1px}
+.hl{background:var(--ac);border-radius:4px;padding:0 2px}
+.tr{font-size:12.5px;font-style:italic;color:var(--mu);margin-top:3px;border-top:1px dashed var(--rule);padding-top:3px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:14px 20px 22px;box-shadow:0 -6px 24px rgba(0,0,0,.15)}
+.grab{width:36px;height:4px;background:var(--rule);border-radius:4px;margin:0 auto 10px}
+.sheet h4{font-family:var(--disp);font-weight:500;font-size:22px}
+.sheet .pos{font-size:12px;color:var(--fa);margin-bottom:6px}
+.sheet p{font-size:13.5px;line-height:1.45;color:var(--mu)}
+.btn{display:inline-block;margin-top:10px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:12.5px}
+/* menu */
+.menu{background:#FAF3E0;border:1.5px solid #D9C896;border-radius:14px;padding:18px 18px;margin-top:6px;text-align:center}
+.menu h2{font-family:var(--disp);font-weight:500;font-size:24px;letter-spacing:.04em}
+.menu .sub{font-size:11px;color:var(--mu);letter-spacing:.14em;margin-bottom:10px}
+.menu h5{font-size:11px;letter-spacing:.2em;color:#8a6d00;margin:12px 0 6px;border-top:1px solid #D9C896;padding-top:8px}
+.it{display:flex;justify-content:space-between;text-align:left;font-size:15px;margin:6px 0;gap:6px}
+.it em{display:block;font-size:11.5px;color:var(--mu)}
+.it span:last-child{white-space:nowrap}
+ul.tr-off{margin:22px auto 0;max-width:820px;font-size:14px;line-height:1.6;padding-left:20px}
+.bot{max-width:820px;margin:28px auto 0}.bot h2{font-family:var(--disp);font-weight:500;font-size:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>B · Formatos</h1>
+<p class="thesis">Além do conto, textos curtos do cotidiano italiano (cartas, conversas de chat, notícia fácil, receita, cardápio, placas), cada formato com sua cara no leitor.</p>
+<div class="brief">
+<b>O que é:</b> a Biblioteca ganha um seletor de formatos e prateleiras; cada formato tem leitor próprio (bolhas de chat, papel de carta, cardápio).<br>
+<b>Por que atrai:</b> leituras de 1–3 min cabem em qualquer pausa e treinam o italiano que o aluno realmente vai encontrar na rua e no WhatsApp.<br>
+<b>Custo:</b> médio-alto. Textos curtos são baratos de escrever, mas cada formato pede um template de leitor e curadoria própria.
+</div>
+
+<div class="frames">
+<!-- Frame 1 -->
+<div>
+<div class="cap">1 · BIBLIOTECA COM FORMATOS</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+<div class="body">
+<div class="lt">Biblioteca</div>
+<div class="st">152 histórias e 84 textos curtos no aparelho</div>
+<div class="search">🔍 Buscar título, palavra ou tema</div>
+<div class="fmts">
+<div class="fmt on">Tudo</div><div class="fmt">📖 Contos</div><div class="fmt">💬 Conversas</div><div class="fmt">✉️ Cartas</div><div class="fmt">📰 Notícias</div><div class="fmt">🍝 Receitas</div>
+</div>
+<div class="card">
+<div class="k">CONTINUAR LENDO · CONTO</div>
+<div class="t">Il treno per Bologna</div>
+<div class="sub">Una mattina di ritardi e incontri</div>
+<div class="m"><span class="chip A2">A2</span><span>12 min</span><span>🎧 4:12</span></div>
+<div class="bar"><i></i></div>
+</div>
+<div class="sh"><h3>💬 Conversas</h3><span>ver todas ›</span></div>
+<div class="row">
+<div class="mini chat"><div><div class="k">CHAT · 2 MIN</div><div class="t">Ci vediamo al bar?</div></div><div class="m"><span class="chip A2">A2</span>Giulia e Marco</div></div>
+<div class="mini chat"><div><div class="k">CHAT · 1 MIN</div><div class="t">Sono in ritardo!</div></div><div class="m"><span class="chip A1">A1</span>Famiglia</div></div>
+<div class="mini chat"><div><div class="k">CHAT · 3 MIN</div><div class="t">Chi porta il dolce?</div></div><div class="m"><span class="chip B1">B1</span>Amici</div></div>
+</div>
+<div class="sh"><h3>✉️ Cartas</h3><span>ver todas ›</span></div>
+<div class="row">
+<div class="mini letter"><div><div class="k">CARTA · 2 MIN</div><div class="t">Cara nonna, ti scrivo da Torino</div></div><div class="m"><span class="chip A2">A2</span></div></div>
+<div class="mini letter"><div><div class="k">E-MAIL · 2 MIN</div><div class="t">Prenotazione confermata</div></div><div class="m"><span class="chip A2">A2</span></div></div>
+<div class="mini letter"><div><div class="k">CARTA · 3 MIN</div><div class="t">Una lettera al padrone di casa</div></div><div class="m"><span class="chip B1">B1</span></div></div>
+</div>
+<div class="sh"><h3>🪧 Placas e cardápios</h3><span>ver todas ›</span></div>
+<div class="row">
+<div class="mini sign"><div><div class="k">CARDÁPIO · 1 MIN</div><div class="t">Menù della Trattoria da Rosa</div></div><div class="m"><span class="chip A1">A1</span></div></div>
+<div class="mini sign"><div><div class="k">PLACAS · 1 MIN</div><div class="t">Alla stazione: avvisi e divieti</div></div><div class="m"><span class="chip A1">A1</span></div></div>
+</div>
+</div>
+<div class="tabs"><div class="on"><i>📚</i>Biblioteca</div><div><i>📖</i>Dicionário</div><div><i>🔁</i>Revisão</div><div><i>⚙️</i>Ajustes</div></div>
+</div>
+</div>
+
+<!-- Frame 2 -->
+<div>
+<div class="cap">2 · LEITOR · CONVERSA</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+<div class="body" style="display:flex;flex-direction:column">
+<div class="rh"><span>‹ Voltar</span><b>Ci vediamo al bar?</b><span>Aa</span></div>
+<div class="chatbg">
+<div class="day">Oggi · Giulia e Marco</div>
+<div class="b in"><div class="nm">Giulia</div>Ciao Marco! Sei libero stasera?<small>18:02</small></div>
+<div class="b out">Ciao! Sì, dopo le sette.<small>18:03 ✓✓</small></div>
+<div class="b in"><div class="nm">Giulia</div>Ci vediamo al bar di <span class="hl">piazza</span> Garibaldi?<small>18:04</small></div>
+<div class="b out">Perfetto. Porto anche Luca?<small>18:05 ✓✓</small></div>
+<div class="b in"><div class="nm">Giulia</div>Certo! Prendiamo un aperitivo.<small>18:05</small></div>
+<div class="b out">Alle otto va bene?<small>18:06 ✓✓</small></div>
+</div>
+</div>
+<div class="sheet">
+<div class="grab"></div>
+<h4>piazza</h4>
+<div class="pos">sostantivo femminile · pl. piazze</div>
+<p>Spazio aperto e di solito grande in una città, circondato da edifici, dove la gente si incontra.</p>
+<span class="btn">+ Salvar para revisão</span>
+</div>
+</div>
+</div>
+
+<!-- Frame 3 -->
+<div>
+<div class="cap">3 · LEITOR · CARDÁPIO</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+<div class="body">
+<div class="rh"><span>‹ Voltar</span><b>Menù</b><span>Aa</span></div>
+<div class="menu">
+<h2>Trattoria da Rosa</h2>
+<div class="sub">DAL 1962 · BOLOGNA</div>
+<h5>ANTIPASTI</h5>
+<div class="it"><span>Crostini <span class="hl">toscani</span><em>fegatini e burro</em></span><span>€ 6</span></div>
+<div class="it"><span>Prosciutto e melone<em>del giorno</em></span><span>€ 8</span></div>
+<h5>PRIMI</h5>
+<div class="it"><span>Tagliatelle al ragù<em>fatte a mano</em></span><span>€ 11</span></div>
+<div class="it"><span>Tortellini in brodo<em>solo la domenica</em></span><span>€ 10</span></div>
+<h5>SECONDI</h5>
+<div class="it"><span>Cotoletta alla bolognese<em>con prosciutto e parmigiano</em></span><span>€ 15</span></div>
+<h5>DOLCI</h5>
+<div class="it"><span>Panna cotta<em>ai frutti di bosco</em></span><span>€ 5</span></div>
+<p style="font-size:10.5px;color:var(--mu);margin-top:10px">Coperto € 2 · Acqua non inclusa</p>
+</div>
+<div class="card" style="margin-top:12px"><div class="k">MISSÃO · 1 MIN</div><div class="sub" style="margin:2px 0 0">Você está com fome: peça um primo e um dolce.</div></div>
+</div>
+<div class="tabs"><div class="on"><i>📚</i>Biblioteca</div><div><i>📖</i>Dicionário</div><div><i>🔁</i>Revisão</div><div><i>⚙️</i>Ajustes</div></div>
+</div>
+</div>
+</div>
+
+<div class="bot">
+<h2>O que troca</h2>
+<ul class="tr-off">
+<li>Ganha variedade e sessões de 1–3 min, mas dilui a identidade de “biblioteca de contos” que a Postilla tem hoje.</li>
+<li>Cada formato exige um template de leitor (bolhas, papel, cardápio): mais design e mais código, e mais casos de teste.</li>
+<li>Seletor e prateleiras deixam a Biblioteca mais densa; é preciso decidir se “Tudo” mistura ou se os contos continuam em primeiro plano.</li>
+<li>Narração e tradução por frase funcionam bem em chat, mas em placas e cardápios o texto é fragmentado e a tradução vira por item.</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

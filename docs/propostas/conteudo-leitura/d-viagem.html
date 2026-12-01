@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D · d-viagem — Postilla</title>
+<style>
+:root{--bg:#FDFDFC;--s:#F6F6F3;--s2:#EDECE8;--ink:#181713;--mu:#5C5B55;--fa:#878681;--rule:#DDDCD8;--ac:#F2C200;--acs:#FFEB99;
+--disp:'Newsreader','Iowan Old Style',Palatino,Georgia,serif;--txt:'Literata','Iowan Old Style',Charter,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#C9C9C6;font-family:var(--txt);color:var(--ink);padding:40px 24px 60px}
+.head,.foot{max-width:960px;margin:0 auto 28px}
+.head h1{font-family:var(--disp);font-weight:500;font-size:30px}
+.head .th{font-size:17px;color:#33322d;margin:6px 0 14px;font-style:italic}
+.brief{background:#E4E4E0;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55}
+.brief b{font-weight:600}
+.frames{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin:30px 0}
+.cap{text-align:center;font-size:13px;color:#33322d;margin-bottom:10px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;box-shadow:0 20px 50px rgba(0,0,0,.25),0 0 0 8px #181713;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:hidden;padding:0 20px}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:13px;font-weight:600}
+h2.t{font-family:var(--disp);font-weight:500;font-size:34px;line-height:1.1;margin-top:6px}
+.status{font-size:13px;color:var(--mu);margin:2px 0 12px}
+.map{background:var(--s);border-radius:20px;padding:10px 6px 6px;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.mh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 12px 0}
+.mh b{font-family:var(--disp);font-weight:500;font-size:17px}
+.mh span{font-size:12px;color:var(--mu)}
+@keyframes pulse{0%{r:9;opacity:.7}100%{r:22;opacity:0}}
+.pl{animation:pulse 1.8s ease-out infinite;fill:var(--ac)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}
+.sec h3{font-family:var(--disp);font-weight:500;font-size:20px}
+.sec a{font-size:12.5px;color:var(--mu)}
+.card{background:var(--s);border-radius:20px;padding:12px 14px;margin-bottom:9px}
+.card.cur{background:var(--acs)}
+.k{font-size:10.5px;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.card h4{font-family:var(--disp);font-weight:500;font-size:19px;margin:2px 0 0}
+.card p{font-size:13px;color:var(--mu);font-style:italic}
+.row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--mu)}
+.chip{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;color:#0E3629}
+.A1{background:#DEF7EC}.A2{background:#C6EBDC}.B1{background:#A5D8C3}.B2{background:#7DBBA3}
+.bar{flex:1;height:4px;background:rgba(0,0,0,.1);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.cat{display:block;text-align:center;border:1px solid var(--rule);border-radius:999px;padding:9px;font-size:13.5px;margin-top:4px}
+.tabs{height:70px;border-top:1px solid var(--rule);background:var(--bg);display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px;font-size:11px;color:var(--fa)}
+.tabs div{text-align:center}.tabs .on{color:var(--ink);font-weight:600}.tabs span{display:block;font-size:18px}
+.rh{display:flex;justify-content:space-between;align-items:center;padding:8px 20px;font-size:13px;color:var(--mu)}
+.rh b{font-family:var(--disp);font-weight:500;color:var(--ink);font-size:15px}
+.read{font-size:19px;line-height:1.65;padding:6px 24px}
+.read p{margin-bottom:14px}
+.w{border-bottom:1px dotted var(--fa)}
+.hl{background:var(--acs);border-radius:4px;padding:0 2px}
+.tr{background:var(--s);border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.45;color:var(--mu);margin:-4px 0 14px}
+.note{margin:4px 20px 12px;background:var(--s);border-left:4px solid var(--ac);border-radius:6px 20px 20px 6px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.note .k{color:var(--ink);font-weight:600;margin-bottom:3px}
+.stamp{margin:6px 20px;border:1.5px dashed var(--fa);border-radius:20px;padding:12px;display:flex;gap:14px;align-items:center;background:var(--bg)}
+.stamp h5{font-family:var(--disp);font-weight:500;font-size:17px}
+.stamp p{font-size:12px;color:var(--mu)}
+ul{padding-left:20px;font-size:14.5px;line-height:1.6}
+.foot h2{font-family:var(--disp);font-weight:500;font-size:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="head">
+<h1>D · d-viagem</h1>
+<div class="th">Uma jornada pela Itália — mapa onde cada cidade é uma etapa, com histórias que sobem de nível e notas culturais embutidas no texto.</div>
+<div class="brief">
+<b>O que é:</b> o topo da Biblioteca vira um mapa da Itália com rota Torino → Palermo; cada cidade agrupa histórias de um nível, de A1 (norte) a B2 (sul).<br>
+<b>Por que atrai:</b> progresso visível e tangível, senso de destino, carimbos colecionáveis e curiosidade cultural que dá motivo para continuar.<br>
+<b>Custo:</b> médio-alto — curadoria de histórias por cidade, notas culturais escritas à mão (PT) e arte do mapa/carimbos; o catálogo atual pode ser reaproveitado reetiquetando por cidade.
+</div>
+</div>
+
+<div class="frames">
+<!-- FRAME 1 -->
+<div>
+<div class="cap">1 · Biblioteca — a jornada</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="scroll">
+<h2 class="t">Biblioteca</h2>
+<div class="status">152 histórias no aparelho</div>
+<div class="map">
+<div class="mh"><b>Viagem pela Itália</b><span>3 de 8 etapas</span></div>
+<svg viewBox="0 0 350 330" xmlns="http://www.w3.org/2000/svg">
+<path d="M70 20 L135 15 L190 35 L215 30 L230 55 L215 75 L195 80 L205 110 L235 140 L255 165 L290 185 L300 205 L275 205 L250 190 L225 200 L215 230 L225 255 L200 245 L180 225 L175 195 L150 165 L120 135 L100 105 L80 75 L55 50 Z" fill="var(--s2)" stroke="var(--rule)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M175 290 L205 288 L215 305 L190 315 L170 308 Z" fill="var(--s2)" stroke="var(--rule)" stroke-width="2"/>
+<path d="M70 50 C100 62 120 55 135 48 C165 50 195 55 205 58 C200 80 215 100 205 128 C230 150 235 175 245 185 C225 210 225 240 215 245 L205 285" fill="none" stroke="var(--fa)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+<g fill="var(--ink)"><path d="M70 50 C100 62 120 55 135 48 C150 50 160 52 168 53" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></g>
+<circle class="pl" cx="205" cy="105" r="9"/>
+<g font-family="Literata,Georgia,serif" font-size="11">
+<circle cx="70" cy="50" r="7" fill="var(--ink)"/><text x="82" y="42" fill="var(--ink)">Torino</text><text x="82" y="54" fill="var(--mu)" font-size="9">A1 ✓</text>
+<circle cx="135" cy="48" r="7" fill="var(--ink)"/><text x="115" y="34" fill="var(--ink)">Milano</text><text x="115" y="70" fill="var(--mu)" font-size="9">A1 ✓</text>
+<circle cx="205" cy="58" r="7" fill="var(--ink)"/><text x="215" y="52" fill="var(--ink)">Venezia</text><text x="215" y="63" fill="var(--mu)" font-size="9">A2 ✓</text>
+<circle cx="205" cy="105" r="8" fill="var(--ac)" stroke="var(--ink)" stroke-width="2"/><text x="218" y="102" fill="var(--ink)" font-weight="700">Bologna</text><text x="218" y="114" fill="var(--ink)" font-size="9">A2 · você está aqui</text>
+<circle cx="205" cy="128" r="6" fill="var(--bg)" stroke="var(--fa)" stroke-width="2"/><text x="215" y="140" fill="var(--mu)">Firenze</text><text x="215" y="151" fill="var(--fa)" font-size="9">B1</text>
+<circle cx="245" cy="185" r="6" fill="var(--bg)" stroke="var(--fa)" stroke-width="2"/><text x="170" y="190" fill="var(--mu)">Roma</text><text x="170" y="201" fill="var(--fa)" font-size="9">B1</text>
+<circle cx="225" cy="243" r="6" fill="var(--bg)" stroke="var(--fa)" stroke-width="2"/><text x="150" y="247" fill="var(--mu)">Napoli</text><text x="150" y="258" fill="var(--fa)" font-size="9">B1+</text>
+<circle cx="205" cy="288" r="6" fill="var(--bg)" stroke="var(--fa)" stroke-width="2"/><text x="226" y="295" fill="var(--mu)">Palermo</text><text x="226" y="306" fill="var(--fa)" font-size="9">B2</text>
+</g>
+</svg>
+</div>
+<div class="sec"><h3>Bologna · A2</h3><a>4 de 9 lidas</a></div>
+<div class="card cur"><div class="k">Continuar · Viagem · Trem · Bolonha</div><h4>Il treno per Bologna</h4><p>Un ritardo, un caffè e un incontro</p>
+<div class="row"><span class="chip A2">A2</span>12 min<div class="bar"><i style="width:55%"></i></div>55%</div></div>
+<div class="card"><div class="k">Comida · Tradição · Bolonha</div><h4>Il segreto del ragù</h4><p>La ricetta di nonna Ada</p>
+<div class="row"><span class="chip A2">A2</span>9 min<div class="bar"><i style="width:0"></i></div></div></div>
+<div class="card"><div class="k">Cidade · Cultura · Bolonha</div><h4>Sotto i portici</h4><p>Una passeggiata fino a San Luca</p>
+<div class="row"><span class="chip A2">A2</span>10 min<div class="bar"><i style="width:0"></i></div></div></div>
+<a class="cat">Catálogo completo · 152 histórias →</a>
+</div>
+<div class="tabs"><div class="on"><span>📖</span>Biblioteca</div><div><span>🔤</span>Dicionário</div><div><span>🔁</span>Revisão</div><div><span>⚙️</span>Ajustes</div></div>
+</div>
+</div>
+
+<!-- FRAME 2 -->
+<div>
+<div class="cap">2 · Leitor — nota cultural e carimbo</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="rh"><span>‹ Bologna</span><b>Il segreto del ragù</b><span>Aa</span></div>
+<div class="scroll" style="padding:0;overflow:hidden">
+<div class="read">
+<p>Ada mescola il <span class="w">ragù</span> con pazienza. «Per fare le <span class="w hl">tagliatelle</span> servono uova, farina e le mani giuste», dice a Marco.</p>
+<div class="tr" style="margin:-8px 0 12px">Ada mexe o ragù com paciência. “Para fazer tagliatelle é preciso ovos, farinha e as mãos certas”, diz a Marco.</div>
+<p>Marco ride: «A Londra mangio gli spaghetti alla bolognese ogni settimana!»</p>
+</div>
+<div class="note"><div class="k">🍝 Nota cultural</div>
+Em Bolonha ninguém diz “spaghetti alla bolognese”. O prato autêntico é <i>tagliatelle al ragù</i>: a massa larga e porosa segura melhor o molho de carne cozido por horas. A receita oficial está registrada na Câmara de Comércio da cidade desde 1982.</div>
+<div class="read" style="padding-top:2px">
+<p>Ada scuote la testa e sorride: «Qui, caro mio, si mangiano solo le tagliatelle.»</p>
+</div>
+<div class="stamp">
+<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><circle cx="36" cy="36" r="25" fill="var(--acs)" stroke="var(--ink)" stroke-width="1.5"/><text x="36" y="34" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="10" font-weight="600" fill="#181713">BOLOGNA</text><text x="36" y="46" text-anchor="middle" font-size="9" fill="#181713">2026 · A2</text></svg>
+<div><h5>Carimbo coletado!</h5><p>Você terminou a etapa Bologna. Próxima parada: Firenze · B1</p></div>
+</div>
+</div>
+<div class="tabs" style="height:56px;align-items:center;padding:0"><div class="on" style="font-size:13px">Tradução da frase · toque nas palavras</div></div>
+</div>
+</div>
+</div>
+
+<div class="foot">
+<h2>O que esta direção troca</h2>
+<ul>
+<li>Ganha motivação e senso de progresso (mapa, carimbos), mas perde a neutralidade do catálogo plano: achar uma história específica exige um passo extra.</li>
+<li>Ordem narrativa Norte → Sul ajuda iniciantes, porém prende o leitor numa trilha; o “Catálogo completo” precisa continuar à mão.</li>
+<li>Notas culturais dão profundidade e diferencial editorial, ao custo de redação e revisão manual por história.</li>
+<li>Mapa e carimbos exigem arte e animação extra, e o apelo é mais forte para quem gosta de Itália do que para quem só quer ler.</li>
+</ul>
+</div>
+</body>
+</html>

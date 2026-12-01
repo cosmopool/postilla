@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postilla · A · Folhetim</title>
+<style>
+:root{--bg:#FDFDFC;--s:#F6F6F3;--s2:#EDECE8;--ink:#181713;--mu:#5C5B55;--fa:#878681;--rule:#DDDCD8;--ac:#F2C200;--acs:#FFEB99;
+--disp:'Newsreader','Iowan Old Style',Palatino,Georgia,serif;--txt:'Literata','Iowan Old Style',Charter,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cfcfcb;font-family:var(--txt);color:var(--ink);padding:40px 20px}
+.intro{max-width:880px;margin:0 auto 32px}
+.intro h1{font-family:var(--disp);font-weight:500;font-size:30px}
+.intro .th{font-size:16px;margin:8px 0 14px;color:#333}
+.intro ul{list-style:none;font-size:14px;line-height:1.6;background:#e6e6e2;padding:14px 18px;border-radius:12px}
+.frames{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.cap{text-align:center;font-size:12px;color:#555;margin-bottom:8px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25);border:8px solid #181713;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:hidden;padding:0 20px}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+h2.big{font-family:var(--disp);font-weight:500;font-size:34px;margin-top:6px}
+.sub{font-size:13px;color:var(--mu);margin:2px 0 12px}
+.search{background:var(--s);border-radius:999px;padding:11px 16px;font-size:14px;color:var(--fa)}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mu)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kick{font-size:10.5px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+.series{background:var(--s);border-radius:20px;padding:14px;margin-bottom:14px}
+.top{display:flex;gap:14px}
+.cover{width:92px;height:128px;border-radius:10px 14px 14px 10px;background:linear-gradient(160deg,#F2C200,#d98a00);position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 6px 0 0 rgba(0,0,0,.15),0 3px 8px rgba(0,0,0,.15);color:#181713;text-align:center}
+.cover .e{font-size:34px}.cover .t{font-family:var(--disp);font-size:11px;font-weight:600;margin-top:6px;padding:0 8px;line-height:1.15}
+.stitle{font-family:var(--disp);font-weight:500;font-size:21px;line-height:1.15;margin:3px 0 6px}
+.cast{display:flex;margin:6px 0}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid var(--s);margin-left:-6px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.av:first-child{margin-left:0}
+.meta{font-size:12px;color:var(--mu)}
+.new{display:inline-block;background:var(--acs);border-radius:999px;padding:3px 10px;font-size:11.5px;margin-top:6px}
+.bar{height:4px;background:var(--s2);border-radius:4px;margin:12px 0 4px;display:flex;gap:2px;overflow:hidden}
+.bar i{flex:1;background:var(--ac)}.bar i.o{background:var(--rule)}
+.eps{margin-top:8px;border-top:1px solid var(--rule)}
+.ep{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px;align-items:baseline}
+.ep b{font-family:var(--disp);font-weight:500;width:22px;color:var(--mu)}.ep span{flex:1}.ep em{font-style:normal;font-size:11px;color:var(--fa)}
+.ep.cur span{font-weight:700}
+.lvl{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:#C6EBDC;color:#0E3629}
+.card{border-bottom:1px solid var(--rule);padding:10px 0}
+.card .ct{font-family:var(--disp);font-size:18px;font-weight:500}
+.tabs{height:70px;border-top:1px solid var(--rule);background:var(--bg);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--fa)}
+.tabs div{text-align:center}.tabs .on{color:var(--ink);font-weight:700}.tabs .on span{background:var(--acs);border-radius:999px;padding:2px 14px;display:inline-block}
+.rbar{display:flex;justify-content:space-between;padding:6px 20px;font-size:13px;color:var(--mu)}
+.read{font-size:19px;line-height:1.6;margin-top:6px}
+.read .w{border-bottom:1px dotted var(--fa)}
+.hook{background:var(--acs);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:19px;line-height:1.5;font-style:italic;border-left:4px solid var(--ac)}
+.tr{font-size:13px;color:var(--mu);font-style:italic;margin-top:4px}
+.end{text-align:center;font-size:11px;letter-spacing:.15em;color:var(--fa);margin:10px 0}
+.next{background:var(--s);border-radius:20px;padding:14px;margin-bottom:12px}
+.next h3{font-family:var(--disp);font-weight:500;font-size:19px;margin:2px 0}
+.next p{font-size:13.5px;line-height:1.5;color:var(--mu)}
+.btn{display:block;text-align:center;background:var(--ac);border-radius:999px;padding:11px;font-weight:700;font-size:14px;margin-top:10px}
+.who{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.who .av{margin:0;width:32px;height:32px;border:0;flex:none}
+.who small{color:var(--mu);display:block;font-size:11.5px}
+.bul{max-width:880px;margin:32px auto 0;font-size:14px;line-height:1.6}
+.bul h3{font-family:var(--disp);font-weight:500;font-size:20px;margin-bottom:6px}
+.bul li{margin-left:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="intro">
+<h1>A · Folhetim</h1>
+<p class="th">Tese: histórias viram séries com capítulos e personagens recorrentes; capítulo novo toda semana e gancho no fim de cada um dão motivo para voltar.</p>
+<ul>
+<li><b>O que é:</b> a série passa a ser a unidade da Biblioteca; cada história é um capítulo, com elenco fixo e continuidade.</li>
+<li><b>Por que atrai:</b> o leitor se apega aos personagens, quer saber o que acontece e volta toda semana; o vocabulário se repete naturalmente.</li>
+<li><b>Custo:</b> alto e contínuo; exige roteiro de série, bíblia de personagens e calendário semanal de capítulos A2/B1 (com tradução e áudio).</li>
+</ul>
+</div>
+
+<div class="frames">
+<div>
+<div class="cap">1 · Biblioteca</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="scroll">
+<h2 class="big">Biblioteca</h2>
+<div class="sub">152 histórias · 6 séries no aparelho</div>
+<div class="search">Buscar histórias e séries</div>
+<div class="chips"><span class="chip on">Séries</span><span class="chip">Avulsas</span><span class="chip">Nível</span><span class="chip">Tema</span></div>
+
+<div class="series">
+<div class="top">
+<div class="cover"><div class="e">🏠</div><div class="t">La pensione di via Garibaldi</div></div>
+<div style="flex:1">
+<div class="kick">Série · Bolonha · A2</div>
+<div class="stitle">La pensione di via Garibaldi</div>
+<div class="cast"><div class="av" style="background:#FFEB99">MA</div><div class="av" style="background:#DEF7EC">NI</div><div class="av" style="background:#C6EBDC">GI</div><div class="av" style="background:#EDECE8">+3</div></div>
+<div class="meta">Capítulo 4 de 12 · <span class="lvl">A2</span> · 10 min</div>
+<div class="new">Novo capítulo sexta-feira</div>
+</div></div>
+<div class="bar"><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div>
+<div class="eps">
+<div class="ep"><b>3</b><span>Una chiave misteriosa</span><em>lido</em></div>
+<div class="ep cur"><b>4</b><span>La stanza numero sette</span><em>continuar</em></div>
+<div class="ep"><b>5</b><span>Una lettera da Napoli</span><em>sex, 6 dez</em></div>
+</div></div>
+
+<div class="card"><div class="kick">Viagem · trem · Bolonha</div><div class="ct">Il treno per Bologna</div><div class="meta"><span class="lvl">A2</span> · 12 min · ♪ 4:12 · avulsa</div></div>
+</div>
+<div class="tabs"><div class="on"><span>📖</span><br>Biblioteca</div><div>Dicionário</div><div>Revisão</div><div>Ajustes</div></div>
+</div></div>
+
+<div>
+<div class="cap">2 · Fim do capítulo 4 no Leitor</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="rbar"><span>‹ Cap. 4</span><span>▶ 6:20 / 6:48</span></div>
+<div class="scroll">
+<div class="read">Marta apre la porta con calma. La stanza è vuota, ma sul letto c'è una <span class="w">valigia</span> aperta.</div>
+<div class="hook">Dentro la valigia c'è una foto di sua nonna… e una data di domani.</div>
+<div class="tr">Dentro da mala há uma foto da avó dela… e uma data de amanhã.</div>
+<div class="end">— FINE DEL CAPITOLO 4 —</div>
+
+<div class="next">
+<div class="kick">Próximo capítulo · sex, 6 dez</div>
+<h3>5 · Una lettera da Napoli</h3>
+<p>Chi ha lasciato la valigia? Nino sa qualcosa, ma non vuole parlare.</p>
+<div class="btn">🔔 Avisar quando sair</div>
+</div>
+
+<div class="kick" style="margin-bottom:4px">Personagens</div>
+<div class="who"><div class="av" style="background:#FFEB99">MA</div><div><b>Marta</b> · la protagonista<small>a protagonista, estuda em Bolonha</small></div></div>
+<div class="who"><div class="av" style="background:#DEF7EC">NI</div><div><b>Nino</b> · il portiere<small>o porteiro, sabe mais do que diz</small></div></div>
+<div class="who"><div class="av" style="background:#C6EBDC">GI</div><div><b>Signora Gina</b> · la padrona<small>a dona da pensão, severa e curiosa</small></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="bul">
+<h3>O que se troca</h3>
+<ul>
+<li>Ganha retenção e hábito semanal; perde a simplicidade de “abrir e ler qualquer coisa” (quem começa no capítulo 7 fica perdido).</li>
+<li>Exige produção contínua e consistente (elenco, tom, nível); o catálogo de 152 avulsas vira segundo plano.</li>
+<li>“Novo capítulo toda semana” é promessa de calendário: com o app offline, depende de atualização de conteúdo baixado.</li>
+<li>Cliffhanger e recap de personagens ocupam espaço no Leitor e acrescentam telas novas a manter.</li>
+</ul>
+</div>
+</body>
+</html>

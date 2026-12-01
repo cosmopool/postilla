@@ -59,7 +59,7 @@ Reference implementation: `identity.html` uses every class below.
 
 Icons: [Lucide](https://lucide.dev) pinned `lucide@0.460.0`, stroke 1.5. Names: `library-big` (Biblioteca), `book-a` (Dicionário), `settings-2` (Ajustes), `chevron-left`, `search`, `bookmark` (saved = same glyph filled via `.ui-iconbtn--bookmark[aria-pressed="true"]`), `volume-2`, `a-large-small`, `rows-2` (was the translation button's icon up to v0.3), `languages` (translation button), `ellipsis`, `x`, `check`.
 
-Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, glyph filled via `.ui-transport__play`), `skip-back` ("Frase anterior"), `rotate-ccw` ("Ouvir de novo"), `headphones` (narration length on the card), `download` (Reader wait, `.ui-wait__icon`), `chevron-down` (facet, collapsed zero values), `chevron-up` (zero values expanded), `chevron-right` (trailing affordance on rows and cards, e.g. Ajustes › Idiomas), `circle-arrow-up` (status-line notice), `external-link` ("Atualizar na loja" leaves the app). `sliders` is **not** on the list: the "Filtros" button it belonged to was dropped for the three facets.
+Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, glyph filled via `.ui-transport__play`), `skip-back` ("Frase anterior"), `rotate-ccw` ("Ouvir de novo"), `headphones` (narration length on the card), `download` (Reader wait, `.ui-wait__icon`), `chevron-down` (facet, collapsed zero values), `chevron-up` (zero values expanded), `chevron-right` (trailing affordance on rows and cards, e.g. Ajustes › Idiomas), `circle-arrow-up` (status-line notice), `external-link` ("Atualizar na loja" leaves the app), `bell` (notification permission dialog in the Reader). `sliders` is **not** on the list: the "Filtros" button it belonged to was dropped for the three facets.
 
 **Revisão tab icon: pending.** Until the brand lead picks one, every mock uses `check` from the list above as a placeholder. Requested (book-revisao › Em aberto A1): `layers` (a stack of cards), with `repeat-2` and `notebook-pen` as alternatives.
 
@@ -99,6 +99,7 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 | `.ui-empty` | `__icon` · `__title` · `__text` · `__action` · `--compact` | Empty / not found / offline. |
 | `.ui-toast` | `<p class="ui-toast" role="status">` + `.is-shown` (2.6 s) · `--static` · `--action` + `__action` | Inside `.phone__screen`. With one action ("Desfazer"): `<div class="ui-toast ui-toast--action" role="status"><span>…</span><button class="ui-toast__action">Desfazer</button></div>`, shown for 6 s; the timer pauses while the toast has focus, and the focus is never moved to it. The action is underlined text in `--color-on-ink`, with an inset `--color-on-ink` focus ring. Used by "Já sei esta palavra", "Tirar da Revisão" and, when adopted, SAL-02 ("Removida das Salvas. Desfazer"). |
 | `.ui-overlay` / `.ui-scrim` / `.ui-sheet` | `__head` · `__title` + `.ui-grip` · `--tall` (with `__count`, `__note`, `__body`, `__group`, `__more`, `__foot`) | Bottom sheet for quick settings (Aa) and, as `--tall`, the Library facet sheets (BIB-05). The dictionary never opens in a sheet. |
+| `.ui-dialog` | `--centered` · `__icon` · `__title` · `__text` · `__actions` (`--inline`) | Centered modal dialog inside `.ui-overlay` > `.ui-scrim`: notification permission pre-prompt in the Reader (LEI-15) and confirmation dialogs (e.g. clear history). |
 | `.ui-trbtn` / `__label` | `<button class="ui-trbtn" type="button"><i data-lucide="languages" aria-hidden="true"></i><span class="ui-trbtn__label" data-alt="Ocultar tradução">Mostrar tradução</span></button>` | Translation button (dock). See "Reader dock". |
 | `.ui-transport` / `__play` | `<div class="ui-transport" role="group" aria-label="Narração">` + `.ui-iconbtn` (`skip-back`) + `.ui-transport__play` (`play`/`pause`) + `.ui-iconbtn` (`rotate-ccw`) | Narration transport (LEI-15). See "Reader dock". |
 | `.ui-dock__pct` | `<span class="ui-dock__pct">36%<span> lido</span></span>` · "Lida" when completed (no inner span) | "N% lido" (LEI-07); shrinks on narrow screens. |
@@ -261,6 +262,25 @@ Checklist row (`.ui-check`): a 20px box (`--radius-mark`, 1.5px `--color-ink-mut
 | expression selected | `.ui-expression.is-selected` around several `.ui-word` | the same grifo spanning the words **and** the spaces, plus two selection handles (2px stem + knob in `--color-word-selected-line`) | long-press + drag; opens the expression's entry |
 
 Never color the word text itself. Never use bold for state.
+
+### Modal dialog
+
+Used inside `.ui-overlay` > `.ui-scrim` for an in-app permission pre-prompt (`.ui-dialog--centered`, Android 13+ notification permission on first Play in the Reader) or short confirmations (`__actions--inline` with ghost/primary small buttons, e.g. clearing Dictionary history):
+
+```html
+<div class="ui-overlay">
+  <div class="ui-scrim" aria-hidden="true"></div>
+  <div class="ui-dialog ui-dialog--centered" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <span class="ui-dialog__icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+    <h3 class="ui-dialog__title" id="dlg-title">Permitir que Postilla envie notificações?</h3>
+    <p class="ui-dialog__text">Exibe controles de narração na tela bloqueada ao sair do Leitor.</p>
+    <div class="ui-dialog__actions">
+      <button class="ui-btn ui-btn--primary ui-btn--block" type="button">Permitir</button>
+      <button class="ui-btn ui-btn--ghost ui-btn--block" type="button">Não permitir</button>
+    </div>
+  </div>
+</div>
+```
 
 ### Forced states (for side-by-side state grids)
 

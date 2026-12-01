@@ -490,6 +490,17 @@
         </div></div>
         <figcaption class="phone__caption"><strong>Leitor</strong> · áudio ainda baixando: sem transporte e sem “narração” no colofão</figcaption>
       </figure>
+      <figure class="phone" aria-label="Leitor no Android 13+, diálogo de notificação no primeiro Play">
+        <div class="phone__device"><div class="phone__screen">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body">
+            <div class="ui-appbar"><button class="ui-iconbtn" type="button" aria-label="Voltar à biblioteca"><i data-lucide="chevron-left" aria-hidden="true"></i></button><p class="ui-appbar__title rd-bartitle" lang="it" aria-hidden="true">Pinocchio, capitolo primo</p><div class="ui-appbar__actions"><button class="ui-iconbtn" type="button" aria-label="Ajustes de leitura"><i data-lucide="a-large-small" aria-hidden="true"></i></button><button class="ui-iconbtn" type="button" aria-label="Mais opções"><i data-lucide="ellipsis" aria-hidden="true"></i></button></div></div><div class="phone__scroll rd-content" lang="it"><header class="ui-titlepage"><p class="ui-titlepage__meta"><span class="ui-level" data-level="a1">A1</span><span lang="pt-BR">Clássicos</span></p><h4 class="ui-titlepage__title">Pinocchio, capitolo primo</h4><p class="ui-titlepage__sub">Mastro Ciliegia trova un pezzo di legno che parla.</p><dl class="ui-colophon" lang="pt-BR"><div><dt>Texto</dt><dd>Carlo Collodi<small>Licença CC BY-SA 4.0</small></dd></div><div><dt>Leitura</dt><dd>9 min · narração de 4:12</dd></div></dl></header><p class="rd-text">C’era una volta… «Un re!» diranno subito i miei piccoli lettori.</p></div><div class="ui-dock"><div class="ui-progress ui-progress--accent rd-timeline" aria-hidden="true"><i style="--p:0%"></i></div><div class="ui-dock__row"><div class="ui-transport" role="group" aria-label="Narração"><button class="ui-iconbtn" type="button" aria-label="Frase anterior" disabled><i data-lucide="skip-back" aria-hidden="true"></i></button><button class="ui-transport__play" type="button" aria-label="Ouvir narração a partir daqui"><i data-lucide="play" aria-hidden="true"></i></button><button class="ui-iconbtn" type="button" aria-label="Ouvir de novo" disabled><i data-lucide="rotate-ccw" aria-hidden="true"></i></button></div><span class="ui-dock__pct">0%<span> lido</span></span><button class="ui-trbtn" type="button"><i data-lucide="languages" aria-hidden="true"></i><span class="ui-trbtn__label" data-alt="Ocultar tradução">Mostrar tradução</span></button></div></div>
+          </div>
+          <div class="phone__home" aria-hidden="true"></div>
+          <div class="ui-overlay"><div class="ui-scrim" aria-hidden="true"></div><div class="ui-dialog ui-dialog--centered" role="dialog" aria-modal="true" aria-labelledby="rd-notif-t"><span class="ui-dialog__icon" aria-hidden="true"><i data-lucide="bell"></i></span><p class="ui-dialog__title" id="rd-notif-t">Permitir que Postilla envie notificações?</p><p class="ui-dialog__text">Exibe controles de narração na tela bloqueada ao sair do Leitor.</p><div class="ui-dialog__actions"><button class="ui-btn ui-btn--primary ui-btn--block" type="button">Permitir</button><button class="ui-btn ui-btn--ghost ui-btn--block" type="button">Não permitir</button></div></div></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Leitor</strong> · Android 13+: pedido de notificação no primeiro Play</figcaption>
+      </figure>
     </div>
 
     <h3 class="book-h3">Palavra, expressão e verbete</h3>
@@ -759,7 +770,7 @@
         <tr><td>Rolar</td><td>Lê a história</td><td>Título entra na barra; “N% lido” acompanha o parágrafo do topo. A primeira rolagem apaga o grifo residual. Tocando, para o acompanhamento do texto até o próximo Play ou botão do transporte.</td></tr>
         <tr><td>Borda esquerda, na história</td><td>Volta à Biblioteca</td><td>Gesto do sistema, acompanha o dedo.</td></tr>
         <tr><td>Borda esquerda, no verbete</td><td>Volta à história</td><td>Igual ao ‹. Grifo residual ao soltar.</td></tr>
-        <tr><td>Sair do Leitor · app em segundo plano</td><td>Para · pausa a narração</td><td>Sair para a narração; mandar o app para o segundo plano pausa (sem tocar com a tela bloqueada, §10).</td></tr>
+        <tr><td>Sair do Leitor · app em segundo plano</td><td>Para · continua tocando</td><td>Sair para a narração e encerra os controles do sistema; bloquear a tela ou trocar de app continua tocando enquanto o Leitor estiver aberto (LEI-15).</td></tr>
         <tr><td>Pinça</td><td>Nada</td><td>Tamanho só pelo Aa: refluir o texto sob o dedo provoca toques errados.</td></tr>
         <tr><td>Toque duplo</td><td>Igual a um toque</td><td>Sem zoom. Conta como um toque só: não marca e desmarca.</td></tr>
         <tr><td>Teclado</td><td>Tab · ← → · Enter · Esc</td><td>Tab entra na coluna na última palavra aberta (foco itinerante, um só ponto de Tab). ← → percorrem palavras, Enter abre o verbete, Esc volta à história.</td></tr>
@@ -802,7 +813,7 @@
       <dt>Marca</dt><dd>A frase lida, entre o início e o fim dela no áudio, ganha o visual da frase pareada (TRA-05, neutro) e <code>aria-current</code>; o texto rola para mantê-la à vista. Pausada, a marca fica. Um toque no texto também marca (LEI-05); até haver frase marcada, “Frase anterior” e “Ouvir de novo” ficam desativados.</dd>
       <dt>Acompanhamento</dt><dd>Rolar com o dedo para o acompanhamento até o próximo Play ou botão do transporte. Tocando, um toque numa frase leva a narração para o começo dela. Abrir um verbete (pressão longa) pausa, e na volta continua pausada.</dd>
       <dt>Linha da narração</dt><dd>A partir do primeiro Play, 2px de <code>--color-accent</code> no topo da doca: posição ÷ <code>audio_ms</code>, só preenchimento, sem trilho. Para na pausa. Não responde ao toque e não tem tempo escrito nem cursor. Antes do primeiro Play não há linha.</dd>
-      <dt>Fim</dt><dd>Sair do Leitor para a narração; segundo plano pausa. Sem velocidade, sem cursor de tempo, sem minutos, sem “próxima frase”, sem áudio em português (§10): a linha é o único indicador de tempo.</dd>
+      <dt>Fim e segundo plano</dt><dd>Sair do Leitor para a narração e encerra a sessão de mídia; bloquear a tela ou trocar de app continua tocando enquanto o Leitor estiver aberto. Na tela bloqueada e na notificação do sistema, a sessão aparece do primeiro Play até sair do Leitor ou a narração terminar (e segue visível na pausa, inclusive com um verbete aberto): mostra título, autor (ou “Postilla”) e ícone do app, botões −10 s · Play/Pause · +10 s e barra de progresso arrastável. No Android 13+, o primeiro Play exibe o diálogo de notificação (<code>.ui-dialog--centered</code>) antes da permissão do sistema; recusar guarda a escolha e mantém o áudio em segundo plano sem notificação. Desconectar fones ou perder foco de áudio pausa sem retomar sozinho; avisos curtos abaixam o volume temporariamente. Dentro do Leitor continuam sem velocidade, sem cursor de tempo, sem minutos, sem “próxima frase” e sem áudio em português (§10): a linha de 2 px é o único indicador de tempo.</dd>
       <dt>Movimento</dt><dd>A marca troca de frase em <code>--dur-fast</code>, só fundo e cor do texto. A rolagem de acompanhamento usa <code>--dur-base</code>; com movimento reduzido, salta.</dd>
     </dl>
 
@@ -855,6 +866,7 @@
         <tr><td>Doca</td><td><span class="rd-nowrap">36% lido</span> · Lida</td><td>Sem tempo restante e sem “Concluída”. Acessível sempre inteiro, mesmo quando a tela estreita esconde a palavra ou o número</td></tr>
         <tr><td>Transporte</td><td>Narração · Frase anterior · Ouvir de novo</td><td>Nome do grupo e das pontas</td></tr>
         <tr><td>Disco</td><td>Ouvir narração a partir daqui · Pausar narração · Continuar narração</td><td>O rótulo é o estado: sem <code>aria-pressed</code></td></tr>
+        <tr><td>Notificação (Android 13+)</td><td>Permitir que Postilla envie notificações?</td><td>“Exibe controles de narração na tela bloqueada ao sair do Leitor.” · Permitir · Não permitir (uma vez, no primeiro Play)</td></tr>
         <tr><td>Tradução</td><td>Mostrar tradução · Ocultar tradução</td><td>Sem tradução: “Mostrar tradução” desativado, com a dica “Esta história ainda não tem tradução em português”. Sem estado “Carregando”</td></tr>
         <tr><td>Espera</td><td>O português ainda está chegando</td><td>“Você trocou o idioma das traduções. O italiano desta história já está aqui; quando a tradução terminar de baixar, a história abre sozinha.” · Ler sem tradução · Voltar à biblioteca</td></tr>
         <tr><td>Espera, sem o italiano</td><td>Esta história ainda está chegando</td><td>“Você trocou de idioma. Quando os arquivos terminarem de baixar, ela abre sozinha.” · Voltar à biblioteca</td></tr>
@@ -900,7 +912,7 @@
       </figure>
       <figure>
         <div class="book-dd__stage"><div class="rd-bad-row"><span class="rd-bad-time">0:42</span><span class="rd-bad-bar"><span class="ui-progress" aria-hidden="true"><i style="--p:17%"></i></span></span><span class="rd-bad-time">4:12</span><span>1,25×</span></div></div>
-        <figcaption><span class="book-dd__tag book-dd__tag--dont"><i data-lucide="x" aria-hidden="true"></i>Não faça</span><br>Não ponha cursor de tempo, minutos, trilho ou velocidade. Ficam fora do escopo (§10) e transformam a leitura num player; o tempo é só a linha fina da doca.</figcaption>
+        <figcaption><span class="book-dd__tag book-dd__tag--dont"><i data-lucide="x" aria-hidden="true"></i>Não faça</span><br>Dentro do Leitor, não ponha cursor de tempo, minutos, trilho ou velocidade. Ficam fora da leitura (§10) e transformam a página num player; na tela do app o tempo é só a linha fina da doca (o cursor e o salto de ±10 s ficam só nos controles de mídia do sistema).</figcaption>
       </figure>
       <figure>
         <div class="book-dd__stage" lang="it"><p class="rd-text">Compra un <span class="ui-word is-saved">biglietto</span> alla macchinetta e si siede vicino al <span class="ui-word is-selected">finestrino</span>.</p><p class="rd-hint" lang="pt-BR"><i data-lucide="chevron-left" aria-hidden="true"></i>Verbete em página inteira, com “Voltar à história”</p></div>

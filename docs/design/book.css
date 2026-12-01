@@ -616,6 +616,24 @@ a.ui-hero:hover, a.ui-hero:active, .ui-hero.is-hover, .ui-hero.is-active { backg
 .ui-sheet__more:focus-visible, .ui-sheet__more.is-focus { outline-offset: calc(var(--border-focus) * -1); }
 .ui-sheet__more svg, .ui-sheet__more [data-lucide] { width: var(--space-4); height: var(--space-4); }
 .ui-sheet__foot { flex: none; display: grid; gap: var(--space-1); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-3) var(--gutter) 0; border-top: var(--border-hairline) solid var(--color-rule); }
+/* modal dialog: <div class="ui-overlay"><div class="ui-scrim"></div><div class="ui-dialog" role="dialog" aria-modal="true" aria-labelledby="…">…</div></div>
+   centered: add .ui-dialog--centered for pre-prompts with .ui-dialog__icon (e.g. Android 13+ notification dialog). */
+.ui-dialog {
+  grid-area: 1 / 1; align-self: center; justify-self: center; display: grid; gap: var(--space-3);
+  width: calc(100% - var(--space-12)); max-width: 312px; padding: var(--space-5);
+  border-radius: var(--radius-card); border: var(--border-hairline) solid var(--color-rule);
+  background: var(--color-bg); color: var(--color-ink); box-shadow: var(--shadow-2);
+}
+.ui-dialog--centered { text-align: center; justify-items: center; padding-top: var(--space-6); }
+.ui-dialog__icon {
+  display: grid; place-items: center; width: var(--space-10); height: var(--space-10);
+  border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-ink);
+}
+.ui-dialog__icon svg, .ui-dialog__icon [data-lucide] { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.ui-dialog__title { margin: 0; font: var(--type-heading); letter-spacing: var(--tracking-tight); color: var(--color-ink); }
+.ui-dialog__text { margin: 0; font: var(--type-small); color: var(--color-ink-muted); }
+.ui-dialog__actions { display: grid; gap: var(--space-2); width: 100%; margin-top: var(--space-2); }
+.ui-dialog__actions--inline { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-1); }
 /* split divider: <div class="ui-divider"><span>label</span><span class="ui-divider__handle" role="separator" tabindex="0"><span class="ui-grip"></span></span><span class="ui-divider__ratio">50 / 50</span></div>
    .is-hover = pointer over · .is-active = dragging · .ui-divider__handle.is-focus = keyboard (inset ring) */
 .ui-divider {

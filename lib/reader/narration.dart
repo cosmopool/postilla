@@ -25,14 +25,34 @@ class Narration {
   static StreamSubscription<Object?>? _sub;
 
   /// Loads `path` and takes the player; its duration in ms, or 0 when it couldn't be loaded.
-  Future<int> load(String path) async {
+  Future<int> load(String path, {String title = '', String subtitle = ''}) async {
     _owner = this;
     try {
-      return await _methods.invokeMethod<int>('load', {'path': path}) ?? 0;
+      return await _methods.invokeMethod<int>('load', {'path': path, 'title': title, 'subtitle': subtitle}) ?? 0;
     } on PlatformException {
       return 0;
     } on MissingPluginException {
       return 0; // no audio channel on this platform
+    }
+  }
+
+  Future<bool> hasNotificationPermission() async {
+    try {
+      return await _methods.invokeMethod<bool>('notificationPermission') ?? true;
+    } on PlatformException {
+      return true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
+
+  Future<bool> requestNotificationPermission() async {
+    try {
+      return await _methods.invokeMethod<bool>('requestNotificationPermission') ?? true;
+    } on PlatformException {
+      return true;
+    } on MissingPluginException {
+      return true;
     }
   }
 

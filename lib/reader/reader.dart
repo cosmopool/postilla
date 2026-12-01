@@ -121,6 +121,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   int _cur = -1; // the marked sentence, in reading order; -1 before the first Play
   bool _started = false;
   bool _seekOnPlay = false;
+  bool _askingPermission = false;
+  int _lastMs = -1;
   int _durMs = 0;
   final _played = ValueNotifier(0.0);
   int _longP = -1;
@@ -209,7 +211,12 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_audio || _story.audioMs == 0 || _paras.isEmpty || _paras.first.times.isEmpty) return;
     final path = await dbNarration(widget.story.id);
     if (path.isEmpty || !mounted || _audio) return;
-    final dur = await _narration.load(path);
+    final author = widget.lists.author(_story.author);
+    final dur = await _narration.load(
+      path,
+      title: _story.title,
+      subtitle: author.isEmpty ? 'Postilla' : author,
+    );
     if (dur <= 0 || !mounted) return;
     _durMs = dur;
     _narration.listen(_onPosition);
@@ -228,9 +235,11 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (!mounted) return;
     if (_durMs > 0) _played.value = (ms / _durMs).clamp(0.0, 1.0);
     if (playing != _playing) setState(() => _playing = playing);
-    if (!playing) return;
-    final g = sentenceAt(_starts, ms);
-    if (g >= 0 && g != _cur) _mark(g);
+    if (playing || (_started && ms != _lastMs)) {
+      _lastMs = ms;
+      final g = sentenceAt(_starts, ms);
+      if (g >= 0 && g != _cur) _mark(g);
+    }
   }
 
   /// Marks sentence `g` (TRA-05's look, both halves) and, while following, scrolls to it.
@@ -248,10 +257,37 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_split) _reveal(1, p, s);
   }
 
+  Future<void> _ensureNotificationPermission() async {
+    if (_askingPermission || settings.value.notificationAsked) return;
+    _askingPermission = true;
+    try {
+      final granted = await _narration.hasNotificationPermission();
+      if (granted || !mounted) return;
+      final allow = await showPromptDialog(
+        context,
+        glyph: Glyphs.bell,
+        title: ui.notificationTitle,
+        body: ui.notificationBody,
+        allowLabel: ui.allow,
+        denyLabel: ui.dontAllow,
+      );
+      markNotificationAsked();
+      if (allow && mounted) await _narration.requestNotificationPermission();
+    } finally {
+      _askingPermission = false;
+    }
+  }
+
   /// Plays from the start of sentence `g`, following it.
   Future<void> _playFrom(int g) async {
+    if (_askingPermission) return;
+    if (!_started) {
+      await _ensureNotificationPermission();
+      if (!mounted) return;
+    }
     _following = true;
     _seekOnPlay = false;
+    _lastMs = _starts[g];
     if (!_started) setState(() => _started = true);
     _mark(g);
     await _narration.seek(_starts[g]);
@@ -260,30 +296,52 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   /// Play ↔ Pause. The first Play starts at the paragraph at the top of the screen; after a
   /// pause, Play resumes there and scrolls back to the mark (§11 #35).
-  void _togglePlay() {
+  Future<void> _togglePlay() async {
+    if (_askingPermission) return;
     if (_playing) {
-      _narration.pause();
+      await _narration.pause();
       return;
     }
     if (_cur < 0) {
       final g = _order.indexWhere((o) => o.$1 >= _focusPara);
-      _playFrom(g < 0 ? 0 : g);
+      await _playFrom(g < 0 ? 0 : g);
       return;
     }
     if (_seekOnPlay) {
-      _playFrom(_cur);
+      await _playFrom(_cur);
       return;
+    }
+    if (!_started) {
+      await _ensureNotificationPermission();
+      if (!mounted) return;
+      setState(() => _started = true);
     }
     _following = true;
     _mark(_cur);
-    _narration.play();
+    await _narration.play();
   }
 
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // The app leaving the foreground pauses (LEI-15, §11 #31).
-    if (state != AppLifecycleState.resumed && _playing) _narration.pause();
+    if (state == AppLifecycleState.resumed && _audio && _started) {
+      _syncFromPlayer();
+    }
+  }
+
+  Future<void> _syncFromPlayer() async {
+    final ms = await _narration.position();
+    if (!mounted || !_audio || !_started) return;
+    if (_durMs > 0) _played.value = (ms / _durMs).clamp(0.0, 1.0);
+    _lastMs = ms;
+    final g = sentenceAt(_starts, ms);
+    if (g >= 0 && g != _cur) {
+      _mark(g);
+    } else if (_following && _cur >= 0) {
+      final (p, s) = _order[_cur];
+      _reveal(0, p, s);
+      if (_split) _reveal(1, p, s);
+    }
   }
 
   /// While it waits (BIB-12), a sync that wrote the index may have brought the files: the
@@ -472,9 +530,13 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _actS = s;
       if (g >= 0) {
         _cur = g;
-        _seekOnPlay = true;
+        _seekOnPlay = !_started;
       }
     });
+    if (g >= 0 && _started) {
+      _lastMs = _starts[g];
+      _narration.seek(_starts[g]);
+    }
     _announceSentence(p, s, fromPt);
     if (_split) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(fromPt ? 0 : 1, p, s));
   }

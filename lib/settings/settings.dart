@@ -25,6 +25,7 @@ class Settings {
     this.hints = const {},
     this.tapWord = false,
     this.longPressMs = 300,
+    this.notificationAsked = false,
   });
 
   final int textSize; // 0…4 (LEI-08)
@@ -35,6 +36,7 @@ class Settings {
   final Set<String> hints; // first-use hints already seen (LEI-11)
   final bool tapWord;
   final int longPressMs;
+  final bool notificationAsked;
 
   static const longPressSteps = [200, 300, 400, 500, 600];
 
@@ -50,6 +52,7 @@ class Settings {
     Set<String>? hints,
     bool? tapWord,
     int? longPressMs,
+    bool? notificationAsked,
   }) => Settings(
     textSize: textSize ?? this.textSize,
     leading: leading ?? this.leading,
@@ -62,6 +65,7 @@ class Settings {
     hints: hints ?? this.hints,
     tapWord: tapWord ?? this.tapWord,
     longPressMs: longPressMs ?? this.longPressMs,
+    notificationAsked: notificationAsked ?? this.notificationAsked,
   );
 
   int get italianAreas => [navIt, uiIt, dictIt, glossIt].where((x) => x).length;
@@ -83,6 +87,7 @@ class Settings {
       hints: {for (final h in (m['hints'] as List?) ?? const []) h as String},
       tapWord: g['tap'] == 'word',
       longPressMs: longPressSteps.contains(lp) ? lp! : 300,
+      notificationAsked: m['notifAsked'] == true,
     );
   }
 }
@@ -160,6 +165,12 @@ void markHintSeen(String hint) {
   final s = settings.value.copyWith(hints: {...settings.value.hints, hint});
   applySettings(s);
   dbSettingSet('hints', s.hints.toList());
+}
+
+void markNotificationAsked() {
+  if (settings.value.notificationAsked) return;
+  applySettings(settings.value.copyWith(notificationAsked: true));
+  dbSettingSet('notifAsked', true);
 }
 
 // ---------------------------------------------------------------- reading controls

@@ -257,13 +257,9 @@ class _EntryPageState extends State<EntryPage> {
   }
 
   void _more() {
-    final t = context.tk;
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      backgroundColor: t.bg,
-      barrierColor: t.scrim,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -273,7 +269,7 @@ class _EntryPageState extends State<EntryPage> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: t.inkFaint, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: ctx.tk.inkFaint, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 8),
               ListRow(

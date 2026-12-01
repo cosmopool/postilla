@@ -172,15 +172,11 @@ Future<void> openFacetSheet(
   required Facet facet,
   required VoidCallback onChanged,
 }) {
-  final t = context.tk;
   final tall = facet != Facet.level;
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true, // the short sheet stays short, but may grow and scroll on a small screen
-    backgroundColor: t.bg,
-    barrierColor: t.scrim,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (ctx) => FacetSheet(index: index, query: query, facet: facet, onChanged: onChanged, tall: tall),
   );
 }

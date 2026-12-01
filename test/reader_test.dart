@@ -12,6 +12,8 @@ import 'package:postilla/reader/reader.dart';
 import 'package:postilla/reader/titlepage.dart';
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
+import 'package:postilla/ui/theme.dart';
+import 'package:postilla/ui/widgets.dart';
 
 import 'content.dart';
 
@@ -268,5 +270,74 @@ void main() {
     t.view.physicalSize = const Size(340 * 3, 874 * 3);
     await settle(t);
     await check('narrower screen');
+  });
+
+  testWidgets('reading sheet updates text size across multiple steps, line spacing selector and sheet theme', (t) async {
+    final prev = settings.value;
+    addTearDown(() {
+      setReading(size: prev.textSize, leading: prev.leading);
+      setTheme(prev.theme);
+    });
+    setReading(size: 1, leading: 1);
+    setTheme(ThemeMode.light);
+
+    await openPage(t, await treno(t));
+    await t.tap(find.bySemanticsLabel(ui.readingSettings));
+    await settle(t);
+
+    final dec = find.descendant(of: find.byType(ReadingControls), matching: find.text('A')).first;
+    final inc = find.descendant(of: find.byType(ReadingControls), matching: find.text('A')).last;
+
+    expect(settings.value.textSize, 1);
+    await t.tap(inc);
+    await settle(t);
+    expect(settings.value.textSize, 2);
+    await t.tap(inc);
+    await settle(t);
+    expect(settings.value.textSize, 3);
+    await t.tap(inc);
+    await settle(t);
+    expect(settings.value.textSize, 4);
+
+    await t.tap(dec);
+    await settle(t);
+    expect(settings.value.textSize, 3);
+    await t.tap(dec);
+    await settle(t);
+    expect(settings.value.textSize, 2);
+
+    Segmented seg(String label) => t.widget<Segmented>(
+      find.byWidgetPredicate((w) => w is Segmented && w.label == label),
+    );
+
+    expect(seg(ui.lineSpacing).selected, 1);
+    await t.tap(find.text(ui.loose));
+    await settle(t);
+    expect(settings.value.leading, 2);
+    expect(seg(ui.lineSpacing).selected, 2);
+
+    await t.tap(find.text(ui.compact));
+    await settle(t);
+    expect(settings.value.leading, 0);
+    expect(seg(ui.lineSpacing).selected, 0);
+
+    Material sheetMaterial() => t.widget<Material>(
+      find.descendant(of: find.byType(BottomSheet), matching: find.byType(Material)).first,
+    );
+
+    expect(seg(ui.theme).selected, 0);
+    expect(sheetMaterial().color, Tokens.light.bg);
+
+    await t.tap(find.text(ui.dark));
+    await settle(t);
+    expect(settings.value.theme, ThemeMode.dark);
+    expect(seg(ui.theme).selected, 1);
+    expect(sheetMaterial().color, Tokens.darkTokens.bg);
+
+    await t.tap(find.text(ui.light));
+    await settle(t);
+    expect(settings.value.theme, ThemeMode.light);
+    expect(seg(ui.theme).selected, 0);
+    expect(sheetMaterial().color, Tokens.light.bg);
   });
 }

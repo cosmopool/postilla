@@ -171,6 +171,13 @@ ThemeData buildTheme(Tokens t) {
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
     textSelectionTheme: TextSelectionThemeData(cursorColor: t.ink, selectionColor: t.accentSoft, selectionHandleColor: t.ink),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: t.bg,
+      modalBackgroundColor: t.bg,
+      modalBarrierColor: t.scrim,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    ),
     extensions: [t],
   );
 }

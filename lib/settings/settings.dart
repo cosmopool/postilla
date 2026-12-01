@@ -171,7 +171,7 @@ class ReadingControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tk;
-    final s = settings.value;
+    final s = watchSettings(context);
     Widget field(String label, Widget control) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

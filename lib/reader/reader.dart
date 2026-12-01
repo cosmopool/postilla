@@ -729,54 +729,46 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   // ---------------------------------------------------------------- Aa sheet
 
   Future<void> _readingSheet() async {
-    final t = context.tk;
     setState(() => _sheetOpen = true);
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: t.bg,
-      barrierColor: t.scrim,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SettingsScope(
-        child: Builder(
-          builder: (ctx) {
-            watchSettings(ctx);
-            final t = ctx.tk;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (ctx) {
+        watchSettings(ctx);
+        final t = ctx.tk;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: t.inkFaint, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                Row(
                   children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(color: t.inkFaint, borderRadius: BorderRadius.circular(2)),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(nav.reading, style: T.heading.copyWith(color: t.ink)),
                       ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(nav.reading, style: T.heading.copyWith(color: t.ink)),
-                          ),
-                        ),
-                        IconBtn(Glyphs.x, label: ui.closeReading, onTap: () => Navigator.pop(ctx)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const ReadingControls(),
-                    const SizedBox(height: 12),
+                    IconBtn(Glyphs.x, label: ui.closeReading, onTap: () => Navigator.pop(ctx)),
                   ],
                 ),
-              ),
-            );
-          },
-        ),
-      ),
+                const SizedBox(height: 12),
+                const ReadingControls(),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        );
+      },
     );
     if (mounted) setState(() => _sheetOpen = false);
   }

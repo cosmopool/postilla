@@ -6,8 +6,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
+import 'package:postilla/main.dart';
+import 'package:postilla/settings/settings.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'content.dart';
@@ -15,7 +18,7 @@ import 'fake_server.dart';
 
 /// A dictionary build: `meta.version` as given, and one lemma, `nuovissimo`, the bundled build
 /// doesn't have. Returns its `.db.gz` bytes.
-Uint8List build(String version, {String word = 'nuovissimo'}) {
+Uint8List build(String version, {String word = 'nuovissimo', String buildDate = ''}) {
   final dir = Directory.systemTemp.createTempSync('postilla-dict');
   final db = sqlite3.open('${dir.path}/dict.db');
   db.execute('''
@@ -29,6 +32,7 @@ Uint8List build(String version, {String word = 'nuovissimo'}) {
     CREATE INDEX form_form_norm ON form(form_norm);
   ''');
   db.execute("INSERT INTO meta VALUES ('version', ?), ('wiktionary_dump', '2026-11-01'), ('license', 'CC-BY-SA-4.0'), ('attribution', 'Wiktionary')", [version]);
+  if (buildDate.isNotEmpty) db.execute("INSERT INTO meta VALUES ('build_date', ?)", [buildDate]);
   db.execute("INSERT INTO entry VALUES (1, ?, ?, 'aggettivo', 1, '{}')", [word, word]);
   db.execute('INSERT INTO form VALUES (?, ?, 1)', [word, word]);
   db.close();
@@ -85,6 +89,31 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(dictChanged.value, swaps + 1);
     expect(server.hits.where((p) => p.startsWith('/files/dict/') && p.endsWith('.db.gz')), isEmpty);
+  });
+
+  testWidgets('Settings › Sobre, already open, shows the new build and its build date after a swap (AJU-04)', (t) async {
+    t.view.physicalSize = const Size(402 * 3, 1400 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.runAsync(loadSettings);
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await t.tap(find.text('Ajustes').last);
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Versão 1.0.0'), findsOneWidget);
+    await t.runAsync(() async {
+      publish(server, build('1.1.0', buildDate: '2026-12-01'));
+      await dbSync();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Versão 1.1.0'), findsOneWidget);
+    expect(find.text('Compilado em 01/12/2026 · Wikizionario de 01/11/2026'), findsOneWidget);
   });
 
   test('after a restart the downloaded build is the one in use', () async {

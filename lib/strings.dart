@@ -173,6 +173,7 @@ abstract class UiStrings {
   String get appLabel;
   String versionN(String v);
   String wikiDump(String date);
+  String builtOn(String date);
   String storiesOnDevice(int n);
   String syncCursor(int n);
   String get creditsText;
@@ -470,6 +471,8 @@ class UiPortuguese implements UiStrings {
   String versionN(String v) => 'Versão $v';
   @override
   String wikiDump(String date) => 'Wikizionario de $date';
+  @override
+  String builtOn(String date) => 'Compilado em $date';
   @override
   String storiesOnDevice(int n) => '$n no aparelho';
   @override
@@ -843,6 +846,8 @@ class UiItalian implements UiStrings {
   String versionN(String v) => 'Versione $v';
   @override
   String wikiDump(String date) => 'Wikizionario del $date';
+  @override
+  String builtOn(String date) => 'Compilato il $date';
   @override
   String storiesOnDevice(int n) => '$n sul dispositivo';
   @override

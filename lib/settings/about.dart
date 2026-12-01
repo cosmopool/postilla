@@ -9,9 +9,10 @@ const appVersion = '0.1.0';
 
 /// Facts the colophon shows. Zero values are valid: the rows show what is known.
 class AboutFacts {
-  const AboutFacts({this.dictVersion = '', this.dumpDate = '', this.stories = 0, this.cursor = 0});
+  const AboutFacts({this.dictVersion = '', this.dumpDate = '', this.buildDate = '', this.stories = 0, this.cursor = 0});
   final String dictVersion;
   final String dumpDate; // YYYY-MM-DD
+  final String buildDate; // YYYY-MM-DD; empty for a build without it
   final int stories; // on the device, for the current pair
   final int cursor; // stored feed cursor
 }
@@ -27,6 +28,8 @@ class AboutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tk;
     final dump = dumpDateLabel(facts.dumpDate);
+    final built = dumpDateLabel(facts.buildDate);
+    final dictLine = [if (built.isNotEmpty) ui.builtOn(built), if (dump.isNotEmpty) ui.wikiDump(dump)].join(' · ');
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       padding: const EdgeInsets.all(20),
@@ -38,7 +41,7 @@ class AboutCard extends StatelessWidget {
           const SizedBox(height: 16),
           Colophon(rows: [
             (ui.appLabel, ui.versionN(appVersion), ''),
-            (ui.dictionaryContent, ui.versionN(facts.dictVersion), dump.isEmpty ? '' : ui.wikiDump(dump)),
+            (ui.dictionaryContent, ui.versionN(facts.dictVersion), dictLine),
             (ui.storiesContent, ui.storiesOnDevice(facts.stories), ui.syncCursor(facts.cursor)),
           ]),
           const SizedBox(height: 16),

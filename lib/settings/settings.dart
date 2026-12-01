@@ -285,7 +285,14 @@ class _SettingsRootState extends State<SettingsRoot> {
   @override
   void initState() {
     super.initState();
+    dictChanged.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    dictChanged.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -297,7 +304,7 @@ class _SettingsRootState extends State<SettingsRoot> {
     setState(() {
       _state = state;
       _lists = lists;
-      _facts = AboutFacts(dictVersion: info.dictVersion, dumpDate: info.dumpDate, stories: stories.length, cursor: state.cursor);
+      _facts = AboutFacts(dictVersion: info.dictVersion, dumpDate: info.dumpDate, buildDate: info.buildDate, stories: stories.length, cursor: state.cursor);
     });
   }
 

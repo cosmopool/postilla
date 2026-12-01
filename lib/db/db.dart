@@ -257,9 +257,10 @@ class SearchHit {
 }
 
 class ContentInfo {
-  const ContentInfo(this.dictVersion, this.dumpDate);
+  const ContentInfo(this.dictVersion, this.dumpDate, [this.buildDate = '']);
   final String dictVersion;
   final String dumpDate; // YYYY-MM-DD
+  final String buildDate; // YYYY-MM-DD, the day the build ran; empty before dict 1.1.1
   static const nil = ContentInfo('', '');
 }
 
@@ -759,7 +760,7 @@ Future<ContentInfo> dbContentInfo() => _run((d) {
         return rs.isEmpty ? '' : rs.first['value'] as String;
       }
 
-      return ContentInfo(meta(d.dict, 'version'), meta(d.dict, 'wiktionary_dump'));
+      return ContentInfo(meta(d.dict, 'version'), meta(d.dict, 'wiktionary_dump'), meta(d.dict, 'build_date'));
     }, ContentInfo.nil);
 
 // ---------------------------------------------------------------- dict: form → lemma

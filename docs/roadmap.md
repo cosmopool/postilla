@@ -159,7 +159,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | LEI-08 | done | |
 | LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). |
 | LEI-14 | done | `dbNarration` returns the file or downloads it in the background, checked by size and sha256; the transport and the colophon's narration line appear only then; seeded stories have theirs (narration slice). |
-| LEI-15 | done | Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, opening a word pauses, leaving stops, the background pauses (narration slice). Seen on the iOS Simulator (iPhone 17, iOS 26.5): the transport appears, Play marks and follows the sentences; not yet heard on an Android phone. |
+| LEI-15 | done | Background playback and lock-screen controls (slice 14). Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, opening a word pauses, leaving stops (narration slice). Lock-screen controls still to verify on physical iOS/Android devices. |
 | LEI-16 | done | |
 
 #### Reader with translation
@@ -222,7 +222,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-25 | done | `dbApplySeed` through the sync's apply, no arrivals; a newer seed applies like a feed page; a downloaded `dict.db` stays unless the seed's `meta.version` is higher (seed slice). |
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
-| ARQ-28 | done | Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
+| ARQ-28 | done | Background playback metadata, permission and position sync (slice 14). Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
 | ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
@@ -244,7 +244,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-62 | partial | Falls back to lowercase, not to `form_norm` with the backend's generated table (handoff §5). |
 | ARQ-63..66 | done | |
 | ARQ-70 | done | |
-| ARQ-73 (audio) | done | `postilla/audio`: Kotlin with Media3 ExoPlayer 1.11.1, Swift with AVAudioPlayer (Ogg Opus plays and seeks on macOS 26 and on the iOS 26.5 Simulator) (narration slice). |
+| ARQ-73 (audio) | done | Background audio session, lock-screen controls, interruptions and Android `MediaSessionService` + `POST_NOTIFICATIONS` (slice 14). `postilla/audio`: Kotlin with Media3 ExoPlayer + MediaSession 1.11.1, Swift with AVAudioEngine (narration slice / slice 7). |
 | ARQ-90 | partial | The reader also reads the backend's golden `.tilla` files (`test/fixtures/golden/`, copied by `tool/fetch_fixtures.dart`), so both repos test the same bytes. Sync runs against `test/fake_server.dart` (staging's bytes, bad sha256s, unknown versions, 429s, dropped connections) and, on demand, real staging (`test/live/`). The older test files share one database per file. |
 | ARQ-91 | done | |
 | ARQ-92 | done | Device tests in `integration_test/` (`make test-device`): narration's sound against the marked text, run on the iOS 26.5 Simulator 2026-11-27. |
@@ -276,6 +276,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 11. **Gestures, entry and narration time line.** Done in the app 2026-11-28 (`e4acbfb`, `e604486`, tests `013d566`), seen on the iOS Simulator. Every behavior has a widget test (`test/narration_test.dart`, `test/settings_test.dart`); a tap mid-fling needs no code, Flutter's `Scrollable` ignores child taps while it flings. The device test (`integration_test/`) failed 2 of 5 runs on "Ouvir de novo" with the app also open by hand on the simulator, cause not found. Books redrawn (book-leitor, book-leitor-traducao, book-dicionario); the prototypes that chose the look were folded into them and deleted. Still to do: VoiceOver/TalkBack on a device, open #61. LEI-02, LEI-03, LEI-05, LEI-15, TRA-04, TRA-06, DIC-06, DIC-08, DIC-11, AJU-09, ACE-03; [ADR 0006](adr/0006-reader-tap-is-the-sentence.md). Tap = sentence and long press = word in the Reader; every word of the entry opens its entry; search pill in the entry app bar with suggestions over the entry; "↩ Voltar à história" at the bottom with 2+ entries; "Toque no texto" and long-press duration in Settings › Reading; narration time line on the dock.
 12. **Settings book.** A design book for Settings, which has none: Idiomas first, with the two rows and the AJU-08 note; Reading; Immersion without onboarding (AJU-03); Review with the three AJU-07 items; Data with Export and Import (AJU-05); About with the en.wiktionary credits and the app's colophon (AJU-04, OFF-13).
 13. **Review book.** Redesign `book-revisao.html` after the Review and Practice rethink; until then it carries an outdated notice.
+14. **Background narration and lock-screen controls.** Done 2026-12-01. `LEI-15`, `DIC-08` (TTS pause rule documented for v1.1), `ARQ-28`, `ARQ-73`. Continue narration in background/lock screen while the Reader is open; iOS `UIBackgroundModes: audio` + `MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` and Android Media3 `MediaSessionService` (`−10 s · Play/Pause · +10 s`, interactive scrubber, story title + author or `Postilla` + app icon); pause without auto-resume on headphone unplug / audio focus loss, duck on short prompts; Android 13+ in-app notification dialog (`Permitir` / `Não permitir`) on first Play before `POST_NOTIFICATIONS` with silent fallback; in-memory position sync on return to Reader (SQLite `progress` persistence stays in v1.1 `ARQ-55`). Verified with `flutter test` (169 passed, 1 live skipped), standalone `test/narration_test.dart` (26 passed), iOS release build (`Runner.app`), and Android prod release APK; lock-screen controls still to verify on physical iOS/Android devices.
 
 ---
 

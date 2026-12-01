@@ -37,6 +37,10 @@ class FakePlayer {
   int pos = 0;
   bool playing = false;
   String loaded = ''; // the file the player holds; '' once stopped
+  String loadedTitle = '';
+  String loadedSubtitle = '';
+  bool notificationGranted = true;
+  bool requestPermissionResult = true;
 
   void install() {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -45,7 +49,10 @@ class FakePlayer {
       calls.add(ms == null ? call.method : '${call.method} $ms');
       switch (call.method) {
         case 'load':
-          loaded = (call.arguments as Map)['path'] as String;
+          final args = call.arguments as Map;
+          loaded = args['path'] as String;
+          loadedTitle = (args['title'] as String?) ?? '';
+          loadedSubtitle = (args['subtitle'] as String?) ?? '';
           pos = 0;
           playing = false;
           return 41924;
@@ -62,6 +69,11 @@ class FakePlayer {
           return null;
         case 'position':
           return pos;
+        case 'notificationPermission':
+          return notificationGranted;
+        case 'requestNotificationPermission':
+          notificationGranted = requestPermissionResult;
+          return notificationGranted;
       }
       _send();
       return null;
@@ -290,16 +302,89 @@ void main() {
     s.dispose();
   });
 
-  testWidgets('the app leaving the foreground pauses (LEI-15, §11 #31)', (t) async {
+  testWidgets('leaving the foreground keeps playing and syncs position on resume (LEI-15)', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    expect(player.loadedTitle, 'Il treno per Bologna');
+    expect(player.loadedSubtitle, 'Postilla');
+    await t.tap(label('Ouvir narração a partir daqui'));
+    player.at(paras[0].times[0].$1 + 10);
+    await settle(t);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await settle(t);
+    expect(player.calls, isNot(contains('pause')));
+    expect(player.playing, isTrue);
+
+    player.pos = paras[0].times[2].$1 + 25;
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(t);
+    expect(marks(t).first, 2);
+    s.dispose();
+  });
+
+  testWidgets('seeking from lock screen while paused updates the marked sentence (LEI-15)', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);
     await t.tap(label('Ouvir narração a partir daqui'));
     player.at(paras[0].times[0].$1 + 10);
     await settle(t);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await t.tap(label('Pausar narração'));
+    player.at(paras[0].times[0].$1 + 20, playing: false);
     await settle(t);
-    expect(player.calls.last, 'pause');
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+    player.at(paras[0].times[2].$1 + 100, playing: false);
+    await settle(t);
+    expect(marks(t).first, 2);
+    s.dispose();
+  });
+
+  testWidgets('Android 13+ notification dialog on first Play asks once and allows silent fallback (LEI-15)', (t) async {
+    final s = t.ensureSemantics();
+    player.notificationGranted = false;
+    player.requestPermissionResult = false;
+    await openTreno(t);
+
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    expect(find.text(ui.notificationTitle), findsOneWidget);
+    expect(find.text(ui.notificationBody), findsOneWidget);
+
+    await t.tap(find.text(ui.dontAllow));
+    await settle(t);
+    expect(find.text(ui.notificationTitle), findsNothing);
+    expect(player.calls, isNot(contains('requestNotificationPermission')));
+    expect(player.playing, isTrue);
+
+    await t.tap(label('Pausar narração'));
+    await settle(t);
+    await t.binding.handlePopRoute();
+    await settle(t);
+    await t.tap(find.text('Il treno per Bologna'));
+    await settle(t);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    expect(find.text(ui.notificationTitle), findsNothing);
+    expect(player.playing, isTrue);
+    s.dispose();
+  });
+
+  testWidgets('Android 13+ notification dialog Allow requests OS permission and plays (LEI-15)', (t) async {
+    final s = t.ensureSemantics();
+    player.notificationGranted = false;
+    player.requestPermissionResult = true;
+    await openTreno(t);
+
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    await t.tap(find.text(ui.allow));
+    await settle(t);
+    expect(player.calls, contains('requestNotificationPermission'));
+    expect(player.notificationGranted, isTrue);
+    expect(player.playing, isTrue);
     s.dispose();
   });
 

@@ -184,6 +184,15 @@ abstract class UiStrings {
   // slice 1
   String get noTranslation;
   String get arrivedNow;
+  String get progressBar;
+  String get percentage;
+  String get show;
+  String get hide;
+  String get libraryBarHint;
+  String get libraryPctHint;
+  String get readerProgress;
+  String get readerBarHint;
+  String get readerPctHint;
   String narration(int ms);
   String narrationLength(String clock); // the colophon's, once the audio is on the device (LEI-13)
   String moreTags(int n);
@@ -494,6 +503,24 @@ class UiPortuguese implements UiStrings {
   String get noTranslation => 'Sem tradução';
   @override
   String get arrivedNow => 'Chegou agora';
+  @override
+  String get progressBar => 'Barra de progresso';
+  @override
+  String get percentage => 'Porcentagem';
+  @override
+  String get show => 'Mostrar';
+  @override
+  String get hide => 'Esconder';
+  @override
+  String get libraryBarHint => 'A linha nos cards em andamento e no Continuar lendo.';
+  @override
+  String get libraryPctHint => 'O número da história em andamento, como “38%”. “Lida” aparece sempre.';
+  @override
+  String get readerProgress => 'Progresso no Leitor';
+  @override
+  String get readerBarHint => 'A linha amarela no alto do dock. Com a narração, ela acompanha o áudio.';
+  @override
+  String get readerPctHint => 'O “36% lido” no dock.';
   @override
   String narration(int ms) => 'narração de ${ms ~/ 60000} min ${ms ~/ 1000 % 60} s';
   @override
@@ -869,6 +896,24 @@ class UiItalian implements UiStrings {
   String get noTranslation => 'Senza traduzione';
   @override
   String get arrivedNow => 'Appena arrivata';
+  @override
+  String get progressBar => 'Barra di avanzamento';
+  @override
+  String get percentage => 'Percentuale';
+  @override
+  String get show => 'Mostra';
+  @override
+  String get hide => 'Nascondi';
+  @override
+  String get libraryBarHint => 'La linea sulle schede in corso e su Continua a leggere.';
+  @override
+  String get libraryPctHint => 'Il numero della storia in corso, come «38%». «Letta» compare sempre.';
+  @override
+  String get readerProgress => 'Avanzamento nel lettore';
+  @override
+  String get readerBarHint => 'La linea gialla in cima al dock. Con la narrazione, segue l’audio.';
+  @override
+  String get readerPctHint => 'Il «36% letto» nel dock.';
   @override
   String narration(int ms) => 'narrazione di ${ms ~/ 60000} min ${ms ~/ 1000 % 60} s';
   @override

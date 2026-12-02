@@ -116,7 +116,7 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 | `.ui-stack` / `__layer` / `__layer--top` | `data-state="pushed"` on the stack | Push navigation: the top layer slides in, the one below recedes 30%. |
 | `.ui-scroll` | | Scrollable pane, hidden scrollbar, inset focus ring. |
 | Entry pieces | `.ui-headword` · `.ui-pron` · `.ui-pos` (`<em>` class, `<b>` plural/auxiliary) · `.ui-block` (`--first`) · `.ui-senses` > `.ui-sense` > `.ui-sense__def` + `.ui-examples` > `.ui-example` · `.ui-reg` (`<abbr>` register/field label) · `.ui-wordlink` (`.is-saved`, `--inline`) · `.ui-table-wrap` > `.ui-table` | Dictionary entry, wherever it appears (dictionary, reader stubs, identity). |
-| `.ui-segmented` | `<div class="ui-segmented" role="group" aria-label="…"><button aria-pressed="true">Italiano</button>…` | Immersion settings (Português \| Italiano), Histórico \| Salvas. |
+| `.ui-segmented` | `<div class="ui-segmented" role="group" aria-label="…"><button aria-pressed="true">Italiano</button>…` | Immersion settings (Português \| Italiano), Mostrar \| Esconder for reading progress (AJU-10), Histórico \| Salvas. |
 | `.ipa` | `<span class="ipa">/fiˈnɛstra/</span>` | Only for IPA. |
 | `.wordmark` | `<span class="wordmark">Post<span class="wordmark__i">ı</span>lla</span>` (ı = U+0131) | Set `font-size` only. The dot uses `--color-accent-mark`. |
 | `.visually-hidden` | | Screen-reader-only text. |

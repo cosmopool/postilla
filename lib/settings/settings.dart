@@ -1,6 +1,6 @@
 // App-wide settings (ARQ-42): an immutable struct in a
 // ValueNotifier at the root. Changing a setting writes to `user` and swaps the value.
-// Screens: Settings (root: Idiomas, Reading, Immersion, About), Reading and Immersion.
+// Screens: Settings (root: Idiomas, Library, Reading, Immersion, About), Library, Reading and Immersion.
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -26,6 +26,10 @@ class Settings {
     this.tapWord = false,
     this.longPressMs = 300,
     this.notificationAsked = false,
+    this.libraryBar = true,
+    this.libraryPct = true,
+    this.readerBar = true,
+    this.readerPct = false,
   });
 
   final int textSize; // 0…4 (LEI-08)
@@ -37,6 +41,7 @@ class Settings {
   final bool tapWord;
   final int longPressMs;
   final bool notificationAsked;
+  final bool libraryBar, libraryPct, readerBar, readerPct;
 
   static const longPressSteps = [200, 300, 400, 500, 600];
 
@@ -53,6 +58,10 @@ class Settings {
     bool? tapWord,
     int? longPressMs,
     bool? notificationAsked,
+    bool? libraryBar,
+    bool? libraryPct,
+    bool? readerBar,
+    bool? readerPct,
   }) => Settings(
     textSize: textSize ?? this.textSize,
     leading: leading ?? this.leading,
@@ -66,6 +75,10 @@ class Settings {
     tapWord: tapWord ?? this.tapWord,
     longPressMs: longPressMs ?? this.longPressMs,
     notificationAsked: notificationAsked ?? this.notificationAsked,
+    libraryBar: libraryBar ?? this.libraryBar,
+    libraryPct: libraryPct ?? this.libraryPct,
+    readerBar: readerBar ?? this.readerBar,
+    readerPct: readerPct ?? this.readerPct,
   );
 
   int get italianAreas => [navIt, uiIt, dictIt, glossIt].where((x) => x).length;
@@ -74,6 +87,7 @@ class Settings {
     final r = (m['reading'] as Map?) ?? const {};
     final i = (m['immersion'] as Map?) ?? const {};
     final g = (m['gestures'] as Map?) ?? const {};
+    final pr = (m['progress'] as Map?) ?? const {};
     final lp = g['longPressMs'] as int?;
     return Settings(
       textSize: (r['size'] as int?) ?? 1,
@@ -88,6 +102,10 @@ class Settings {
       tapWord: g['tap'] == 'word',
       longPressMs: longPressSteps.contains(lp) ? lp! : 300,
       notificationAsked: m['notifAsked'] == true,
+      libraryBar: pr['libraryBar'] != false,
+      libraryPct: pr['libraryPct'] != false,
+      readerBar: pr['readerBar'] != false,
+      readerPct: pr['readerPct'] == true,
     );
   }
 }
@@ -158,6 +176,12 @@ void setGestures({bool? tapWord, int? longPressMs}) {
   final s = settings.value.copyWith(tapWord: tapWord, longPressMs: longPressMs);
   applySettings(s);
   dbSettingSet('gestures', {'tap': s.tapWord ? 'word' : 'sentence', 'longPressMs': s.longPressMs});
+}
+
+void setProgressView({bool? libraryBar, bool? libraryPct, bool? readerBar, bool? readerPct}) {
+  final s = settings.value.copyWith(libraryBar: libraryBar, libraryPct: libraryPct, readerBar: readerBar, readerPct: readerPct);
+  applySettings(s);
+  dbSettingSet('progress', {'libraryBar': s.libraryBar, 'libraryPct': s.libraryPct, 'readerBar': s.readerBar, 'readerPct': s.readerPct});
 }
 
 void markHintSeen(String hint) {
@@ -269,7 +293,7 @@ class ReadingControls extends StatelessWidget {
 
 // ---------------------------------------------------------------- screens
 
-/// Root of the Settings tab: Idiomas first (AJU-08), Reading, Immersion, then
+/// Root of the Settings tab: Idiomas first (AJU-08), Library (AJU-10), Reading, Immersion, then
 /// About with the app's colophon (AJU-04).
 class SettingsRoot extends StatefulWidget {
   const SettingsRoot({super.key});
@@ -361,6 +385,12 @@ class _SettingsRootState extends State<SettingsRoot> {
         ),
         const SizedBox(height: 8),
         ListRow(
+          title: nav.library,
+          glyph: Glyphs.libraryBig,
+          compact: true,
+          onTap: () => Navigator.of(context).push(PushRoute(const _LibraryPage())),
+        ),
+        ListRow(
           title: nav.reading,
           glyph: Glyphs.aLargeSmall,
           compact: true,
@@ -404,23 +434,48 @@ class _Page extends StatelessWidget {
   );
 }
 
+Widget _field(Tokens t, String label, String hint, Widget control, {Widget? below}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    Text(label, style: T.small.copyWith(color: t.inkMuted)),
+    const SizedBox(height: 8),
+    control,
+    ?below,
+    const SizedBox(height: 8),
+    Text(hint, style: T.meta.copyWith(color: t.inkMuted)),
+  ],
+);
+
+Widget _showHide(String label, bool shown, void Function(bool) set) =>
+    Segmented(label: label, options: [ui.show, ui.hide], selected: shown ? 0 : 1, onSelect: (i) => set(i == 0));
+
+class _LibraryPage extends StatelessWidget {
+  const _LibraryPage();
+  @override
+  Widget build(BuildContext context) {
+    final s = watchSettings(context);
+    final t = context.tk;
+    return _Page(
+      title: nav.library,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _field(t, ui.progressBar, ui.libraryBarHint, _showHide(ui.progressBar, s.libraryBar, (v) => setProgressView(libraryBar: v))),
+          const SizedBox(height: 20),
+          _field(t, ui.percentage, ui.libraryPctHint, _showHide(ui.percentage, s.libraryPct, (v) => setProgressView(libraryPct: v))),
+        ],
+      ),
+    );
+  }
+}
+
 class _ReadingPage extends StatelessWidget {
   const _ReadingPage();
   @override
   Widget build(BuildContext context) {
     final s = watchSettings(context);
     final t = context.tk;
-    Widget field(String label, String hint, Widget control, {Widget? below}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: T.small.copyWith(color: t.inkMuted)),
-        const SizedBox(height: 8),
-        control,
-        ?below,
-        const SizedBox(height: 8),
-        Text(hint, style: T.meta.copyWith(color: t.inkMuted)),
-      ],
-    );
+    Widget field(String label, String hint, Widget control, {Widget? below}) => _field(t, label, hint, control, below: below);
     return _Page(
       title: nav.reading,
       child: Column(
@@ -461,6 +516,12 @@ class _ReadingPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 28),
+          MicroLabel(ui.readerProgress, header: true),
+          const SizedBox(height: 12),
+          field(ui.progressBar, ui.readerBarHint, _showHide(ui.progressBar, s.readerBar, (v) => setProgressView(readerBar: v))),
+          const SizedBox(height: 20),
+          field(ui.percentage, ui.readerPctHint, _showHide(ui.percentage, s.readerPct, (v) => setProgressView(readerPct: v))),
         ],
       ),
     );

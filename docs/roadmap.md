@@ -16,7 +16,7 @@ Why a decision was made, when it is hard to undo, is in [adr/](adr/).
 
 | Version | What goes in |
 |---|---|
-| v1 | Library, Reader, Reader with translation with narration, Dictionary (search and entry) and Settings (Reading, Immersion, Languages, About). Offline first, with an embedded seed, and synced from the backend. |
+| v1 | Library, Reader, Reader with translation with narration, Dictionary (search and entry) and Settings (Languages, Library, Reading, Immersion, About). Offline first, with an embedded seed, and synced from the backend. |
 | v1.1 | History and Saved, dotted underline, reading progress, Export and Import, pronunciation (TTS), Report error, Send diagnostics and the `log` database, Share from the entry, backup exclusion (ARQ-79). Platform channels come in. |
 | v1.2 | CI. |
 | v2 | Review and Practice, with pipeline stage 5b. |
@@ -36,7 +36,7 @@ Why a decision was made, when it is hard to undo, is in [adr/](adr/).
 | Reader | LEI-01..06, LEI-08, LEI-10..16 |
 | Reader with translation | TRA-01..10 |
 | Dictionary | DIC-01..11 |
-| Settings | AJU-01..04, AJU-08, AJU-09 |
+| Settings | AJU-01..04, AJU-08..10 |
 | Accessibility | ACE-01..06 |
 
 The Italian interface copy written for the v1 screens is final.
@@ -188,7 +188,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 |---|---|---|
 | AJU-01..04 | done | |
 | AJU-09 | done | Settings › Reading (slice 11). |
-| AJU-10 | in progress | Slice 17. |
+| AJU-10 | done | Settings › Biblioteca and the "Progresso no Leitor" section of Settings › Leitura (slice 17). |
 | AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice). |
 
 #### Accessibility

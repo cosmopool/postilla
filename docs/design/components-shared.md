@@ -1,6 +1,6 @@
 # Postilla — componentes compartilhados (v0.4)
 
-Spec for the book designers. Six books today: Identidade (`identity.html`), Biblioteca (with Ajustes › Imersão), Leitor, Leitor com tradução, Dicionário and Revisão (with the Treino). Ajustes gets its own book later.
+Spec for the book designers. Six books today: Identidade (`identity.html`), Biblioteca (with Ajustes › Imersão and Ajustes › Biblioteca), Leitor, Leitor com tradução, Dicionário and Revisão (with the Treino). Ajustes gets its own book later.
 
 **All shared CSS lives in `book.css`.** Every book links two files and nothing else is shared:
 
@@ -93,7 +93,7 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 | `.ui-search` | `<div class="ui-search"><i data-lucide="search"></i><input type="search"><button class="ui-iconbtn ui-search__clear" hidden>` · `--link` (field-shaped link) · `__value` + `__caret` (static typed text) | 44px surface pill; the focus ring moves to the whole pill. |
 | `.ui-progress` | `<span class="ui-progress"><i style="--p:38%"></i></span>` · `--accent` | 2px line, `--color-rule` track, **ink** fill. `--accent` (yellow) only in the Reader. In the dock (`.ui-dock > .ui-progress`) there is no track: fill only. |
 | `.ui-dock` / `__row` | dock = `.ui-progress--accent` on the top edge + one row: [`.ui-transport`] · `.ui-dock__pct` · `.ui-trbtn` | Reader and split reader (LEI-01). The transport exists only on a narrated story whose audio is ready (LEI-14). See "Reader dock" below. |
-| `.ui-hero` | `__title` · `__sub` · `__meta` · `__pct` · `--compact` | "Continuar lendo", "Próxima história". As a link it darkens to surface-2 on hover/press. |
+| `.ui-hero` | `__title` · `__sub` · `__meta` · `__pct` · `--compact` | "Continuar lendo", "Próxima história". As a link it darkens to surface-2 on hover/press. On "Continuar lendo", `__pct` and the `.ui-progress` show only while Ajustes › Biblioteca shows them (AJU-10), like the card's "N%" and line. |
 | `.ui-sechead` | `__title` (holds a `.ui-label`) · `__count` · `__action` (ghost sm button) | List group header. |
 | `.ui-list` / `.ui-row` | `__main` (link) · `__text` · `__title` · `__meta` · `__value` · `--saved` · `--compact` + trailing `.ui-iconbtn--bookmark` | History, saved, suggestions, settings rows, and the action rows of a "Mais opções" sheet, whose `__main` is a `<button>`: `disabled`, its title and glyph go `--color-ink-faint`, with no hover or press, out of the tab order. |
 | `.ui-empty` | `__icon` · `__title` · `__text` · `__action` · `--compact` | Empty / not found / offline. |

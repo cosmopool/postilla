@@ -24,6 +24,34 @@ import '../ui/widgets.dart';
 /// Narration length as minutes and seconds ("4:12").
 String clock(int ms) => '${ms ~/ 60000}:${(ms ~/ 1000 % 60).toString().padLeft(2, '0')}';
 
+Widget progressLine(Tokens t, int percent) => ExcludeSemantics(
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(999),
+    child: Container(
+      height: 2,
+      color: t.rule,
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(widthFactor: percent / 100, heightFactor: 1, child: ColoredBox(color: t.ink)),
+    ),
+  ),
+);
+
+Widget _percent(Tokens t, TextStyle meta, int percent) => Semantics(
+  label: ui.percentRead(percent),
+  child: ExcludeSemantics(child: Text('$percent%', style: meta.copyWith(color: t.ink))),
+);
+
+Widget _narrationLength(Tokens t, TextStyle meta, int ms) => Semantics(
+  label: ui.narration(ms),
+  child: ExcludeSemantics(
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Glyph(Glyphs.headphones, size: 16, color: t.inkMuted),
+      const SizedBox(width: 3),
+      Text(clock(ms), style: meta),
+    ]),
+  ),
+);
+
 class StoryCard extends StatelessWidget {
   const StoryCard({
     super.key,
@@ -31,12 +59,14 @@ class StoryCard extends StatelessWidget {
     required this.lists,
     required this.state,
     required this.onTap,
+    this.progress = Progress.nil,
     this.first = false,
   });
   final Story story;
   final Lists lists;
   final IndexState state;
   final VoidCallback onTap;
+  final Progress progress;
   final bool first;
 
   @override
@@ -95,17 +125,7 @@ class StoryCard extends StatelessWidget {
                         children: [
                           LevelBadge(story.level.v, name: story.level.name),
                           Text(ui.minutes(story.minutes), style: meta),
-                          if (story.audioMs > 0)
-                            Semantics(
-                              label: ui.narration(story.audioMs),
-                              child: ExcludeSemantics(
-                                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                  Glyph(Glyphs.headphones, size: 16, color: t.inkMuted),
-                                  const SizedBox(width: 3),
-                                  Text(clock(story.audioMs), style: meta),
-                                ]),
-                              ),
-                            ),
+                          if (story.audioMs > 0) _narrationLength(t, meta, story.audioMs),
                           if (!story.hasNative)
                             Container(
                               constraints: const BoxConstraints(minHeight: 20),
@@ -120,7 +140,15 @@ class StoryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (story.arrived)
+                    if (progress.read)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Glyph(Glyphs.check, size: 16, color: t.inkMuted),
+                        const SizedBox(width: 4),
+                        Text(ui.storyRead, style: meta),
+                      ])
+                    else if (progress.inProgress)
+                      if (s.libraryPct) _percent(t, meta, progress.percent) else const SizedBox()
+                    else if (story.arrived)
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         Container(
                           width: 6,
@@ -132,11 +160,60 @@ class StoryCard extends StatelessWidget {
                       ]),
                   ],
                 ),
+                if (progress.inProgress && s.libraryBar) ...[
+                  const SizedBox(height: 8),
+                  progressLine(t, progress.percent),
+                ],
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class ContinueCard extends StatelessWidget {
+  const ContinueCard({super.key, required this.story, required this.progress, required this.onTap});
+  final Story story;
+  final Progress progress;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tk;
+    final s = watchSettings(context);
+    final meta = T.meta.copyWith(color: t.inkMuted, fontFeatures: const [FontFeature.tabularFigures()]);
+    return Pressable(
+      onTap: onTap,
+      radius: 20,
+      color: t.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MicroLabel(ui.continueReading),
+            const SizedBox(height: 8),
+            Text(story.title, style: T.title.copyWith(color: t.ink), locale: const Locale('it')),
+            const SizedBox(height: 8),
+            Text(story.subtitle, style: T.small.copyWith(color: t.inkMuted), locale: const Locale('it')),
+            const SizedBox(height: 16),
+            Row(children: [
+              LevelBadge(story.level.v, name: story.level.name),
+              const SizedBox(width: 8),
+              Text(ui.minutes(story.minutes), style: meta),
+              if (story.audioMs > 0) ...[const SizedBox(width: 8), _narrationLength(t, meta, story.audioMs)],
+              const Spacer(),
+              if (s.libraryPct) _percent(t, meta, progress.percent),
+            ]),
+            if (s.libraryBar) ...[
+              const SizedBox(height: 8),
+              progressLine(t, progress.percent),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

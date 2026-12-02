@@ -1,6 +1,6 @@
-// Library (BIB-01, BIB-04..14): the status line, the search, the Nível · Gênero ·
-// Tema facets and the stories in BIB-04 order. Tapping a card opens the Reader
-// at the start. The filter rules live in facets.dart, the widgets in sheet.dart.
+// Library (BIB-01..14): the status line, the search, the Nível · Gênero ·
+// Tema facets, "Continuar lendo" and the stories in BIB-04 order. Tapping a card opens the Reader
+// at the story's progress. The filter rules live in facets.dart, the widgets in sheet.dart.
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -28,6 +28,7 @@ class LibraryPage extends StatefulWidget {
 
 class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   List<Story> _stories = const [];
+  Map<StoryId, Progress> _progress = const {};
   Lists _lists = Lists.nil;
   IndexState _state = IndexState.nil;
   LibIndex? _index;
@@ -107,11 +108,13 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
 
   Future<void> _load() async {
     final stories = await dbStories();
+    final progress = await dbProgress();
     final lists = await dbLists();
     final state = await dbIndexState();
     if (!mounted) return;
     setState(() {
       _stories = stories;
+      _progress = progress;
       _lists = lists;
       _state = state;
       _index = null;
@@ -168,7 +171,16 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
     final index = _indexFor(_state.nav(s.navIt));
     final searching = _filter.searching, filtered = _filter.filtered;
     final filtering = searching || filtered;
-    final list = index.filter(_filter);
+    var hero = Story.nil;
+    var heroAt = 0;
+    for (final st in _stories) {
+      final p = _progress[st.id] ?? Progress.nil;
+      if (!filtering && p.inProgress && p.openedAt > heroAt) (hero, heroAt) = (st, p.openedAt);
+    }
+    final list = [
+      for (final st in index.filter(_filter))
+        if (st.id != hero.id) st,
+    ];
     _announce(list.length, filtering);
     if (_state.newCount > 0 && !_state.unknownFormat) _countShown = true;
 
@@ -242,6 +254,13 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
                 ),
               ),
               SliverToBoxAdapter(child: _facets(index)),
+              if (hero.id.v.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    child: ContinueCard(story: hero, progress: _progress[hero.id]!, onTap: () => _open(hero)),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: SectionHeader(
                   filtering ? ui.results : ui.allStories,
@@ -274,6 +293,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
         story: story,
         lists: _lists,
         state: _state,
+        progress: _progress[story.id] ?? Progress.nil,
         first: first,
         onTap: () => _open(story),
       );

@@ -184,6 +184,7 @@ abstract class UiStrings {
   // slice 1
   String get noTranslation;
   String get arrivedNow;
+  String get continueReading;
   String get storyRead;
   String percentRead(int n);
   String get restartFromStart;
@@ -507,6 +508,8 @@ class UiPortuguese implements UiStrings {
   String get noTranslation => 'Sem tradução';
   @override
   String get arrivedNow => 'Chegou agora';
+  @override
+  String get continueReading => 'Continuar lendo';
   @override
   String get storyRead => 'Lida';
   @override
@@ -908,6 +911,8 @@ class UiItalian implements UiStrings {
   String get noTranslation => 'Senza traduzione';
   @override
   String get arrivedNow => 'Appena arrivata';
+  @override
+  String get continueReading => 'Continua a leggere';
   @override
   String get storyRead => 'Letta';
   @override

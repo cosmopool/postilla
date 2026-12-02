@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Postilla · Biblioteca</title>
-<meta name="description" content="Livro da Biblioteca da Postilla: linha de status, card de história, facetas Nível · Gênero · Tema e suas folhas, resultados, vazios e o componente de Imersão.">
+<meta name="description" content="Livro da Biblioteca da Postilla: linha de status, card de história e seus estados, Continuar lendo, facetas Nível · Gênero · Tema e suas folhas, resultados, vazios, o componente de Imersão e Ajustes › Biblioteca.">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="book.css">
 <style>
@@ -87,6 +87,13 @@
 .lib-imm__hint { font: var(--type-small); color: var(--color-ink-muted); }
 .lib-tabdemo { width: 100%; }
 
+/* ---- phone content: Ajustes › Biblioteca ---- */
+.lib-set { padding: var(--space-2) var(--gutter) 0; }
+.lib-set__field { display: grid; gap: var(--space-2); }               /* grid: the segmented control takes the full width, as in the app */
+.lib-set__field + .lib-set__field { margin-top: var(--space-5); }
+.lib-set__label { margin: 0; font: var(--type-small); color: var(--color-ink-muted); }
+.lib-set__hint { margin: 0; font: var(--type-meta); color: var(--color-ink-muted); }
+
 /* ---- do / don't samples ---- */
 .lib-row { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-2); }
 /* deliberately wrong samples for the "não faça" column (built from tokens) */
@@ -109,9 +116,9 @@
     </div>
     <p class="book-series">Livro 2 de 5 · Biblioteca</p>
     <h1 class="book-title">Biblioteca</h1>
-    <p class="book-lede">Onde a pessoa escolhe o que ler: uma história para continuar, um acervo que cresce sozinho a cada sincronização, três facetas (Nível, Gênero, Tema) e uma busca. Sem placar e sem pressa. O progresso é uma linha fina.</p>
+    <p class="book-lede">Onde a pessoa escolhe o que ler: uma história para continuar, um acervo que cresce sozinho a cada sincronização, três facetas (Nível, Gênero, Tema) e uma busca. Sem placar e sem pressa: o progresso é uma linha fina e um número, e a pessoa pode esconder os dois.</p>
     <nav class="book-toc" aria-label="Seções">
-      <a href="#estrutura">Estrutura</a><a href="#estados">Estados</a><a href="#telas">Telas</a><a href="#especificacao">Especificação</a><a href="#conteudo-copia">Conteúdo</a><a href="#imersao">Imersão</a><a href="#faca">Faça e não faça</a>
+      <a href="#estrutura">Estrutura</a><a href="#estados">Estados</a><a href="#telas">Telas</a><a href="#especificacao">Especificação</a><a href="#conteudo-copia">Conteúdo</a><a href="#imersao">Imersão</a><a href="#ajustes">Ajustes</a><a href="#faca">Faça e não faça</a>
     </nav>
   </div>
 </header>
@@ -143,7 +150,7 @@
         <li><span class="book-pin" aria-hidden="true">3</span><span><strong>Linha de status</strong><code>.ui-statusline</code>, logo abaixo do título. O único lugar onde a sincronização fala: aviso de atualizar o app, histórias novas ou a contagem (BIB-13).</span></li>
         <li><span class="book-pin" aria-hidden="true">4</span><span><strong>Campo de busca</strong>Pílula de 44px em <code>--color-surface</code>. Busca em título, subtítulo, gênero, temas e autor.</span></li>
         <li><span class="book-pin" aria-hidden="true">5</span><span><strong>Facetas</strong><code>.ui-facets</code>: Nível · Gênero · Tema, fixas e sempre nessa ordem. Cada uma abre a própria folha (BIB-05).</span></li>
-        <li><span class="book-pin" aria-hidden="true">6</span><span><strong>Continuar lendo</strong><code>.ui-hero</code> com a última história aberta que ainda está em andamento. Some com busca ou filtro.</span></li>
+        <li><span class="book-pin" aria-hidden="true">6</span><span><strong>Continuar lendo</strong><code>.ui-hero</code> com a história em andamento aberta por último; uma lida nunca ocupa o lugar, e sem nenhuma em andamento não há card. A história dele não se repete na lista. Some com busca ou filtro.</span></li>
         <li><span class="book-pin" aria-hidden="true">7</span><span><strong>Cabeçalho de seção</strong>Micro-rótulo e a contagem. Com filtro, leva “Limpar filtros” à direita.</span></li>
         <li><span class="book-pin" aria-hidden="true">8</span><span><strong>Card de história</strong>Gênero · temas em caixa alta, título e subtítulo em italiano, autor quando há, nível, leitura, narração e estado. Filete entre cards, sem sombra.</span></li>
         <li><span class="book-pin" aria-hidden="true">9</span><span><strong>Barra de abas</strong>Biblioteca · Dicionário · Revisão · Ajustes. Biblioteca ativa: rótulo em tinta, peso 600 e o traço amarelo de 2px. É o amarelo da tela.</span></li>
@@ -159,7 +166,7 @@
         <li><span class="book-pin" aria-hidden="true">3</span><span><strong>Autor</strong>Só quando a história tem um. Itálico em tinta. Autor que a lista do app ainda não conhece fica de fora até a próxima busca das listas.</span></li>
         <li><span class="book-pin" aria-hidden="true">4</span><span><strong>Subtítulo</strong>Italiano, uma linha com reticências.</span></li>
         <li><span class="book-pin" aria-hidden="true">5</span><span><strong>Nível, leitura e narração</strong><code>.ui-level</code> A1–C2 · “9 min” (palavras ÷ velocidade do nível, para cima) · <code>headphones</code> + “8:05” só em história narrada, mesmo antes de o áudio estar no aparelho.</span></li>
-        <li><span class="book-pin" aria-hidden="true">6</span><span><strong>Estado</strong>À direita: “Chegou agora” com <code>.ui-dot</code> até a primeira abertura, ou “38%” com a linha, ou “Lida”. “Sem tradução” vem antes, como nota contornada (TRA-10).</span></li>
+        <li><span class="book-pin" aria-hidden="true">6</span><span><strong>Estado</strong>À direita da meta. Nova: nada, ou “Chegou agora” com <code>.ui-dot</code> quando chegou numa sincronização, até a primeira abertura. Em andamento: “38%” em tinta e a linha de 2px sob a meta. Lida: check e “Lida”, em tinta suave, sempre. Ajustes › Biblioteca esconde o número e a linha. “Sem tradução” vem antes, como nota contornada (TRA-10).</span></li>
       </ol>
     </div>
   </div>
@@ -192,18 +199,26 @@
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-hero="press"></div></div><figcaption class="book-state__label"><strong>Pressionado</strong> · <code>--color-surface-2</code> (também hover com ponteiro)</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-hero="focus"></div></div><figcaption class="book-state__label"><strong>Foco</strong> · anel de 2px em <code>--color-focus</code></figcaption></figure>
     </div>
+    <p class="book-note lib-next lib-gap">Ajustes › Biblioteca mostra ou esconde a porcentagem e a linha, cada uma por si; de saída, as duas aparecem (AJU-10).</p>
+    <div class="book-states book-states--wide">
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-hero data-hide="pct"></div></div><figcaption class="book-state__label"><strong>Porcentagem escondida</strong> · nada à direita da meta, nem para o leitor de tela; a linha fica</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-hero data-hide="bar"></div></div><figcaption class="book-state__label"><strong>Barra escondida</strong> · “38%” à direita, sem a linha</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-hero data-hide="bar pct"></div></div><figcaption class="book-state__label"><strong>As duas escondidas</strong> · rótulo, título, subtítulo e meta</figcaption></figure>
+    </div>
     <div class="book-callout" role="note">
       <p class="ui-label">Decisão · onde fica o amarelo</p>
       <p>O único amarelo da Biblioteca é o traço de 2px sob a aba ativa. Por isso o progresso, que no Leitor é amarelo, aqui é <strong>tinta</strong>, e também o ponto de “Chegou agora”, a linha de status e as facetas marcadas. Com uma folha de faceta aberta não há amarelo nenhum na folha: o traço da aba fica sob o véu.</p>
-      <p>O card só aparece com uma história <strong>em andamento</strong> (BIB-03): uma história lida nunca ocupa o lugar. Sem nenhuma em andamento, o card some.</p>
+      <p>O card mostra a história <strong>em andamento</strong> aberta por último (BIB-03). Uma lida nunca ocupa o lugar, mesmo que tenha sido a última aberta, e sem nenhuma em andamento não há card. A história do card não se repete na lista abaixo; com busca ou filtro o card sai e ela volta a ser um card comum em “Resultados”.</p>
     </div>
 
     <h3 class="book-h3">Card de história · variantes</h3>
     <div class="book-states book-states--wide">
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Il gatto di Marco"></div></div><figcaption class="book-state__label"><strong>Nova</strong> · sem selo; é o estado normal</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Il mercato di Ballarò"></div></div><figcaption class="book-state__label"><strong>Chegou agora</strong> · ponto de tinta até a primeira abertura (OFF-24)</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Domenica dalla nonna"></div></div><figcaption class="book-state__label"><strong>Em andamento</strong> · linha de progresso e “40%”</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Una cena di Natale"></div></div><figcaption class="book-state__label"><strong>Lida</strong> · check e “Lida”; reabrir não desfaz (BIB-02)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Il gatto di Marco"></div></div><figcaption class="book-state__label"><strong>Nova</strong> · nada à direita da meta; é o estado normal</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Il mercato di Ballarò"></div></div><figcaption class="book-state__label"><strong>Chegou agora</strong> · nova que veio numa sincronização: ponto de tinta até a primeira abertura (OFF-24)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Domenica dalla nonna"></div></div><figcaption class="book-state__label"><strong>Em andamento</strong> · “40%” em tinta à direita e a linha de 2px sob a meta</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Domenica dalla nonna" data-hide="pct"></div></div><figcaption class="book-state__label"><strong>Em andamento · Porcentagem escondida</strong> · nada à direita, nem para o leitor de tela; a linha fica (AJU-10)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Domenica dalla nonna" data-hide="bar"></div></div><figcaption class="book-state__label"><strong>Em andamento · Barra escondida</strong> · só o “40%” (AJU-10)</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Una cena di Natale"></div></div><figcaption class="book-state__label"><strong>Lida</strong> · check e “Lida” em tinta suave, com qualquer ajuste; reabrir não desfaz, só “Recomeçar do início” (BIB-02)</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Pinocchio, capitolo secondo"></div></div><figcaption class="book-state__label"><strong>Com autor</strong> · e narração de 8:20</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Lettera da Trieste"></div></div><figcaption class="book-state__label"><strong>Sem tradução</strong> · nota contornada; some quando a tradução chega (TRA-10)</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-card="Cinecittà"></div></div><figcaption class="book-state__label"><strong>Gênero desconhecido</strong> · “Outros” (BIB-11)</figcaption></figure>
@@ -272,8 +287,7 @@
 
     <h3 class="book-h3">Cabeçalho de seção</h3>
     <div class="book-states book-states--wide">
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-sechead="Todas as histórias|all"></div></div><figcaption class="book-state__label"><strong>Lista</strong> · rótulo e contagem</figcaption></figure>
-      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-sechead="Concluídas|done"></div></div><figcaption class="book-state__label"><strong>Concluídas</strong> · sempre no fim</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-sechead="Todas as histórias|all"></div></div><figcaption class="book-state__label"><strong>Lista</strong> · rótulo e contagem, sem a história do Continuar lendo</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-sechead="Resultados|9|filters"></div></div><figcaption class="book-state__label"><strong>Com filtro</strong> · ação fantasma “Limpar filtros”</figcaption></figure>
       <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-sechead="Resultados|0"></div></div><figcaption class="book-state__label"><strong>Zero com busca e filtro</strong> · a ação sai daqui e vai para o vazio (BIB-08)</figcaption></figure>
     </div>
@@ -334,13 +348,13 @@
         <figcaption class="phone__caption"><strong>Biblioteca</strong> · rolada até o B1: “Chegou agora” no lugar de sempre da ordem, sem seção própria; autor e “Sem tradução”</figcaption>
       </figure>
 
-      <figure class="phone" aria-label="Biblioteca rolada até as concluídas">
+      <figure class="phone" aria-label="Biblioteca rolada até o A2, com uma história lida e uma em andamento">
         <div class="phone__device"><div class="phone__screen">
           <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
-          <div class="phone__body lib-app" data-status="count" data-scroll="end"></div>
+          <div class="phone__body lib-app" data-status="count" data-scroll="La moka"></div>
           <div class="phone__home" aria-hidden="true"></div>
         </div></div>
-        <figcaption class="phone__caption"><strong>Biblioteca</strong> · rolada até o fim: Concluídas, com uma história sem tradução</figcaption>
+        <figcaption class="phone__caption"><strong>Biblioteca</strong> · rolada até o A2: “Lida” e “40%” no lugar de sempre da ordem; <span lang="it">Il treno per Bologna</span>, que está no Continuar lendo, não se repete entre elas</figcaption>
       </figure>
 
       <figure class="phone" aria-label="Biblioteca com o aviso de atualizar o app">
@@ -437,7 +451,7 @@
           <div class="phone__body lib-app" data-lv="a2" data-g="Conto,Fábula,Lenda" data-tg="Comida,Natal,Nonna"></div>
           <div class="phone__home" aria-hidden="true"></div>
         </div></div>
-        <figcaption class="phone__caption"><strong>Resultados</strong> · as facetas resumem: “A2”, “Gênero · 3”, “Tema · 3”; Continuar lendo sai; em andamento → novas → lidas</figcaption>
+        <figcaption class="phone__caption"><strong>Resultados</strong> · as facetas resumem: “A2”, “Gênero · 3”, “Tema · 3”; Continuar lendo sai e a lista segue a ordem de sempre</figcaption>
       </figure>
 
       <figure class="phone" aria-label="Busca com resultados">
@@ -447,6 +461,15 @@
           <div class="phone__home" aria-hidden="true"></div>
         </div></div>
         <figcaption class="phone__caption"><strong>Busca</strong> · “veneza” acha o tema Veneza em qualquer nível (teclado omitido)</figcaption>
+      </figure>
+
+      <figure class="phone" aria-label="Busca nonna, com a história do Continuar lendo entre os resultados">
+        <div class="phone__device"><div class="phone__screen">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body lib-app" data-q="nonna"></div>
+          <div class="phone__home" aria-hidden="true"></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Busca</strong> · “nonna” acha o tema Nonna e o subtítulo de <span lang="it">Il treno per Bologna</span>: o Continuar lendo sai e a história dele vira um card comum, no lugar dela, com “38%” e a linha</figcaption>
       </figure>
 
       <figure class="phone" aria-label="Busca sem resultado, sem filtro">
@@ -478,6 +501,7 @@
     </div>
 
     <h3 class="book-h3">Tocar num card</h3>
+    <p class="book-note lib-gap">O toque abre o Leitor no progresso da história: o parágrafo salvo no alto da tela ou, quando o progresso veio da narração, aquela frase marcada, e o Play continua dela. A nova abre no início, e a lida também, porque o progresso dela voltou ao começo, a não ser que tenha sido relida e deixada no meio. Só abrir não põe a história em andamento: isso vem com o primeiro progresso salvo no Leitor.</p>
     <div class="book-screens">
       <figure class="phone" aria-label="Leitor esperando os arquivos do português">
         <div class="phone__device"><div class="phone__screen">
@@ -521,15 +545,16 @@
     <header class="book-section__head">
       <p class="book-kicker">04 · Especificação</p>
       <h2 class="book-h2" id="espec-h">Comportamento e medidas</h2>
-      <p class="book-note">O que acontece quando a pessoa toca, em que ordem as histórias aparecem, como as facetas contam e o que a linha de status diz.</p>
+      <p class="book-note">O que acontece quando a pessoa toca, em que ordem as histórias aparecem, como o progresso aparece, como as facetas contam e o que a linha de status diz.</p>
     </header>
 
     <ol class="lib-steps">
-      <li><span><strong>Tocar num card empilha o Leitor.</strong> Tela cheia, sem barra de abas, com “Voltar à Biblioteca”. Em andamento abre no último parágrafo lido; nova e lida abrem no início. O card Continuar lendo faz o mesmo que o card da lista. Se os arquivos do idioma escolhido ainda estão chegando, o Leitor abre com a espera no lugar do texto.<span class="lib-ids">BIB-09 · BIB-12</span></span></li>
+      <li><span><strong>Tocar num card empilha o Leitor.</strong> Tela cheia, sem barra de abas, com “Voltar à Biblioteca”. Abre no progresso da história: o parágrafo salvo no alto da tela ou, quando o progresso veio da narração, aquela frase marcada, e o Play continua dela. A nova abre no início; a lida também, porque o progresso dela voltou ao começo, a não ser que tenha sido relida e deixada no meio. O card Continuar lendo faz o mesmo que o card da lista. Se os arquivos do idioma escolhido ainda estão chegando, o Leitor abre com a espera no lugar do texto.<span class="lib-ids">BIB-09 · BIB-12 · LEI-07</span></span></li>
       <li><span><strong>Sem pressão longa.</strong> Nada de prévia, menu de contexto ou deslizar para apagar. Um toque, uma ação.<span class="lib-ids">BIB-10</span></span></li>
       <li><span><strong>Voltar preserva o lugar.</strong> Ao sair do Leitor, a Biblioteca volta com a mesma rolagem, busca e facetas. Tocar de novo na aba Biblioteca rola ao topo.<span class="lib-ids">NAV-05 · NAV-06</span></span></li>
-      <li><span><strong>Ordem fixa.</strong> Continuar lendo → Todas as histórias, do nível A1 ao C2 e, no mesmo nível, da mais curta à mais longa → Concluídas, no fim. Histórias novas não têm seção própria. Não há ordenação manual.<span class="lib-ids">BIB-04 · OFF-24</span></span></li>
-      <li><span><strong>Com filtro ou busca, uma lista só.</strong> “Resultados”, na ordem em andamento → novas → lidas. O card Continuar lendo sai e a história em andamento entra na lista com sua linha. Sem filtro, a história do card não se repete na lista.<span class="lib-ids">BIB-03 · BIB-07</span></span></li>
+      <li><span><strong>Continuar lendo.</strong> Sob as facetas, antes da lista: a história em andamento aberta por último. Uma lida nunca ocupa o card, mesmo que tenha sido a última aberta; sem nenhuma em andamento, não há card. A história do card não se repete na lista, e a contagem de “Todas as histórias” a deixa de fora.<span class="lib-ids">BIB-03</span></span></li>
+      <li><span><strong>Ordem fixa.</strong> Continuar lendo → Todas as histórias, do nível A1 ao C2 e, no mesmo nível, da mais curta à mais longa. Cada história fica no seu lugar dessa ordem, nova, em andamento ou lida; nenhuma tem seção própria, nem as que acabaram de chegar. Não há ordenação manual.<span class="lib-ids">BIB-04 · OFF-24</span></span></li>
+      <li><span><strong>Com filtro ou busca, uma lista só.</strong> “Resultados”, na mesma ordem. O card Continuar lendo sai, e a história dele entra na lista no seu lugar, como card comum, com o número e a linha.<span class="lib-ids">BIB-03 · BIB-07</span></span></li>
       <li><span><strong>Três facetas.</strong> Nível, Gênero e Tema, uma fileira fixa sob a busca, sempre nessa ordem. “Ou” dentro da faceta, “e” entre facetas. Cada uma abre a própria folha: lista de marcar com os valores que alguma história do aparelho tem, “Limpar” (só esta faceta, desativado sem marca) e “Ver N histórias”, que fecha. Marcar aplica na hora e anuncia o total. Tocar fora ou arrastar para baixo também fecha, sem desfazer. Tirar um valor: abrir a faceta e desmarcar. Tirar tudo: “Limpar filtros” no cabeçalho da lista.<span class="lib-ids">BIB-05</span></span></li>
       <li><span><strong>Contar sem mudar sob o dedo.</strong> O número de cada valor é quantas histórias ficariam se ele fosse marcado, com as outras facetas e a busca aplicadas e a própria faceta ignorada. Marcar não muda os números da folha aberta; só o rodapé se mexe. Ordem: Nível de A1 a C2, fixa; Gênero e Tema com os marcados no topo, depois mais histórias primeiro, empate em ordem alfabética, “Outros” sempre por último. A ordem é calculada ao abrir e congela enquanto a folha está aberta. Sem nada marcado, a lista não tem rótulo; com marcas, divide-se em “Marcados” e “Outros temas”. Com outra faceta ou a busca ativa, a nota da folha diz o que os números contam, pelo nome da faceta, nunca pelos valores: “Números contam os filtros de Nível e Gênero e a busca.”<span class="lib-ids">BIB-14</span></span></li>
       <li><span><strong>Zeros desativados, não escondidos.</strong> Um valor que daria zero fica recolhido sob a última linha (“10 gêneros sem histórias com esses filtros”); aberto, aparece desativado, em ordem alfabética, com “0 de 12” (aqui / no aparelho). A busca da folha também o acha, desativado; quando não acha nada, só “Nenhum tema com “fantasma”.”. Um valor marcado nunca é desativado nem escondido, mesmo com zero.<span class="lib-ids">BIB-14</span></span></li>
@@ -538,7 +563,9 @@
       <li><span><strong>Vazio.</strong> Só a busca: “Limpar busca”. Busca e filtros: as duas saídas juntas, cada uma dizendo o que traz de volta, e o “Limpar filtros” do cabeçalho some. A contagem é anunciada.<span class="lib-ids">BIB-08</span></span></li>
       <li><span><strong>Linha de status.</strong> O único lugar onde a sincronização fala, sem toast e sem selo na aba. Prioridade: “Há histórias novas que esta versão do app não abre.” com “Atualizar na loja” (abre a loja, sai do app) → “3 histórias novas chegaram” até a pessoa sair da Biblioteca → “152 histórias no aparelho”. Anunciada quando muda. Histórias atualizadas, removidas e as da semente não contam como novas.<span class="lib-ids">BIB-13 · OFF-24 · OFF-26</span></span></li>
       <li><span><strong>Card.</strong> Gênero · temas, título e subtítulo em italiano, autor (só quando há), nível, leitura (palavras ÷ velocidade do nível: A1 60, A2 80, B1 100, B2 120, C1 140, C2 160 palavras por minuto, arredondado para cima), narração em minutos e segundos (só em história narrada), estado, “Chegou agora” e “Sem tradução”. Atualizações aparecem ao vivo: o card surge ou muda assim que a história é aplicada.<span class="lib-ids">BIB-01 · BIB-11 · OFF-23 · TRA-10</span></span></li>
-      <li><span><strong>Progresso sem jogo.</strong> Nova, em andamento (linha de 2px em tinta e “N%”) ou lida (check e “Lida”). Lida quando o bloco final aparece na tela; não há “Marcar como lida”. Sem sequência de dias, XP, troféus, metas ou confete.<span class="lib-ids">BIB-02</span></span></li>
+      <li><span><strong>Três estados, sem jogo.</strong> Nova: nada à direita da meta, ou “Chegou agora” quando veio numa sincronização, até a primeira abertura. Em andamento: “N%” em tinta à direita da meta (o leitor de tela ouve “N% lido”) e a linha de 2px em tinta sob ela. Lida: check e “Lida”, em tinta suave, sempre. O número: frases antes da frase salva ÷ frases da história, arredondado para baixo, no máximo 99% até “Lida”. Sem sequência de dias, XP, troféus, metas ou confete.<span class="lib-ids">BIB-02 · LEI-07</span></span></li>
+      <li><span><strong>Quando o estado muda.</strong> Abrir uma história não a põe em andamento: a nova entra em andamento no primeiro progresso salvo no Leitor, uma rolagem que para ou a frase da narração. Fica lida quando, no Leitor, uma rolagem para com “Fim da história” na tela, quando a narração chega ao fim (também em segundo plano) ou com “Marcar como lida”, em Mais opções. Reabrir ou reler uma lida mantém “Lida”; só “Recomeçar do início”, também em Mais opções, a devolve para em andamento, em 0%.<span class="lib-ids">BIB-02 · LEI-07 · LEI-09</span></span></li>
+      <li><span><strong>Ajustes › Biblioteca.</strong> “Barra de progresso” e “Porcentagem”, cada uma Mostrar ou Esconder, as duas em Mostrar de saída, com efeito imediato. A barra é a linha dos cards em andamento e do Continuar lendo; a porcentagem, o “N%” deles. Com Porcentagem escondida, o card em andamento fica sem nada à direita e o leitor de tela deixa de ouvir o número. “Lida” aparece sempre.<span class="lib-ids">AJU-10</span></span></li>
     </ol>
 
     <dl class="book-spec">
@@ -549,9 +576,9 @@
       <dt>Facetas</dt><dd><code>.ui-facets</code> + três <code>.ui-facet</code>: pílula de 36px com alvo de 44px, contorno 1px <code>--color-rule-strong</code>, <code>chevron-down</code> 16px. <code>.is-selected</code> = tinta cheia. Abaixo de 350px de tela a fileira aperta e as preenchidas perdem a seta.</dd>
       <dt>Folha</dt><dd><code>.ui-overlay</code> &gt; <code>.ui-scrim</code> + <code>.ui-sheet.ui-sheet--tall</code>, <code>role="dialog"</code>, <code>aria-modal</code>. Título <code>--type-heading</code> com a contagem em <code>__count</code>; nota em <code>__note</code>; busca só com mais de 12 valores; <code>__group</code> com a contagem à direita (“Marcados 3”, “Outros temas 25”, “2 de 92 temas”); <code>__more</code> recolhe os zeros; <code>__foot</code> com o total em <code>role="status"</code>. A folha Nível é a <code>.ui-sheet</code> curta, sem busca.</dd>
       <dt>Linha de marcar</dt><dd><code>.ui-check</code>: caixa de 20px, 1.5px <code>--color-ink-muted</code>, marcada em tinta com <code>check</code>; nome <code>--type-body</code>, contagem <code>--type-meta</code>; desativada em <code>--color-ink-faint</code>.</dd>
-      <dt>Continuar lendo</dt><dd><code>.ui-hero</code>: fundo <code>--color-surface</code>, <code>--radius-card</code>. Rótulo <code>.ui-label</code>, título <code>--type-title</code>, subtítulo <code>--type-small</code>, meta com nível, leitura, narração e porcentagem.</dd>
-      <dt>Card de história</dt><dd>Chapéu <code>--type-label</code> em caixa alta, gênero + até dois temas + “+N”; título Newsreader 500, <code>--text-xl</code> (22/28); autor <code>--type-small</code> itálico em tinta; subtítulo em uma linha com reticências; meta em <code>--type-meta</code>, quebra linha em tela estreita. “Sem tradução” = pílula de 20px com contorno <code>--color-rule-strong</code>. Filete <code>--color-rule</code> entre cards.</dd>
-      <dt>Progresso</dt><dd><code>.ui-progress</code>: 2px, trilho <code>--color-rule</code>, preenchimento <code>--color-ink</code>, número tabular. Decorativo para leitor de tela; o texto “38% lido” carrega a informação.</dd>
+      <dt>Continuar lendo</dt><dd><code>.ui-hero</code> sob as facetas, antes da lista: fundo <code>--color-surface</code>, <code>--radius-card</code> (20px), respiro de 20px, sem sombra. Rótulo <code>.ui-label</code>, título <code>--type-title</code>, subtítulo <code>--type-small</code>; meta em <code>--type-meta</code> com nível, leitura, narração (só em história narrada) e, empurrado para a direita, o “N%” em <code>.ui-hero__pct</code>; a <code>.ui-progress</code> sob a meta. O número sai com Porcentagem escondida, a linha com Barra de progresso escondida.</dd>
+      <dt>Card de história</dt><dd>Chapéu <code>--type-label</code> em caixa alta, gênero + até dois temas + “+N”; título Newsreader 500, <code>--text-xl</code> (22/28); autor <code>--type-small</code> itálico em tinta; subtítulo em uma linha com reticências; meta em <code>--type-meta</code>, quebra linha em tela estreita. “Sem tradução” = pílula de 20px com contorno <code>--color-rule-strong</code>. Estado à direita da meta: “N%” e “Chegou agora” em tinta, “Lida” em tinta suave com <code>check</code> de 16px. Filete <code>--color-rule</code> entre cards.</dd>
+      <dt>Progresso</dt><dd><code>.ui-progress</code> sob a meta: 2px, trilho <code>--color-rule</code>, preenchimento <code>--color-ink</code>. Número tabular, em tinta. A linha é decorativa para leitor de tela; o texto “38% lido” carrega a informação, e com Porcentagem escondida nem ele é lido.</dd>
       <dt>Amarelo</dt><dd>Só o traço da aba ativa. Na folha, nenhum.</dd>
       <dt>Sombra</dt><dd>Lista e cards sem sombra; a folha usa <code>--shadow-2</code>. Ao rolar, a app bar ganha só o filete.</dd>
       <dt>Movimento</dt><dd>Fundo de pressão em <code>--dur-fast</code>; push do Leitor e entrada da folha em <code>--dur-base</code>. Com movimento reduzido, os tokens zeram a duração e a mudança de estado continua.</dd>
@@ -596,7 +623,7 @@
         <tr><td>Folha</td><td>Tema 92 temas · Gênero 18 gêneros · Nível · Limpar (nome acessível “Limpar tema”) · Buscar entre 92 temas · Marcados · Outros temas · Outros gêneros · 2 de 92 temas · Nenhum tema com “fantasma”. · Ver 0 histórias · 64 temas sem histórias com esses filtros · 0 de 12 · Ver 9 histórias · Ver 1 história</td></tr>
         <tr><td>Nota da folha</td><td>Números contam o filtro de Nível. · Números contam os filtros de Nível e Gênero e a busca. · Números contam a busca. · Sem acento e sem maiúsculas: “sicilia” acha Sicília. A busca olha só os nomes de tema.</td></tr>
         <tr><td>Card principal</td><td>Continuar lendo</td></tr>
-        <tr><td>Seções</td><td>Todas as histórias · Concluídas · Resultados</td></tr>
+        <tr><td>Seções</td><td>Todas as histórias · Resultados</td></tr>
         <tr><td>Card</td><td>12 min · 4:12 (leitor de tela: “narração de 4 min 12 s”) · 38% (leitor de tela: “38% lido”) · Lida · Chegou agora · Sem tradução · Outros</td></tr>
         <tr><td>Ação de lista</td><td>Limpar filtros</td></tr>
         <tr><td>Vazio, busca</td><td>Nenhuma história encontrada · Nada com “fantasma”. Tente outra palavra. · Limpar busca</td></tr>
@@ -677,11 +704,83 @@
   </div>
 </section>
 
-<!-- 07 FAÇA / NÃO FAÇA -->
+<!-- 07 AJUSTES › BIBLIOTECA -->
+<section class="book-section" id="ajustes" aria-labelledby="ajustes-h">
+  <div class="book-wrap">
+    <header class="book-section__head">
+      <p class="book-kicker">07 · Tela · Ajustes › Biblioteca</p>
+      <h2 class="book-h2" id="ajustes-h">Progresso na Biblioteca</h2>
+      <p class="book-note">A pessoa escolhe se a Biblioteca mostra o progresso das histórias em andamento: a linha, o número, os dois ou nenhum. Fica em Ajustes, entre Idiomas e Leitura. Vale para os cards em andamento e para o Continuar lendo; “Lida” aparece sempre, e o Leitor tem os próprios ajustes, em Ajustes › Leitura (AJU-10).</p>
+    </header>
+
+    <div class="book-screens">
+      <figure class="phone" aria-label="Ajustes › Biblioteca, as duas marcas em Mostrar, interativo">
+        <div class="phone__device"><div class="phone__screen">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body lib-setapp" data-preview-src></div>
+          <div class="phone__home" aria-hidden="true"></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Ajustes › Biblioteca</strong> · o padrão, as duas em Mostrar (interativo; a prévia abaixo segue)</figcaption>
+      </figure>
+      <figure class="phone" aria-label="Ajustes › Biblioteca com a porcentagem escondida, tema escuro">
+        <div class="phone__device"><div class="phone__screen" data-theme="dark">
+          <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__status-icons"><i></i><i></i><b></b></span></div>
+          <div class="phone__body lib-setapp" data-hide="pct"></div>
+          <div class="phone__home" aria-hidden="true"></div>
+        </div></div>
+        <figcaption class="phone__caption"><strong>Ajustes › Biblioteca</strong> · Porcentagem escondida, tema escuro</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="book-h3">Estados</h3>
+    <div class="book-states book-states--wide">
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill">
+        <div class="ui-row ui-row--compact"><a class="ui-row__main" href="#ajustes" tabindex="-1"><i data-lucide="library-big" aria-hidden="true"></i><span class="ui-row__title">Biblioteca</span></a></div>
+        <div class="ui-row ui-row--compact"><a class="ui-row__main" href="#ajustes" tabindex="-1"><i data-lucide="a-large-small" aria-hidden="true"></i><span class="ui-row__title">Leitura</span></a></div>
+        <div class="ui-row ui-row--compact"><a class="ui-row__main" href="#imersao" tabindex="-1"><i data-lucide="languages" aria-hidden="true"></i><span class="ui-row__title">Imersão</span><span class="ui-row__value">Iniciante</span></a></div>
+      </div></div><figcaption class="book-state__label"><strong>Entrada em Ajustes</strong> · Biblioteca logo depois de Idiomas, antes de Leitura; sem valor à direita</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-setfield="bar|show"></div></div><figcaption class="book-state__label"><strong>Campo · padrão</strong> · Mostrar</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-setfield="bar|show|hide"></div></div><figcaption class="book-state__label"><strong>Campo · foco</strong> · teclado em Esconder</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-setfield="pct|hide"></div></div><figcaption class="book-state__label"><strong>Campo · selecionado</strong> · Esconder</figcaption></figure>
+    </div>
+
+    <h3 class="book-h3">Prévia · o que os ajustes mudam</h3>
+    <p class="book-note lib-gap">Segue o primeiro telefone desta seção: mexa nos dois campos e veja o Continuar lendo e os cards.</p>
+    <div class="book-states book-states--wide">
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-preview="hero"></div></div><figcaption class="book-state__label"><strong>Continuar lendo</strong> · o número à direita e a linha</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-preview="Domenica dalla nonna"></div></div><figcaption class="book-state__label"><strong>Card em andamento</strong> · o mesmo par</figcaption></figure>
+      <figure class="book-state"><div class="book-state__stage on-bg"><div class="book-state__fill" data-preview="Una cena di Natale"></div></div><figcaption class="book-state__label"><strong>Card lido</strong> · “Lida” não muda com os ajustes</figcaption></figure>
+    </div>
+
+    <h3 class="book-h3">Textos</h3>
+    <table class="book-table book-table--stack">
+      <thead><tr><th scope="col">Lugar</th><th scope="col">Português</th><th scope="col">Italiano</th><th scope="col">Área de Imersão</th></tr></thead>
+      <tbody>
+        <tr><td>Linha em Ajustes e título</td><td data-l="PT">Biblioteca</td><td data-l="IT" lang="it">Biblioteca</td><td data-l="Área">Navegação</td></tr>
+        <tr><td>Voltar</td><td data-l="PT">Voltar a Ajustes (nome acessível)</td><td data-l="IT" lang="it">Torna alle Impostazioni</td><td data-l="Área">Rótulos e botões</td></tr>
+        <tr><td>Campos</td><td data-l="PT">Barra de progresso · Porcentagem</td><td data-l="IT" lang="it">Barra di avanzamento · Percentuale</td><td data-l="Área">Rótulos e botões</td></tr>
+        <tr><td>Opções</td><td data-l="PT">Mostrar · Esconder</td><td data-l="IT" lang="it">Mostra · Nascondi</td><td data-l="Área">Rótulos e botões</td></tr>
+        <tr><td>Dica da barra</td><td data-l="PT">A linha nos cards em andamento e no Continuar lendo.</td><td data-l="IT" lang="it">La linea sulle schede in corso e su Continua a leggere.</td><td data-l="Área">Rótulos e botões</td></tr>
+        <tr><td>Dica da porcentagem</td><td data-l="PT">O número da história em andamento, como “38%”. “Lida” aparece sempre.</td><td data-l="IT" lang="it">Il numero della storia in corso, come «38%». «Letta» compare sempre.</td><td data-l="Área">Rótulos e botões</td></tr>
+        <tr><td>Na Biblioteca</td><td data-l="PT">Continuar lendo · 38% (leitor de tela: “38% lido”) · Lida</td><td data-l="IT" lang="it">Continua a leggere · 38% («38% letto») · Letta</td><td data-l="Área">Rótulos e botões</td></tr>
+      </tbody>
+    </table>
+    <dl class="book-spec">
+      <dt>Tela</dt><dd>Empilhada a partir da linha Biblioteca da raiz de Ajustes (ícone <code>library-big</code>). App bar compacta com voltar e o título; a barra de abas fica, com Ajustes ativa. Sem título grande.</dd>
+      <dt>Campos</dt><dd>Dois, nesta ordem: Barra de progresso e Porcentagem. Cada um é o rótulo em <code>--type-small</code> e tinta suave, o <code>.ui-segmented</code> “Mostrar | Esconder” na largura toda e a dica em <code>--type-meta</code> e tinta suave, 8px entre eles; 20px entre os campos, sem filete.</dd>
+      <dt>Padrão</dt><dd>As duas em Mostrar.</dd>
+      <dt>Efeito</dt><dd>Imediato, sem botão de salvar. Esconder a barra tira a linha dos cards em andamento e do Continuar lendo; esconder a porcentagem tira o “N%” deles, também do leitor de tela, e o card em andamento fica sem nada à direita. “Lida” e “Chegou agora” não dependem dos ajustes.</dd>
+      <dt>Controle</dt><dd><code>.ui-segmented</code> com <code>role="group"</code> e o nome do campo como rótulo; cada botão usa <code>aria-pressed</code>. A dica vem logo abaixo e é lida depois do grupo.</dd>
+      <dt>Amarelo</dt><dd>Só o traço da aba Ajustes.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 08 FAÇA / NÃO FAÇA -->
 <section class="book-section" id="faca" aria-labelledby="faca-h">
   <div class="book-wrap">
     <header class="book-section__head">
-      <p class="book-kicker">07 · Faça e não faça</p>
+      <p class="book-kicker">08 · Faça e não faça</p>
       <h2 class="book-h2" id="faca-h">Os limites desta tela</h2>
     </header>
     <div class="book-dd">
@@ -727,7 +826,7 @@
       </figure>
       <figure>
         <div class="book-dd__stage"><div data-card-mini="Domenica dalla nonna"></div></div>
-        <figcaption><span class="book-dd__tag book-dd__tag--do"><i data-lucide="check" aria-hidden="true"></i>Faça</span><br>Mostre o progresso como uma linha e um número.</figcaption>
+        <figcaption><span class="book-dd__tag book-dd__tag--do"><i data-lucide="check" aria-hidden="true"></i>Faça</span><br>Mostre o progresso como uma linha e um número, em tinta. Quem prefere não ver esconde cada um em Ajustes › Biblioteca; “Lida” fica.</figcaption>
       </figure>
       <figure>
         <div class="book-dd__stage"><div class="lib-bad-stat"><span>5 dias seguidos</span><span>+120 XP</span><span>Nível 3</span></div><p class="lib-top0" style="font:var(--type-heading)" lang="it">Il treno per Bologna</p></div>
@@ -745,7 +844,7 @@
 (() => {
   /* ---------- data: the supposed library (content.md titles + the chosen mocks + public-domain classics) ----------
      row = level | minutes | genre | tags | title | subtitle | flags
-     flags (";"): n=m:ss narration · p=NN in progress · d done · N arrived through a sync · x no translation · a=author */
+     flags (";"): n=m:ss narration · p=NN in progress at NN% · d done (Lida) · o=N opened N-th most recently (1 = last) · N arrived through a sync · x no translation · a=author */
   const RAW = `
 a1|2|Fábula|Animais,Família|Il gatto di Marco|Un gatto arancione che non vuole uscire.|
 a1|2|Diálogo|Mercado,Comida|Al mercato|Quanto costano le pesche oggi?|n=1:48
@@ -775,8 +874,8 @@ a2|3|Fábula|Animais,Comida|La volpe e l’uva|Una volpe affamata e un grappolo 
 a2|3|Fábula|Animais,Comida|Il lupo e la cicogna|Un osso in gola e una promessa.|
 a2|3|Fábula|Animais,Amizade|Il leone e il topo|Anche il più piccolo può aiutare il più forte.|
 a2|3|Cotidiano|Café,Casa|La moka|Il rumore del caffè che sale.|n=2:44;d
-a2|4|Viagem|Trem,Emília-Romanha|Il treno per Bologna|Marta va a trovare la nonna dopo due anni.|n=4:12;p=38
-a2|4|Conto|Nonna,Comida,Família|Domenica dalla nonna|Il ragù cuoce dalle sette del mattino.|n=3:40;p=40
+a2|4|Viagem|Trem,Emília-Romanha|Il treno per Bologna|Marta va a trovare la nonna dopo due anni.|n=4:12;p=38;o=2
+a2|4|Conto|Nonna,Comida,Família|Domenica dalla nonna|Il ragù cuoce dalle sette del mattino.|n=3:40;p=40;o=3
 a2|4|Lenda|Natal,Família|La Befana viene di notte|Una scopa, un sacco e il camino di casa.|n=3:22
 a2|4|Conto|Nonna,Família,Cozinha|La nonna non sbaglia mai|Ogni ricetta ha un segreto, e lei non lo dice.|
 a2|4|Fábula|Animais,Floresta|Il corvo e la volpe|Un pezzo di formaggio e troppi complimenti.|n=3:15
@@ -797,7 +896,7 @@ a2|5|Crônica|Bicicleta,Cidade,Emília-Romanha|In bicicletta a Ferrara|La città
 a2|5|Viagem|Veneza,Turismo,Cidade|Un giorno a Venezia|Vaporetto, calli e un caffè troppo caro.|n=4:35
 a2|5|Crônica|Mercado,Comida,Trabalho|Il mercato del giovedì|Il signor Enzo vende formaggi da quarant’anni.|
 a2|6|Lenda|Comida,Nápoles|La pizza della regina|Napoli, 1889: una pizza con i colori d’Italia.|n=5:12
-a2|6|Conto|Natal,Família,Comida|Una cena di Natale|Dodici persone, un tavolo, una sedia di troppo.|d
+a2|6|Conto|Natal,Família,Comida|Una cena di Natale|Dodici persone, un tavolo, una sedia di troppo.|d;o=1
 a2|6|Conto|Família,Mar,Verão,Puglia|L’estate dei cugini|Tre settimane in Puglia, cinque cugini, una bicicletta sola.|
 a2|6|Lenda|Festas,Toscana,Cavalo|Il Palio di Siena|Dieci cavalli, una piazza, una corsa di novanta secondi.|
 a2|6|Mistério|Vizinhos,Casa,Segredo|La chiave sotto il vaso|Una porta chiusa, un vicino curioso.|
@@ -858,7 +957,7 @@ b2|11|Mistério|Música,Polícia,Bolonha|Il commissario e il violinista|Un conce
 b2|11|Conto|Guerra,Memória,Família,Nonno|Le lettere del nonno|Una scatola in soffitta, lettere dal fronte.|
 b2|11|Mistério|Arte,Sicília,Polícia,Chuva|Il furto del Caravaggio|Palermo, 1969: un quadro sparisce in una notte di pioggia.|
 b2|11|Lenda|Mar,Sicília,Magia|La Fata Morgana|Sullo Stretto di Messina appaiono città che non esistono.|
-b2|12|Clássicos|Sicília,Trabalho|Rosso Malpelo|Un ragazzo dai capelli rossi nella cava di sabbia.|a=Giovanni Verga;n=11:30;p=12
+b2|12|Clássicos|Sicília,Trabalho|Rosso Malpelo|Un ragazzo dai capelli rossi nella cava di sabbia.|a=Giovanni Verga;n=11:30;p=12;o=4
 b2|12|Ficção científica|Futuro,Roma,Tecnologia|Roma 2100|Il Colosseo sotto una cupola di vetro.|
 b2|12|Conto|Neve,Montanha,Alpes|La valanga|Un paese di montagna isolato per tre giorni.|
 b2|12|Conto|Amor,Roma|Un appuntamento a Trastevere|Lei è in ritardo, lui è in anticipo.|
@@ -902,10 +1001,11 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
 
   const STORIES = RAW.trim().split('\n').map((line, i) => {
     const [lv, min, g, tags, t, sub, flags = ''] = line.split('|');
-    const s = { id: i, lv, min: +min, g, tags: tags ? tags.split(',') : [], t, sub, st: 'new', p: 0, narr: '', by: '', arrived: false, noTr: false };
+    const s = { id: i, lv, min: +min, g, tags: tags ? tags.split(',') : [], t, sub, st: 'new', p: 0, o: Infinity, narr: '', by: '', arrived: false, noTr: false };
     flags.split(';').filter(Boolean).forEach(f => {
       if (f.startsWith('n=')) s.narr = f.slice(2);
       else if (f.startsWith('p=')) { s.st = 'reading'; s.p = +f.slice(2); }
+      else if (f.startsWith('o=')) s.o = +f.slice(2);
       else if (f.startsWith('a=')) s.by = f.slice(2);
       else if (f === 'd') s.st = 'done';
       else if (f === 'N') s.arrived = true;
@@ -914,9 +1014,11 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
     return s;
   });
   const byTitle = t => STORIES.find(s => s.t === t);
-  const HERO = byTitle('Il treno per Bologna');      /* last opened story still in progress (BIB-03) */
+  const byOpened = (x, y) => x.o - y.o;
+  /* Continuar lendo: the in-progress story opened last; a Lida one never takes it, even when opened last (BIB-03) */
+  const HERO = STORIES.filter(s => s.st === 'reading').sort(byOpened)[0] || null;
+  const LAST_OPENED = STORIES.slice().sort(byOpened)[0];
   const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
-  const ORDER = { reading: 0, new: 1, done: 2 };
   const TABS_PT = ['Biblioteca', 'Dicionário', 'Revisão', 'Ajustes'];
   const TABS_IT = ['Biblioteca', 'Dizionario', 'Ripasso', 'Impostazioni'];
   const TAB_ICONS = ['library-big', 'book-a', 'check', 'settings-2'];   /* 'check' = Revisão placeholder until the brand lead picks one (book-revisao › Em aberto A1) */
@@ -933,8 +1035,11 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
   const tabAttr = o => (o && o.inert ? ' tabindex="-1"' : '');
   const FORCE = { hover: ' is-hover', press: ' is-active', focus: ' is-focus' };   /* frozen states for the state grids */
   const narrLabel = m => { const [a, b] = m.split(':').map(Number); return `narração de ${a} min${b ? ` ${b} s` : ''}`; };
+  /* BIB-04 order, for the list and for "Resultados" alike: level A1 → C2, then shortest to longest; every state keeps its place */
   const sortBase = (x, y) => LEVELS.indexOf(x.lv) - LEVELS.indexOf(y.lv) || x.min - y.min || x.id - y.id;
-  const sortResults = a => a.slice().sort((x, y) => ORDER[x.st] - ORDER[y.st] || sortBase(x, y));
+  /* Ajustes › Biblioteca (AJU-10): data-hide="bar", "pct" or "bar pct" hides the progress line and/or the "N%" */
+  const VIEW_ALL = { bar: true, pct: true };
+  const viewOf = el => { const h = ((el && el.dataset.hide) || '').split(' '); return { bar: !h.includes('bar'), pct: !h.includes('pct') }; };
 
   /* ---------- facets (BIB-05, BIB-14) ---------- */
   const FACETS = {
@@ -1064,14 +1169,15 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
   }
   function cardHTML(s, o = {}) {
     const name = v => (o.it && IT_NAMES[v]) || v;
+    const view = o.view || VIEW_ALL;
     const pp = n => (o.pins ? ` data-pin="${n}"` : '');   /* card anatomy only */
-    const status = s.st === 'reading'
-      ? `<span class="lib-card__status lib-card__status--ink"${pp(6)}><span aria-hidden="true">${s.p}%</span><span class="visually-hidden">${s.p}% lido</span></span>`
+    const status = s.st === 'reading'   /* with "Porcentagem" hidden, nothing on the right, not even for the screen reader */
+      ? (view.pct ? `<span class="lib-card__status lib-card__status--ink"${pp(6)}><span aria-hidden="true">${s.p}%</span><span class="visually-hidden">${s.p}% lido</span></span>` : '')
       : s.st === 'done' ? `<span class="lib-card__status"${pp(6)}><i data-lucide="check" aria-hidden="true"></i>Lida</span>`
       : s.arrived ? `<span class="lib-card__status lib-card__status--ink"${pp(6)}><span class="ui-dot" aria-hidden="true"></span>Chegou agora</span>` : '';
     const narr = s.narr ? `<span class="lib-card__narr"${pp(5)}><i data-lucide="headphones" aria-hidden="true"></i><span aria-hidden="true">${s.narr}</span><span class="visually-hidden">${narrLabel(s.narr)}</span></span>` : '';
     const flag = s.noTr ? `<span class="lib-card__flag"${o.it ? ' lang="it"' : ''}>${o.it ? 'Senza traduzione' : 'Sem tradução'}</span>` : '';
-    const prog = s.st === 'reading' ? `<span class="ui-progress lib-card__progress" aria-hidden="true"><i style="--p:${s.p}%"></i></span>` : '';
+    const prog = s.st === 'reading' && view.bar ? `<span class="ui-progress lib-card__progress" aria-hidden="true"><i style="--p:${s.p}%"></i></span>` : '';
     return `<a class="lib-card${FORCE[o.force] || ''}" href="#leitor" data-story="${s.id}"${tabAttr(o)}${o.pin ? pinAttr(o, o.pin) : ''}>` +
       `<span class="lib-card__kicker"${o.it ? ' lang="it"' : ''}${pp(1)}>${kickerHTML(s, name, o.it)}</span>` +
       `<span class="lib-card__title" lang="it"${pp(2)}>${esc(s.t)}</span>` +
@@ -1082,14 +1188,16 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
   }
   function heroHTML(s, o = {}) {
     const force = (FORCE[o.force] || '') + (o.mini ? ' ui-hero--compact' : '') + (o.anat ? ' lib-pin-top' : '');
+    const view = o.view || VIEW_ALL;
     const fill = o.yellow ? 'background:var(--color-accent);' : '';   /* "não faça" sample only */
     const narr = s.narr ? `<span class="lib-card__narr"><i data-lucide="headphones" aria-hidden="true"></i><span aria-hidden="true">${s.narr}</span><span class="visually-hidden">${narrLabel(s.narr)}</span></span>` : '';
+    const pct = view.pct ? `<span class="ui-hero__pct"><span aria-hidden="true">${s.p}%</span><span class="visually-hidden">${s.p}% lido</span></span>` : '';
     return `<a class="ui-hero${force}" href="#leitor"${tabAttr(o)}${pinAttr(o, 6)}>` +
       `<span class="ui-label">Continuar lendo</span>` +
       `<span class="ui-hero__title" lang="it">${esc(s.t)}</span>` +
       (o.mini ? '' : `<span class="ui-hero__sub" lang="it">${esc(s.sub)}</span>`) +
-      `<span class="ui-hero__meta"><span class="ui-level" data-level="${s.lv}">${s.lv.toUpperCase()}</span><span>${s.min} min</span>${narr}<span class="ui-hero__pct"><span aria-hidden="true">${s.p}%</span><span class="visually-hidden">${s.p}% lido</span></span></span>` +
-      `<span class="ui-progress" aria-hidden="true"><i style="--p:${s.p}%;${fill}"></i></span></a>`;
+      `<span class="ui-hero__meta"><span class="ui-level" data-level="${s.lv}">${s.lv.toUpperCase()}</span><span>${s.min} min</span>${narr}${pct}</span>` +
+      (view.bar ? `<span class="ui-progress" aria-hidden="true"><i style="--p:${s.p}%;${fill}"></i></span>` : '') + `</a>`;
   }
   function secheadHTML(title, n, action, o = {}) {
     const btn = action ? `<button class="ui-btn ui-btn--ghost ui-btn--sm ui-sechead__action" type="button" data-act="clear-filters"${tabAttr(o)}>Limpar filtros</button>` : '';
@@ -1133,15 +1241,15 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
   const emptyState = () => ({ q: '', f: { lv: new Set(), g: new Set(), tg: new Set() } });
   document.querySelectorAll('[data-hero]').forEach(el => {
     const v = el.dataset.hero;
-    el.innerHTML = heroHTML(HERO, { inert: true, force: v, mini: v.startsWith('mini'), yellow: v === 'mini-yellow' });
+    el.innerHTML = heroHTML(HERO, { inert: true, force: v, mini: v.startsWith('mini'), yellow: v === 'mini-yellow', view: viewOf(el) });
   });
-  document.querySelectorAll('[data-card]').forEach(el => { el.innerHTML = cardHTML(byTitle(el.dataset.card), { inert: true, force: el.dataset.state, it: el.hasAttribute('data-it') }); });
+  document.querySelectorAll('[data-card]').forEach(el => { el.innerHTML = cardHTML(byTitle(el.dataset.card), { inert: true, force: el.dataset.state, it: el.hasAttribute('data-it'), view: viewOf(el) }); });
   document.querySelectorAll('[data-card-mini]').forEach(el => { el.innerHTML = cardHTML(byTitle(el.dataset.cardMini), { inert: true }); });
   document.querySelectorAll('[data-card-anat]').forEach(el => { el.innerHTML = cardHTML(byTitle(el.dataset.cardAnat), { inert: true, anat: true, pins: true }); });
   document.querySelectorAll('[data-status-demo]').forEach(el => { const [k, f] = el.dataset.statusDemo.split('|'); el.innerHTML = statusHTML(k, { inert: true, force: f }); });
   document.querySelectorAll('[data-sechead]').forEach(el => {
     const [t, n, a] = el.dataset.sechead.split('|');
-    const cnt = n === 'all' ? STORIES.filter(s => s !== HERO && s.st !== 'done').length : n === 'done' ? STORIES.filter(s => s.st === 'done').length : n;
+    const cnt = n === 'all' ? STORIES.filter(s => s !== HERO).length : n;   /* the hero's story is left out of the count (BIB-03) */
     el.innerHTML = secheadHTML(t, cnt, a, { inert: true });
   });
   document.querySelectorAll('[data-empty]').forEach(el => {
@@ -1188,6 +1296,7 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
   const sum = document.querySelector('[data-summary]');
   if (sum) sum.innerHTML = `${nHist(STORIES.length)} no aparelho: ${lvCount}. ${VALUES.g.length} gêneros e ${VALUES.tg.length} temas, de ${tagsSorted.slice(0, 3).map(t => `${t} ${TOTAL.tg[t]}`).join(', ')} até uma cauda de ${tail} temas com 1 ou 2 histórias. ` +
     `${STORIES.filter(s => s.narr).length} narradas, ${STORIES.filter(s => s.by).length} com autor, ${STORIES.filter(s => s.noTr).length} sem tradução, ${STORIES.filter(s => s.st === 'reading').length} em andamento, ${STORIES.filter(s => s.st === 'done').length} lidas, ${STORIES.filter(s => s.arrived).length} chegadas na última sincronização. ` +
+    `Continuar lendo: <span lang="it">${esc(HERO.t)}</span>, a em andamento aberta por último` + (LAST_OPENED !== HERO ? `; <span lang="it">${esc(LAST_OPENED.t)}</span> foi aberta depois, mas é lida e não ocupa o card. ` : '. ') +
     `Recorte das telas: ${STORIES.filter(s => s.lv === 'a2' && ['Conto', 'Fábula', 'Lenda'].includes(s.g)).length} histórias A2 de Conto, Fábula ou Lenda; com Comida, Natal ou Nonna sobram ${STORIES.filter(s => s.lv === 'a2' && ['Conto', 'Fábula', 'Lenda'].includes(s.g) && s.tags.some(t => ['Comida', 'Natal', 'Nonna'].includes(t))).length}; ${STORIES.filter(s => s.tags.includes('Veneza')).length} histórias têm o tema Veneza, nenhuma entre essas.`;
   const gl = document.querySelector('[data-genres]');
   if (gl) gl.innerHTML = genresSorted.map(g => `<li><b>${esc(g)}</b> ${TOTAL.g[g]}</li>`).join('');
@@ -1240,18 +1349,15 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
       const list = STORIES.filter(s => matches(s, st));
       const q = st.q.trim(), anyF = filtered(st);
       let html;
-      if (!anyF && !q) {
-        const hero = HERO && HERO.st === 'reading' ? HERO : null;
-        const rest = STORIES.filter(s => s !== hero).sort(sortBase);
-        const fresh = rest.filter(s => s.st !== 'done'), done = rest.filter(s => s.st === 'done');
-        html = (hero ? `<div class="lib-pad">${heroHTML(hero, o)}</div>` : '') +
-          secheadHTML('Todas as histórias', fresh.length, '', { anat: o.anat, pin: 7 }) +
-          `<ul class="lib-list">${fresh.map((s, i) => `<li>${cardHTML(s, { anat: o.anat, pin: i === 0 ? 8 : 0 })}</li>`).join('')}</ul>` +
-          (done.length ? secheadHTML('Concluídas', done.length) + `<ul class="lib-list">${done.map(s => `<li>${cardHTML(s)}</li>`).join('')}</ul>` : '');
+      if (!anyF && !q) {   /* Continuar lendo, then every story in BIB-04 order; the hero's story is not repeated (BIB-03) */
+        const rest = STORIES.filter(s => s !== HERO).sort(sortBase);
+        html = (HERO ? `<div class="lib-pad">${heroHTML(HERO, o)}</div>` : '') +
+          secheadHTML('Todas as histórias', rest.length, '', { anat: o.anat, pin: 7 }) +
+          `<ul class="lib-list">${rest.map((s, i) => `<li>${cardHTML(s, { anat: o.anat, pin: i === 0 ? 8 : 0 })}</li>`).join('')}</ul>`;
       } else if (!list.length) {
         html = secheadHTML('Resultados', 0, '') + emptyHTML(q && anyF ? 'both' : q ? 'q' : 'sync', st);
-      } else {
-        html = secheadHTML('Resultados', list.length, anyF) + `<ul class="lib-list">${sortResults(list).map(s => `<li>${cardHTML(s)}</li>`).join('')}</ul>`;
+      } else {   /* no Continuar lendo: its story is a card here like the others, in the same order (BIB-03, BIB-07) */
+        html = secheadHTML('Resultados', list.length, anyF) + `<ul class="lib-list">${list.slice().sort(sortBase).map(s => `<li>${cardHTML(s)}</li>`).join('')}</ul>`;
       }
       results.innerHTML = html;
       clear.hidden = !st.q;
@@ -1328,7 +1434,6 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
     const sc = body.dataset.scroll;
     if (sc) requestAnimationFrame(() => {
       appbar.classList.add('is-scrolled');
-      if (sc === 'end') { scroller.scrollTop = scroller.scrollHeight; return; }
       const s = byTitle(sc), card = s && results.querySelector(`[data-story="${s.id}"]`);
       if (card) scroller.scrollTop += card.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     });
@@ -1400,6 +1505,44 @@ c2|20|Outros|Cinema,Roma,Bicicleta|Il neorealismo|Ladri di biciclette e una Roma
     });
   }
   document.querySelectorAll('.lib-immapp').forEach(mountImmersion);
+
+  /* ---------- Ajustes › Biblioteca (AJU-10) ---------- */
+  const PROGRESS_FIELDS = [
+    ['bar', 'Barra de progresso', 'A linha nos cards em andamento e no Continuar lendo.'],
+    ['pct', 'Porcentagem', 'O número da história em andamento, como “38%”. “Lida” aparece sempre.'],
+  ];
+  function setFieldHTML([k, name, hint], shown, o = {}) {   /* o.focus: the option that shows the keyboard ring */
+    const b = (v, label) => `<button type="button" data-view-k="${k}" data-v="${v}" aria-pressed="${shown === (v === 'show')}"${o.focus === v ? ' class="is-focus"' : ''}${tabAttr(o)}>${label}</button>`;
+    return `<div class="lib-set__field"><p class="lib-set__label">${name}</p>` +
+      `<div class="ui-segmented" role="group" aria-label="${name}">${b('show', 'Mostrar')}${b('hide', 'Esconder')}</div>` +
+      `<p class="lib-set__hint">${hint}</p></div>`;
+  }
+  function renderPreview(view) {   /* the "Prévia" figures follow the phone marked data-preview-src */
+    document.querySelectorAll('[data-preview]').forEach(el => {
+      const k = el.dataset.preview;
+      el.innerHTML = k === 'hero' ? heroHTML(HERO, { inert: true, view }) : cardHTML(byTitle(k), { inert: true, view });
+    });
+  }
+  document.querySelectorAll('[data-setfield]').forEach(el => {
+    const [k, val, focus] = el.dataset.setfield.split('|');
+    el.innerHTML = setFieldHTML(PROGRESS_FIELDS.find(f => f[0] === k), val === 'show', { inert: true, focus });
+  });
+  function mountLibrarySettings(body) {
+    const view = viewOf(body);
+    body.innerHTML =
+      `<div class="ui-appbar"><button class="ui-iconbtn" type="button" aria-label="Voltar a Ajustes"><i data-lucide="chevron-left" aria-hidden="true"></i></button><p class="ui-appbar__title">Biblioteca</p><div class="ui-appbar__actions"></div></div>` +
+      `<div class="phone__scroll lib-set">${PROGRESS_FIELDS.map(f => setFieldHTML(f, view[f[0]])).join('')}</div>` +
+      tabbarHTML(3, false, { nav: true });
+    body.addEventListener('click', e => {
+      const b = e.target.closest('[data-view-k]'); if (!b) return;
+      const k = b.dataset.viewK;
+      view[k] = b.dataset.v === 'show';
+      body.querySelectorAll(`[data-view-k="${k}"]`).forEach(x => x.setAttribute('aria-pressed', String((x.dataset.v === 'show') === view[k])));
+      if (body.hasAttribute('data-preview-src')) { renderPreview(view); icons(); }
+    });
+    if (body.hasAttribute('data-preview-src')) renderPreview(view);
+  }
+  document.querySelectorAll('.lib-setapp').forEach(mountLibrarySettings);
 
   /* mock links never navigate */
   document.addEventListener('click', e => {

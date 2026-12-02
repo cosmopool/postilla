@@ -32,7 +32,7 @@ Why a decision was made, when it is hard to undo, is in [adr/](adr/).
 |---|---|
 | Offline | OFF-01..05, OFF-10..13, OFF-20..27, OFF-30..34 |
 | Navigation | NAV-01..06 |
-| Library | BIB-01, BIB-04..14 |
+| Library | BIB-01..14 |
 | Reader | LEI-01..16 |
 | Reader with translation | TRA-01..10 |
 | Dictionary | DIC-01..11 |
@@ -52,10 +52,6 @@ The Italian interface copy written for the v1 screens is final.
 | NAV-01 | Three tabs: Library · Dictionary · Settings. |
 | NAV-06 | Tapping the active tab again: in Library, scrolls to the top; in Dictionary, goes back to the root. |
 | OFF-26 | The notice has no "Atualizar na loja" link: opening a URL needs a platform channel, which comes in v1.1 (ARQ-73). |
-| BIB-01 | The card has no reading state: title, subtitle, level, genre, tags, author, reading time, narration length, "Chegou agora" and the "Sem tradução" note. |
-| BIB-04 | Fixed order by level, from A1 to C2, and within the same level from shortest to longest. No Continue reading and no finished stories at the end. |
-| BIB-07 | "Resultados" follows the BIB-04 order. |
-| BIB-09 | Every story opens at the beginning. |
 | LEI-04 | Nothing saves: no gesture in the story, and the entry has no bookmark (DIC-08). |
 | LEI-06 | The highlight stays the same. No dotted underline. |
 | LEI-09 | More options has "Recomeçar do início" and "Marcar como lida"; "Relatar erro no texto" needs the email channel of v1.1 (ARQ-75). |
@@ -143,9 +139,9 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 
 | Id | Status | Notes |
 |---|---|---|
-| BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. |
-| BIB-02, BIB-03 | in progress | Slice 17. |
-| BIB-04..11 | done | Slice 17 changes BIB-04, BIB-07 and BIB-09 (in progress). |
+| BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. The card's state (slice 17). |
+| BIB-02, BIB-03 | done | Slice 17. |
+| BIB-04..11 | done | "Continuar lendo" leads the BIB-04 order and stories open at their progress (slice 17). |
 | BIB-12 | partial | The wait uses real file presence and opens by itself when a sync brings the files; no download progress, since a sync doesn't report per-story progress. |
 | BIB-13 | done | |
 | BIB-14 | done | |
@@ -288,7 +284,10 @@ In order. A slice moves its ids to `in progress` when it starts.
 15. **Sentence capitals.** Done 2026-12-01. ARQ-61. A long press on *La*, *A*, *E*, *Io* or *Nella* opening a sentence found the abbreviation, the letter or the name before the article, preposition or pronoun; the Reader now looks a sentence's capitalized first word up in lowercase first, the rule the backend's `band_words` follows. Left: the same in an entry's prose (DIC-06, ARQ-67), whose word comes from the text position and does not know its sentence.
 16. **Dictionary build date.** Done 2026-12-01. AJU-04, OFF-23. Settings › Sobre loaded the dictionary's version once, so after a live update it kept showing the old one until a restart; it now reloads on `dictChanged`. The "Dicionário" row also shows the day the build was made (`meta.build_date`, postilla-content from dict 1.1.1) before the Wiktionary dump date, which only changes when the source dump does.
 17. **Reading progress.** In progress. BIB-01, BIB-02, BIB-03, BIB-04, BIB-07, BIB-09, LEI-01, LEI-07, LEI-09, LEI-10, LEI-15, AJU-10, OFF-04, OFF-25, OFF-30, OFF-32, ARQ-33, ARQ-37, ARQ-55. Moves reading progress from v1.1 into v1: a `progress` table in `user`; the Reader saves the narration's sentence or, after a scroll with narration stopped, the paragraph on the reading line, reopens there, and marks the story "Lida" at its end; the dock's progress line and "N% lido"; card states and "Continuar lendo" in the Library; "Mais opções" with "Recomeçar do início" and "Marcar como lida"; the next story skips finished ones; Settings › Biblioteca and Settings › Leitura show or hide the bar and the percentage.
-18. **"Mais opções" in the other books.** Not started. Slice 17 settled open #60: "Mais opções" is a bottom sheet of rows (`.ui-sheet` + `--compact` `.ui-row`), as the Reader and the entry do in the app. `book-dicionario` and `book-revisao` still mock those actions in a toast, and `book-revisao` › Em aberto still asks the brand lead for a `.ui-menu` (A6): draw the sheet and drop A6.
+18. **Book follow-ups.** Not started. Found while redrawing the books for slice 17:
+    - Slice 17 settled open #60: "Mais opções" is a bottom sheet of rows (`.ui-sheet` + `--compact` `.ui-row`), as the Reader and the entry do in the app. `book-dicionario` and `book-revisao` still mock those actions in a toast, and `book-revisao` › Em aberto still asks the brand lead for a `.ui-menu` (A6): draw the sheet and drop A6.
+    - The settings field of Ajustes › Leitura and Ajustes › Biblioteca is a `--type-small` muted label, a full-width `.ui-segmented` and a `--type-meta` hint; `.ui-field` has a caps `.ui-label` and keeps the control at its own width. A shared variant (a request to the brand lead) would replace `book-biblioteca`'s local `lib-set__*` classes.
+    - `book-biblioteca` says "Sem tradução" follows Imersão › Navegação, while the app takes it from Rótulos e botões; its Imersão screen draws `.ui-segmented` at its own width, the app at full width. Reconcile.
 ---
 
 ## v1.1
@@ -298,8 +297,6 @@ In order. A slice moves its ids to `in progress` when it starts.
 | OFF-32 | Saved words survive content updates. |
 | OFF-34 | The `log` database and Export and Import of `user`. |
 | OFF-40, OFF-41 | Listen to pronunciation (TTS). |
-| BIB-02, BIB-03 | Story states and Continue reading. |
-| BIB-04, BIB-07, BIB-09 | The order with Continue reading and finished stories at the end; "Resultados" by state; opening at the last paragraph read. |
 | LEI-04, LEI-06 | Saving through the entry bookmark; dotted underline. |
 | LEI-09 | Report error in the text. |
 | LEI-10 | Saved count and link to Saved. |

@@ -68,7 +68,7 @@ Where the learner stopped in a **história**: the **frase** the **narração** p
 _Avoid_: posição de leitura, marcador (that is the bookmark of **Salvas**), porcentagem lida
 
 **Lida** · *Completed*:
-A **história** the learner reached the end of, by reading, by its **narração** ending or by marking it. It stays **lida** when reread, until it is restarted from the beginning.
+A **história** the learner reached the end of, by reading, by its **narração** ending or by marking it. Reopened, it stays **lida** until its first saved **progresso**, which puts it back in progress, as restarting it from the beginning does; reaching the end makes it **lida** again.
 _Avoid_: concluída, terminada
 
 ## Dictionary

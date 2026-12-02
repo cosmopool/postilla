@@ -233,11 +233,15 @@ void main() {
     expect(inCard(find.textContaining('%')), findsNothing);
   });
 
-  testWidgets('a scroll that brings the end block fully on screen makes the story "Lida" and takes its progress back to the start', (t) async {
+  testWidgets('a scroll that brings the end block fully on screen makes the story "Lida"; that session saves nothing more, and the story reopens at the title page', (t) async {
     final sem = t.ensureSemantics();
     await app(t);
-    await open(t);
+    final paras = await open(t);
     await scrollToEnd(t);
+    final last = paras.length - 1, s = paras[last].itSents.length - 1;
+    await tapSentence(t, paras, last, s);
+    expect(find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[last].it && w.marks.sentence == s), findsOneWidget);
+    await scroll(t, 700);
     await back(t);
     expect(inCard(find.text('Lida')), findsOneWidget);
     expect(inCard(check()), findsOneWidget);
@@ -247,10 +251,34 @@ void main() {
     await settle(t);
     expect(offset(t), 0);
     expect(label('Ouvir narração a partir daqui'), findsOneWidget, reason: 'nothing is marked');
-    await scroll(t, -300);
-    await back(t);
-    expect(inCard(find.text('Lida')), findsOneWidget, reason: 'rereading keeps it read');
     sem.dispose();
+  });
+
+  testWidgets('a completed story reopened is in progress again from its first saved progress, in "Continuar lendo", and "Lida" again at its end', (t) async {
+    await app(t);
+    final paras = await open(t);
+    await scrollToEnd(t);
+    await back(t);
+    expect(inCard(find.text('Lida')), findsOneWidget);
+
+    await t.tap(find.text(title));
+    await settle(t);
+    await scroll(t, -600);
+    final p = atLine(t, paras);
+    await back(t);
+    expect(inCard(find.text('Lida')), findsNothing);
+    expect(inCard(find.text('${percent(paras, p, 0)}%')), findsOneWidget);
+    await t.enterText(find.byType(TextField), '');
+    await settle(t);
+    expect(find.descendant(of: find.byType(ContinueCard), matching: find.text(title)), findsOneWidget);
+
+    await t.tap(find.text(title));
+    await settle(t);
+    await scrollToEnd(t);
+    await back(t);
+    await t.enterText(find.byType(TextField), title.toLowerCase());
+    await settle(t);
+    expect(inCard(find.text('Lida')), findsOneWidget);
   });
 
   testWidgets('the narration reaching its end makes the story "Lida"', (t) async {
@@ -295,6 +323,19 @@ void main() {
     expect(inCard(find.text('0%')), findsOneWidget);
     expect(inCard(find.text('Lida')), findsNothing);
     expect(t.widget<FractionallySizedBox>(line(card())).widthFactor, 0);
+    sem.dispose();
+  });
+
+  testWidgets('after the end, "Recomeçar do início" makes that session save again', (t) async {
+    final sem = t.ensureSemantics();
+    await app(t);
+    final paras = await open(t);
+    await scrollToEnd(t);
+    await more(t, 'Recomeçar do início');
+    await scroll(t, -500);
+    final p = atLine(t, paras);
+    await back(t);
+    expect(inCard(find.text('${percent(paras, p, 0)}%')), findsOneWidget);
     sem.dispose();
   });
 

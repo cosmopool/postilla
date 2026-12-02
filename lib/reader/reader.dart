@@ -139,6 +139,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   List<int> _ordinals = const [];
   int _sentences = 0;
   bool _restored = false;
+  bool _finishedHere = false;
   bool _narrationMode = false;
   bool _moreOpen = false;
   final _endKey = GlobalKey();
@@ -539,11 +540,14 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   int get _openedAt => _progress.openedAt > 0 ? _progress.openedAt : DateTime.now().millisecondsSinceEpoch;
 
   void _saveAt(int p, int s, {required bool marked}) {
-    if (p >= _ordinals.length) return;
-    _save(_progress.copyWith(paragraph: p, sentence: s, ordinal: _ordinals[p] + s, sentences: _sentences, marked: marked, openedAt: _openedAt));
+    if (_finishedHere || p >= _ordinals.length) return;
+    _save(_progress.copyWith(paragraph: p, sentence: s, ordinal: _ordinals[p] + s, sentences: _sentences, marked: marked, read: false, openedAt: _openedAt));
   }
 
-  void _finish() => _save(Progress(sentences: _sentences, read: true, openedAt: _openedAt));
+  void _finish() {
+    _finishedHere = true;
+    _save(Progress(sentences: _sentences, read: true, openedAt: _openedAt));
+  }
 
   bool get _endOnScreen {
     final box = _endKey.currentContext?.findRenderObject();
@@ -1007,6 +1011,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_itScroll.hasClients) _itScroll.jumpTo(0);
     if (_ptScroll.hasClients) _ptScroll.jumpTo(0);
     _syncing = false;
+    _finishedHere = false;
     _save(Progress(sentences: _sentences, openedAt: _openedAt));
   }
 

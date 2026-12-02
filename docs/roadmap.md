@@ -113,7 +113,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-01 | done | No network code, so nothing waits on it. The narration exception has nothing to apply to yet. |
 | OFF-02 | done | |
 | OFF-03 | done | |
-| OFF-04 | done | |
+| OFF-04 | in progress | Slice 17 adds `progress` to the writes. |
 | OFF-05 | done | Holds only because there is no network code yet. |
 | OFF-10 | done | Each flavor ships its seed: dictionary, every published story in `it` and `pt-BR` with its narration, the lists and the cursor (seed slice). |
 | OFF-11 | done | First launch unpacks the dictionary while "Preparando o dicionário" shows, then applies the seed; the first sync starts from its cursor (seed slice). |
@@ -143,7 +143,8 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | Id | Status | Notes |
 |---|---|---|
 | BIB-01 | done | The kicker is one line with an ellipsis; check that a long name isn't cut. |
-| BIB-04..11 | done | |
+| BIB-02, BIB-03 | in progress | Slice 17. |
+| BIB-04..11 | done | Slice 17 changes BIB-04, BIB-07 and BIB-09 (in progress). |
 | BIB-12 | partial | The wait uses real file presence and opens by itself when a sync brings the files; no download progress, since a sync doesn't report per-story progress. |
 | BIB-13 | done | |
 | BIB-14 | done | |
@@ -156,8 +157,9 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | LEI-02..04 | done | Long press opens the word, tap marks the sentence (ADR 0006, slice 11). LEI-11's hint still says "Toque numa palavra" ([open](open.md) #61). |
 | LEI-05 | partial | During playback a tap outside a word jumps to that sentence (narration slice); no double-tap guard yet. Tap = sentence in every state, a tap that stops a fling only stops it (slice 11). |
 | LEI-06 | done | |
+| LEI-07, LEI-09 | in progress | Slice 17. |
 | LEI-08 | done | |
-| LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). |
+| LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). Slice 17 changes LEI-10 (in progress). |
 | LEI-14 | done | `dbNarration` returns the file or downloads it in the background, checked by size and sha256; the transport and the colophon's narration line appear only then; seeded stories have theirs (narration slice). |
 | LEI-15 | done | Background playback and lock-screen controls (slice 14). Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, opening a word pauses, leaving stops (narration slice). Lock-screen controls still to verify on physical iOS/Android devices. |
 | LEI-16 | done | |
@@ -186,6 +188,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 |---|---|---|
 | AJU-01..04 | done | |
 | AJU-09 | done | Settings › Reading (slice 11). |
+| AJU-10 | in progress | Slice 17. |
 | AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice). |
 
 #### Accessibility
@@ -225,7 +228,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-28 | done | Background playback metadata, permission and position sync (slice 14). Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
 | ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
-| ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. |
+| ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. Slice 17 adds `progress` (in progress). |
 | ARQ-36 | done | |
 | ARQ-38 | done | |
 | ARQ-39 | done | |
@@ -280,6 +283,7 @@ In order. A slice moves its ids to `in progress` when it starts.
 
 15. **Sentence capitals.** Done 2026-12-01. ARQ-61. A long press on *La*, *A*, *E*, *Io* or *Nella* opening a sentence found the abbreviation, the letter or the name before the article, preposition or pronoun; the Reader now looks a sentence's capitalized first word up in lowercase first, the rule the backend's `band_words` follows. Left: the same in an entry's prose (DIC-06, ARQ-67), whose word comes from the text position and does not know its sentence.
 16. **Dictionary build date.** Done 2026-12-01. AJU-04, OFF-23. Settings › Sobre loaded the dictionary's version once, so after a live update it kept showing the old one until a restart; it now reloads on `dictChanged`. The "Dicionário" row also shows the day the build was made (`meta.build_date`, postilla-content from dict 1.1.1) before the Wiktionary dump date, which only changes when the source dump does.
+17. **Reading progress.** In progress. BIB-01, BIB-02, BIB-03, BIB-04, BIB-07, BIB-09, LEI-01, LEI-07, LEI-09, LEI-10, LEI-15, AJU-10, OFF-04, OFF-25, OFF-30, OFF-32, ARQ-33, ARQ-37, ARQ-55. Moves reading progress from v1.1 into v1: a `progress` table in `user`; the Reader saves the narration's sentence or, after a scroll with narration stopped, the paragraph on the reading line, reopens there, and marks the story "Lida" at its end; the dock's progress line and "N% lido"; card states and "Continuar lendo" in the Library; "Mais opções" with "Recomeçar do início" and "Marcar como lida"; the next story skips finished ones; Settings › Biblioteca and Settings › Leitura show or hide the bar and the percentage.
 ---
 
 ## v1.1

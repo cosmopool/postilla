@@ -1,4 +1,4 @@
-// App databases: `user` (settings), the story index and `dict` (read-only); story text is
+// App databases: `user` (settings and reading progress), the story index and `dict` (read-only); story text is
 // in `.tilla` files beside the index (ARQ-23).
 // Every query runs on a dedicated isolate (ARQ-31); the screen calls one
 // `db…` function per query, which returns ready structs (ARQ-40, ARQ-48).
@@ -88,6 +88,56 @@ class Story {
   int get minutes => level.minutes(words);
 
   static const nil = Story(id: StoryId(''), title: '', subtitle: '', level: Level(0), genre: GenreId(''), words: 0);
+}
+
+int readPercent(int ordinal, int sentences) => sentences <= 0 ? 0 : min(99, ordinal * 100 ~/ sentences);
+
+class Progress {
+  const Progress({
+    this.paragraph = 0,
+    this.sentence = 0,
+    this.ordinal = 0,
+    this.sentences = 0,
+    this.marked = false,
+    this.read = false,
+    this.openedAt = 0,
+  });
+  final int paragraph;
+  final int sentence;
+  final int ordinal;
+  final int sentences;
+  final bool marked;
+  final bool read;
+  final int openedAt;
+
+  static const nil = Progress();
+
+  bool get inProgress => openedAt > 0 && !read;
+  int get percent => readPercent(ordinal, sentences);
+
+  Progress copyWith({int? paragraph, int? sentence, int? ordinal, int? sentences, bool? marked, bool? read, int? openedAt}) => Progress(
+        paragraph: paragraph ?? this.paragraph,
+        sentence: sentence ?? this.sentence,
+        ordinal: ordinal ?? this.ordinal,
+        sentences: sentences ?? this.sentences,
+        marked: marked ?? this.marked,
+        read: read ?? this.read,
+        openedAt: openedAt ?? this.openedAt,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Progress &&
+      other.paragraph == paragraph &&
+      other.sentence == sentence &&
+      other.ordinal == ordinal &&
+      other.sentences == sentences &&
+      other.marked == marked &&
+      other.read == read &&
+      other.openedAt == openedAt;
+
+  @override
+  int get hashCode => Object.hash(paragraph, sentence, ordinal, sentences, marked, read, openedAt);
 }
 
 class Language {
@@ -434,6 +484,22 @@ const _migrations = [
     deleted_at INTEGER NOT NULL DEFAULT 0
   );
   ''',
+  '''
+  CREATE TABLE progress (
+    id TEXT NOT NULL UNIQUE,
+    story_id TEXT PRIMARY KEY,
+    paragraph INTEGER NOT NULL,
+    sentence INTEGER NOT NULL,
+    ordinal INTEGER NOT NULL,
+    sentences INTEGER NOT NULL,
+    marked INTEGER NOT NULL,
+    read INTEGER NOT NULL,
+    opened_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER NOT NULL DEFAULT 0
+  );
+  ''',
 ];
 
 /// Story index (ARQ-23), written only by sync and, in debug builds, by the
@@ -527,6 +593,33 @@ Future<bool> dbSettingSet(String key, Object? value) => _run((d) {
         'INSERT INTO setting (id, key, value, created_at, updated_at) VALUES (?, ?, ?, ?, ?) '
         'ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, deleted_at = 0',
         [uuidV7(), key, jsonEncode(value), now, now],
+      );
+      return true;
+    }, false);
+
+Future<Map<StoryId, Progress>> dbProgress() => _run((d) => {
+      for (final r in d.user.select(
+          'SELECT story_id, paragraph, sentence, ordinal, sentences, marked, read, opened_at FROM progress WHERE deleted_at = 0'))
+        StoryId(r['story_id'] as String): Progress(
+          paragraph: r['paragraph'] as int,
+          sentence: r['sentence'] as int,
+          ordinal: r['ordinal'] as int,
+          sentences: r['sentences'] as int,
+          marked: r['marked'] == 1,
+          read: r['read'] == 1,
+          openedAt: r['opened_at'] as int,
+        ),
+    }, const {});
+
+Future<bool> dbProgressSet(StoryId id, Progress p) => _run((d) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      d.user.execute(
+        'INSERT INTO progress (id, story_id, paragraph, sentence, ordinal, sentences, marked, read, opened_at, created_at, updated_at) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
+        'ON CONFLICT(story_id) DO UPDATE SET paragraph = excluded.paragraph, sentence = excluded.sentence, '
+        'ordinal = excluded.ordinal, sentences = excluded.sentences, marked = excluded.marked, read = excluded.read, '
+        'opened_at = excluded.opened_at, updated_at = excluded.updated_at, deleted_at = 0',
+        [uuidV7(), id.v, p.paragraph, p.sentence, p.ordinal, p.sentences, p.marked ? 1 : 0, p.read ? 1 : 0, p.openedAt, now, now],
       );
       return true;
     }, false);

@@ -288,6 +288,62 @@ In order. A slice moves its ids to `in progress` when it starts.
     - Slice 17 settled open #60: "Mais opções" is a bottom sheet of rows (`.ui-sheet` + `--compact` `.ui-row`), as the Reader and the entry do in the app. `book-dicionario` and `book-revisao` still mock those actions in a toast, and `book-revisao` › Em aberto still asks the brand lead for a `.ui-menu` (A6): draw the sheet and drop A6.
     - The settings field of Ajustes › Leitura and Ajustes › Biblioteca is a `--type-small` muted label, a full-width `.ui-segmented` and a `--type-meta` hint; `.ui-field` has a caps `.ui-label` and keeps the control at its own width. A shared variant (a request to the brand lead) would replace `book-biblioteca`'s local `lib-set__*` classes.
     - `book-biblioteca` says "Sem tradução" follows Imersão › Navegação, while the app takes it from Rótulos e botões; its Imersão screen draws `.ui-segmented` at its own width, the app at full width. Reconcile.
+19. **Bug review.** Not started. Four reviewers, one per area, did the review on 2026-12-02, and each finding was then checked again. How each was checked:
+    - "test": reproduced in a widget test on the seed;
+    - "data": checked against the seed's `dict.db`;
+    - "simulator": seen on the iOS Simulator;
+    - "code": traced in the code only;
+    - "device": still to confirm on a phone.
+
+    The decisions are open #65–#68.
+    - Progress:
+      - Leaving the Reader or the app while the text still moves loses the progress since the last stop. It is saved only when a scroll ends (LEI-07; test: left mid-fling at paragraph 3 of 13, and nothing was saved). With a marked sentence, the dock line stays on that sentence until the scroll stops (test). Open #65.
+      - The Reader reopens short of the saved paragraph, and "Marcar como lida" stops short of the end, when paragraph lengths vary (LEI-07, LEI-09; test: "Lettera da Trieste" was left at paragraph 11 and reopened at 6, and a scroll there saves 6; "Marcar como lida" from its title page leaves the end block unbuilt).
+        - Cause: `_restore` and `_markRead` clamp to `maxScrollExtent`, and the lazy list only estimates it until its last paragraph is built.
+        - Fix: an exact `estimateMaxScrollOffset`, taken from the measured heights, fixes every caller.
+      - A completed story stays "Lida" when reread. A scroll after the end saves the paragraph it stops on, so the story reopens mid-story (test; this is the spec's rule today, BIB-09). Open #66.
+      - Android: "Próxima história" saves the previous story's progress as its first sentence. The next story's `load` makes ExoPlayer send position 0, and the old Reader's subscription is still listening (LEI-07, ARQ-55; code).
+      - When the narration loads, the title page gains the narration length line, so the text moves down about 16 px. This happens after the restore or mid-reading (LEI-13; code).
+    - Dictionary:
+      - In dict 1.0.0, 1,088 (word, pos) pairs have more than one row, and the app opens the first one. "è" opens essere's auxiliary entry, "risa" opens riso "rice", and "corsi" opens corso "Corsican" (DIC-01, LEI-02; data). Open #67.
+      - In an entry's prose, shortened words such as "po'", "mo'" and "di'" lose their apostrophe and show "Sem verbete": `_wordRe` allows an apostrophe only between letters (DIC-06; data).
+    - Narration:
+      - Android: after the narration ends, tapping a sentence starts playback with no audio focus and no notification. ExoPlayer keeps `playWhenReady` at the end, and `seek` leaves the end state (LEI-05; code).
+      - Android: the media notification shows Previous and Play/Pause instead of −10 s · Play/Pause · +10 s. Previous goes to 0:00, which marks and saves the first sentence (LEI-15, ARQ-73; code, device).
+      - Android: after the paused notification is swiped away, Play plays nothing (LEI-15; device).
+        - The player is idle, and `play()` doesn't call `prepare()`.
+        - The foreground service that `play()` starts never calls `startForeground`.
+      - Android: swiping the app away from Recents while it plays leaves a player that nothing controls (LEI-15; device). No progress is saved, and reopening the app shows Play while the audio keeps playing.
+      - iOS: a route change (headphones, AirPods) or an interruption moves the position back to the last Play or seek, and that sentence is saved. `pause()` reads `node.lastRenderTime`, which is nil once the engine has stopped (LEI-15; device).
+      - iOS: navigation prompts pause the narration for good instead of ducking it (LEI-15; device).
+        - Apps that use `.interruptSpokenAudioAndMixWithOthers` interrupt `.spokenAudio` sessions.
+        - The app ignores the end of the interruption.
+      - iOS: the engine never stops on pause or at the end (LEI-15; device). So deactivating the session fails, other apps aren't told to resume, and the app keeps running in the background.
+      - The replaced Reader's `dispose` checks ownership before an await. It can then stop the next Reader's freshly loaded player (code; narrow window).
+    - Data and sync:
+      - An error while writing a narration (a full disk, for example) kills the db isolate (OFF-04, OFF-05; code, isolate repro).
+        - The unawaited `_fetchNarration` throws, and the isolate's errors are fatal.
+        - Every later `_run` then waits forever: progress stops saving, and the Dictionary stays blank until a restart.
+        - The same failure at startup leaves "Preparando" spinning (OFF-12).
+      - There is no read timeout. A stalled response keeps `syncing` set, so no sync runs again until a restart (OFF-05, OFF-20; code).
+      - The seed moves the cursor past removals it doesn't carry. `main.dart` applies the seed whenever the stored cursor is below the seed's (code), so:
+        - a device updated past a removal keeps the removed story (OFF-25);
+        - a language switch that is cold-started before its resync jumps back to the seed's cursor (AJU-08).
+      - A failed feed (backend down, 429) also skips the dictionary check, even though the dictionary comes from the bucket (OFF-27, ARQ-10; code).
+      - A sync whose feed is empty clears the unknown-format notice, although the lists it couldn't read were not checked again (OFF-26 vs ARQ-29; code). Open #68.
+      - Seed narrations are written in place after the cursor has moved. A failed or killed write leaves a truncated `.opus`, and `dbNarration` keeps using it (OFF-21; code).
+      - A language switch made while a sync runs is dropped until the Library is entered again, and meanwhile the Reader's wait never ends (AJU-08, BIB-12; code; needs a second translation language).
+    - Reader:
+      - A highlighted word stays highlighted after a tap on another sentence. A long press that the system cancels leaves the word highlighted with its handles (LEI-06; code).
+      - Releasing the divider above 82% first reopens the translation to the saved ratio, then closes it (TRA-03; code).
+      - With the translation closed, marking a sentence announces its Portuguese translation. A story with no translation announces nothing (ACE-03, ACE-05; code).
+      - "Próxima história" opens without the BIB-12 wait for files not yet on the device (code; needs a second translation language).
+    - Library, Settings and navigation:
+      - Android back follows the tab whose Navigator changed last, not the tab on screen. On a tab root it can do nothing, and it can leave the app while an entry is open (NAV-04; code).
+      - iOS Reduce Motion is ignored: `Motion.of` and `PushRoute` read only `disableAnimations`, which iOS never sets. Keep the back swipe when fixing it (ACE-01; code).
+      - The Gênero and Tema sheets reach under the status bar, because inside the sheet `padding.top` is 0 (simulator).
+      - Ajustes › Sobre keeps the story count and the sync cursor from boot until a dictionary update or a restart (AJU-04, OFF-13; code).
+      - An unknown genre's "Outros" comes from two places: from Rótulos e botões in the index, facets and search, and from Navegação on the card. The next-story line also shows " · 12 min" for such a story (BIB-06, BIB-11; code).
 ---
 
 ## v1.1

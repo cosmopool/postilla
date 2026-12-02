@@ -39,7 +39,7 @@ Reference implementation: `identity.html` uses every class below.
 |---|---|---|
 | Biblioteca (tab root) | active-tab bar | — (no grifo; card progress, status line, "Chegou agora" dot and active facets are ink) |
 | Biblioteca, facet sheet open (Nível / Gênero / Tema) | none in the sheet | checked boxes, the "Ver N histórias" button and the search match are ink; the tab bar's yellow bar stays under the scrim |
-| Leitor | the narration time line on the dock's top edge (v1), and the reading progress line when it ships (v1.1) | grifo on the selected word / expression; the narration disc is ink, the sentence being read is neutral (TRA-05 look), the translation button and title page are ink |
+| Leitor | the progress line on the dock's top edge: reading progress, then the narration's time once it marks a sentence | grifo on the selected word / expression; the narration disc is ink, the sentence being read is neutral (TRA-05 look), the translation button and title page are ink |
 | Leitor com tradução | the same line on the dock | grifo; the paired sentence is **neutral** (`--color-sentence-*`), divider and paragraph marker are neutral |
 | Dicionário, pushed from the Reader (no tab bar) | grifo on the word inside the "Nella storia" snippet | nothing else; gloss, chips, labels are ink |
 | Dicionário tab root (Histórico \| Salvas, search) and entries pushed inside the tab | active-tab bar | the "Nella storia" snippet drops its grifo (ink underline only) |
@@ -91,18 +91,18 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 | `.ui-expression` | `<span class="ui-expression is-selected"><span class="ui-word">a</span> <span class="ui-word">un</span> …</span>` | Long-press selection across words: one grifo spanning the words and spaces + two handles. |
 | `.ui-sentence` | `.is-active` (finger down) · `.is-selected` (paired) | Leitor com tradução. Neutral box: `--color-sentence-bg` / `--color-sentence-press-bg`, text `--color-sentence-ink`. Never yellow. Paragraph-in-focus gutter rule uses `--color-sentence-line`. |
 | `.ui-search` | `<div class="ui-search"><i data-lucide="search"></i><input type="search"><button class="ui-iconbtn ui-search__clear" hidden>` · `--link` (field-shaped link) · `__value` + `__caret` (static typed text) | 44px surface pill; the focus ring moves to the whole pill. |
-| `.ui-progress` | `<span class="ui-progress"><i style="--p:38%"></i></span>` · `--accent` | 2px line, `--color-rule` track, **ink** fill. `--accent` (yellow) only in the Reader. |
+| `.ui-progress` | `<span class="ui-progress"><i style="--p:38%"></i></span>` · `--accent` | 2px line, `--color-rule` track, **ink** fill. `--accent` (yellow) only in the Reader. In the dock (`.ui-dock > .ui-progress`) there is no track: fill only. |
 | `.ui-dock` / `__row` | dock = `.ui-progress--accent` on the top edge + one row: [`.ui-transport`] · `.ui-dock__pct` · `.ui-trbtn` | Reader and split reader (LEI-01). The transport exists only on a narrated story whose audio is ready (LEI-14). See "Reader dock" below. |
 | `.ui-hero` | `__title` · `__sub` · `__meta` · `__pct` · `--compact` | "Continuar lendo", "Próxima história". As a link it darkens to surface-2 on hover/press. |
 | `.ui-sechead` | `__title` (holds a `.ui-label`) · `__count` · `__action` (ghost sm button) | List group header. |
-| `.ui-list` / `.ui-row` | `__main` (link) · `__text` · `__title` · `__meta` · `__value` · `--saved` · `--compact` + trailing `.ui-iconbtn--bookmark` | History, saved, suggestions, settings rows. |
+| `.ui-list` / `.ui-row` | `__main` (link) · `__text` · `__title` · `__meta` · `__value` · `--saved` · `--compact` + trailing `.ui-iconbtn--bookmark` | History, saved, suggestions, settings rows, and the action rows of a "Mais opções" sheet, whose `__main` is a `<button>`: `disabled`, its title and glyph go `--color-ink-faint`, with no hover or press, out of the tab order. |
 | `.ui-empty` | `__icon` · `__title` · `__text` · `__action` · `--compact` | Empty / not found / offline. |
 | `.ui-toast` | `<p class="ui-toast" role="status">` + `.is-shown` (2.6 s) · `--static` · `--action` + `__action` | Inside `.phone__screen`. With one action ("Desfazer"): `<div class="ui-toast ui-toast--action" role="status"><span>…</span><button class="ui-toast__action">Desfazer</button></div>`, shown for 6 s; the timer pauses while the toast has focus, and the focus is never moved to it. The action is underlined text in `--color-on-ink`, with an inset `--color-on-ink` focus ring. Used by "Já sei esta palavra", "Tirar da Revisão" and, when adopted, SAL-02 ("Removida das Salvas. Desfazer"). |
-| `.ui-overlay` / `.ui-scrim` / `.ui-sheet` | `__head` · `__title` + `.ui-grip` · `--tall` (with `__count`, `__note`, `__body`, `__group`, `__more`, `__foot`) | Bottom sheet for quick settings (Aa) and, as `--tall`, the Library facet sheets (BIB-05). The dictionary never opens in a sheet. |
+| `.ui-overlay` / `.ui-scrim` / `.ui-sheet` | `__head` · `__title` + `.ui-grip` · `--tall` (with `__count`, `__note`, `__body`, `__group`, `__more`, `__foot`) | Bottom sheet for quick settings (Aa), "Mais opções" (a grip and `--compact` rows: the Reader's, LEI-09, and the entry's, DIC-08) and, as `--tall`, the Library facet sheets (BIB-05). The dictionary never opens in a sheet. |
 | `.ui-dialog` | `--centered` · `__icon` · `__title` · `__text` · `__actions` (`--inline`) | Centered modal dialog inside `.ui-overlay` > `.ui-scrim`: notification permission pre-prompt in the Reader (LEI-15) and confirmation dialogs (e.g. clear history). |
 | `.ui-trbtn` / `__label` | `<button class="ui-trbtn" type="button"><i data-lucide="languages" aria-hidden="true"></i><span class="ui-trbtn__label" data-alt="Ocultar tradução">Mostrar tradução</span></button>` | Translation button (dock). See "Reader dock". |
 | `.ui-transport` / `__play` | `<div class="ui-transport" role="group" aria-label="Narração">` + `.ui-iconbtn` (`skip-back`) + `.ui-transport__play` (`play`/`pause`) + `.ui-iconbtn` (`rotate-ccw`) | Narration transport (LEI-15). See "Reader dock". |
-| `.ui-dock__pct` | `<span class="ui-dock__pct">36%<span> lido</span></span>` · "Lida" when completed (no inner span) | "N% lido" (LEI-07); shrinks on narrow screens. |
+| `.ui-dock__pct` | `<span class="ui-dock__pct">36%<span> lido</span></span>` · "Lida" when completed (no inner span) | "N% lido" (LEI-07); hidden by default (AJU-10); shrinks on narrow screens. |
 | `.ui-titlepage` | `__meta` (`.ui-level` + genre · tags) · `__title` · `__sub` · then `.ui-colophon` (or `.ui-wait`) | Story title page (LEI-13), first thing in the reading column, scrolls away with the text. Single and split view. |
 | `.ui-colophon` | `<dl class="ui-colophon"><div><dt>Leitura</dt><dd>4 min · narração de 4:12<small>second line</small></dd></div>…</dl>` | Labelled rows, each only when it applies. Labels follow Immersion › Labels and buttons; the label column takes the widest label. Same component closes Ajustes › Sobre (AJU-04). |
 | `.ui-wait` | `__icon` (`download`) · `__title` · `__text` · `.ui-progress` · `__actions` | Reader waiting for the files of a new language (BIB-12). `role="status"`. |
@@ -132,17 +132,17 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
       <button class="ui-transport__play" type="button" aria-label="Pausar narração"><i data-lucide="pause" aria-hidden="true"></i></button>
       <button class="ui-iconbtn" type="button" aria-label="Ouvir de novo"><i data-lucide="rotate-ccw" aria-hidden="true"></i></button>
     </div>
-    <span class="ui-dock__pct">36%<span> lido</span></span>
+    <span class="ui-dock__pct">36%<span> lido</span></span> <!-- only with Ajustes › Leitura › Porcentagem on (AJU-10) -->
     <button class="ui-trbtn" type="button"><i data-lucide="languages" aria-hidden="true"></i><span class="ui-trbtn__label" data-alt="Ocultar tradução">Mostrar tradução</span></button>
   </div>
 </div>
 ```
 
 - **Order is fixed:** transport · "N% lido" · translation button. Glyphs and text (not the 44px hit boxes) align to the 20px gutter on both ends, like the app bar; hit boxes reach 12px into the gutter.
-- **Narration time line:** from the first Play, the dock's top-edge line shows how much narration has played: 2px `--color-accent` fill, no track, not interactive, no time text (LEI-15).
+- **Progress line:** 2px `--color-accent` fill on the dock's top edge, no track, not interactive, no time text. It shows the reading progress, the same fraction as "N% lido", until the narration marks a sentence; from then on, how much narration has played, until a scroll with the narration stopped (LEI-07, LEI-15). Shown by default; Ajustes › Leitura › Barra de progresso hides it (AJU-10).
 - **Transport** (`.ui-transport`): three 44px targets, no gap. It appears whole and at once when the audio is ready (LEI-14) and never moves, so a second tap on the disc always pauses. Until a sentence is marked (first Play or a tap) both ends are `disabled`; on the story's first sentence "Frase anterior" is `disabled`. The disc (`.ui-transport__play`) is an ink circle with the glyph filled in `--color-on-ink`; it swaps glyph and label: "Ouvir narração a partir daqui" (`play`) → "Pausar narração" (`pause`) → "Continuar narração" (`play`). Never `aria-pressed`, never yellow. Without narration the group is absent and nothing else moves.
-- **"N% lido"** (`.ui-dock__pct`): 16px after the last transport glyph. On narrow screens, with the transport present, "lido" leaves the screen below 386px and the number too below 360px (only the progress line remains); both stay in the accessible text. The rule queries the nearest inline-size container: `.phone__screen` in a phone. A dock shown outside a phone needs a book-local wrapper with `container-type: inline-size` at the screen width (identity uses `.id-strip`). Without the transport nothing shrinks.
-- **Translation button** (`.ui-trbtn`): `--type-small`, `--color-ink`, no outline, no fill; hover = `--color-surface` pill, pressed = `--color-surface-2` pill, focus ring on the pill. `data-alt` on `__label` holds the other label so the box is as wide as the longer one ("Mostrar tradução" / "Ocultar tradução"; IT "Mostra traduzione" / "Nascondi traduzione"). The label is the state: never `aria-pressed`. No translation (TRA-10): `aria-disabled="true"` + `aria-describedby` pointing to a `.visually-hidden` hint, colour `--color-ink-faint`, no pill. It stays focusable so the hint is reachable.
+- **"N% lido"** (`.ui-dock__pct`): hidden by default (Ajustes › Leitura › Porcentagem, AJU-10), and then neither drawn nor announced: the row is transport · translation button. Shown, it sits 16px after the last transport glyph, and a completed story reads "Lida". On narrow screens, with the transport present, "lido" leaves the screen below 386px and the number too below 360px (only the progress line remains); "Lida" stays whole below 386px and leaves below 360px; all stay in the accessible text. The rule queries the nearest inline-size container: `.phone__screen` in a phone. A dock shown outside a phone needs a book-local wrapper with `container-type: inline-size` at the screen width (identity uses `.id-strip`). Without the transport nothing shrinks.
+- **Translation button** (`.ui-trbtn`): `--type-small`, `--color-ink`, no outline, no fill; hover = `--color-surface` pill, pressed = `--color-surface-2` pill, focus ring on the pill. `data-alt` on `__label` holds the other label so the box is as wide as the longer one ("Mostrar tradução" / "Ocultar tradução"; IT "Mostra traduzione" / "Nascondi traduzione"). The label is the state: never `aria-pressed`. No translation (TRA-10): `aria-disabled="true"` + `aria-describedby` pointing to a `.visually-hidden` hint, colour `--color-ink-faint`, no pill. It stays focusable so the hint is reachable. It always keeps the end of the row (`margin-inline-start: auto`), so with "N% lido" off the middle stays empty.
 - Forced states: `.ui-trbtn` and `.ui-transport__play` take `.is-hover` / `.is-active` / `.is-focus`.
 
 ### Title page, colophon and wait (v0.4)
@@ -249,6 +249,12 @@ Checklist row (`.ui-check`): a 20px box (`--radius-mark`, 1.5px `--color-ink-mut
 - `.ui-sheet--tall` (+ `__count`, `__note`, `__body`, `__group`, `__more`, `__foot`): Library facet sheet.
 - `.ui-check` (+ `__box`, `__name`, `__n`): checklist row.
 - No new tokens. Literal sizes kept from the mocks (no token fits): the 6px `.ui-dot`, the 14px `check` glyph with a 2.25px stroke inside the 20px box, the facet's 36px height (same as `.ui-btn--sm`), and the 10px / 6px facet padding and gap below a 350px screen.
+
+### Changed with reading progress (slice 17)
+
+- `.ui-dock > .ui-progress`: no track, fill only (replaces the books' local `.rd-timeline` and `.tr-timeline`).
+- `.ui-dock__row > .ui-trbtn`: keeps the end of the row when `.ui-dock__pct` is absent.
+- `.ui-row__main` as a `<button>` for an action row, with its `:disabled` look ("Mais opções").
 
 ### Word highlight states
 

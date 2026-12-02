@@ -16,8 +16,8 @@ Why a decision was made, when it is hard to undo, is in [adr/](adr/).
 
 | Version | What goes in |
 |---|---|
-| v1 | Library, Reader, Reader with translation with narration, Dictionary (search and entry) and Settings (Languages, Library, Reading, Immersion, About). Offline first, with an embedded seed, and synced from the backend. |
-| v1.1 | History and Saved, dotted underline, reading progress, Export and Import, pronunciation (TTS), Report error, Send diagnostics and the `log` database, Share from the entry, backup exclusion (ARQ-79). Platform channels come in. |
+| v1 | Library, Reader, Reader with translation with narration, reading progress, Dictionary (search and entry) and Settings (Languages, Library, Reading, Immersion, About). Offline first, with an embedded seed, and synced from the backend. |
+| v1.1 | History and Saved, dotted underline, Export and Import, pronunciation (TTS), Report error, Send diagnostics and the `log` database, Share from the entry, backup exclusion (ARQ-79). Platform channels come in. |
 | v1.2 | CI. |
 | v2 | Review and Practice, with pipeline stage 5b. |
 | Later | What the spec already defers from Review and Practice ([spec/out-of-scope.md](spec/out-of-scope.md)). |
@@ -30,10 +30,10 @@ Why a decision was made, when it is hard to undo, is in [adr/](adr/).
 
 | Area | Ids |
 |---|---|
-| Offline | OFF-01..05, OFF-10..13, OFF-20..27, OFF-30, OFF-31, OFF-33, OFF-34 |
+| Offline | OFF-01..05, OFF-10..13, OFF-20..27, OFF-30..34 |
 | Navigation | NAV-01..06 |
 | Library | BIB-01, BIB-04..14 |
-| Reader | LEI-01..06, LEI-08, LEI-10..16 |
+| Reader | LEI-01..16 |
 | Reader with translation | TRA-01..10 |
 | Dictionary | DIC-01..11 |
 | Settings | AJU-01..04, AJU-08..10 |
@@ -45,9 +45,9 @@ The Italian interface copy written for the v1 screens is final.
 
 | Id | In v1 |
 |---|---|
-| OFF-04 | The only writes are the settings and the tips already seen. |
-| OFF-25 | No user data points to a story in v1, so removal only deletes its files. |
-| OFF-30 | Only reading settings, Immersion, translation ratio, the language pair and first-use tips already seen. |
+| OFF-04 | The only writes are the settings, the tips already seen and reading progress. |
+| OFF-30 | Only reading progress (per story, completed stories, last opened story), the reading and Library settings, Immersion, translation ratio, the language pair and first-use tips already seen. |
+| OFF-32 | Only progress, which points to story + paragraph + sentence. No saved words (v1.1) and no answers (v2). |
 | OFF-34 | Three databases: `user`, `stories` (the index) and `dict`. `log` ships in v1.1 (ARQ-70), and there is no Export or Import. |
 | NAV-01 | Three tabs: Library · Dictionary · Settings. |
 | NAV-06 | Tapping the active tab again: in Library, scrolls to the top; in Dictionary, goes back to the root. |
@@ -56,10 +56,10 @@ The Italian interface copy written for the v1 screens is final.
 | BIB-04 | Fixed order by level, from A1 to C2, and within the same level from shortest to longest. No Continue reading and no finished stories at the end. |
 | BIB-07 | "Resultados" follows the BIB-04 order. |
 | BIB-09 | Every story opens at the beginning. |
-| LEI-01 | App bar with back, title and Aa, without More options. Dock with the transport (once the narration is ready, LEI-15) and the translation button, without the reading progress line or "N% lido"; the narration time line of LEI-15 is there. |
 | LEI-04 | Nothing saves: no gesture in the story, and the entry has no bookmark (DIC-08). |
 | LEI-06 | The highlight stays the same. No dotted underline. |
-| LEI-10 | End of the story with the "Próxima história" card and "Voltar à biblioteca", without a saved count or a link to Saved. The next one is the first candidate in this order: 1) the continuation of the work; 2) the next one at the same level, in BIB-04 order; 3) the first one at the next level (never two above). With no candidate, the card disappears. |
+| LEI-09 | More options has "Recomeçar do início" and "Marcar como lida"; "Relatar erro no texto" needs the email channel of v1.1 (ARQ-75). |
+| LEI-10 | No saved count and no link to Saved. |
 | DIC-08 | Entry app bar: back, the search pill and More options (Copy · Source). No bookmark and no Listen to pronunciation. |
 | DIC-10 | Tab root with the search only: no `Histórico \| Salvas` and no More options. |
 | ACE-02 | Without the session exception: when pushing, focus always goes to the back button of the new page. |
@@ -71,9 +71,9 @@ The Italian interface copy written for the v1 screens is final.
 | Overview | ARQ-01..04, ARQ-06..08 |
 | Content | ARQ-10..15 |
 | Updates | ARQ-20..29 |
-| Databases | ARQ-30..33, ARQ-36, ARQ-38, ARQ-39 |
+| Databases | ARQ-30..33, ARQ-36..39 |
 | App | ARQ-40..42, ARQ-44..49 |
-| Reader | ARQ-50..53, ARQ-56 |
+| Reader | ARQ-50..53, ARQ-55, ARQ-56 |
 | Dictionary | ARQ-60..66 |
 | Diagnostics | ARQ-70 |
 | System | ARQ-73 (the `audio` channel only) |
@@ -81,7 +81,7 @@ The Italian interface copy written for the v1 screens is final.
 
 | Id | In v1 |
 |---|---|
-| ARQ-33, `user` tables | `user` only has `setting`: reading, Immersion, translation ratio, language pair and tips seen. `progress`, `history` and `saved` ship in v1.1; `answer`, in v2. |
+| ARQ-33, `user` tables | `user` has `setting` (reading, Library, Immersion, translation ratio, language pair and tips seen) and `progress`. `history` and `saved` ship in v1.1; `answer`, in v2. |
 | ARQ-38 | No topics taken out of Review. |
 | ARQ-44 | Three tab `Navigator`s. The root one only pushes the Reader and the Reader's entry. |
 | ARQ-45 | No `review/` folder. |
@@ -113,7 +113,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-01 | done | No network code, so nothing waits on it. The narration exception has nothing to apply to yet. |
 | OFF-02 | done | |
 | OFF-03 | done | |
-| OFF-04 | in progress | Slice 17 adds `progress` to the writes. |
+| OFF-04 | done | Reading progress is written on each signal (slice 17). |
 | OFF-05 | done | Holds only because there is no network code yet. |
 | OFF-10 | done | Each flavor ships its seed: dictionary, every published story in `it` and `pt-BR` with its narration, the lists and the cursor (seed slice). |
 | OFF-11 | done | First launch unpacks the dictionary while "Preparando o dicionário" shows, then applies the seed; the first sync starts from its cursor (seed slice). |
@@ -124,11 +124,12 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-22 | done | `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction (sync slice). |
 | OFF-23 | done | Cards appear or change as each story applies (`indexChanged`); a new `dict.db` swaps in between two queries, an open Reader looks its words up again (`dictChanged`) and keeps its text (dictionary slice). |
 | OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
-| OFF-25 | done | A `removed` record deletes the story's rows and files (sync slice). |
+| OFF-25 | done | A `removed` record deletes the story's rows and files (sync slice); its `progress` row stays and no screen shows it (slice 17). |
 | OFF-26 | done | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; a sync that meets none clears it (sync slice). No store link in v1 (see deviations). |
 | OFF-27 | done | A 429 holds every backend call until its `Retry-After`, in the isolate's memory (sync slice). |
-| OFF-30 | done | The language pair lives in the index's `state`, not in `user`. |
+| OFF-30 | done | The language pair lives in the index's `state`, not in `user`. Reading progress lives in `progress` (slice 17). |
 | OFF-31 | done | |
+| OFF-32 | done | A story republished shorter clamps progress to the last paragraph and sentence on open (slice 17). |
 | OFF-33 | done | |
 | OFF-34 | done | Three databases (`user`, the index, `dict`); story text in `.tilla` files beside the index (sync slice). |
 
@@ -153,15 +154,16 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 
 | Id | Status | Notes |
 |---|---|---|
-| LEI-01 | done | The dock has the transport once the narration is ready, then the translation button, which shrinks to fit at large text sizes (narration slice). |
+| LEI-01 | done | The dock has the transport once the narration is ready, then the translation button, which shrinks to fit at large text sizes (narration slice). The progress line, "N% lido" and More options (slice 17). |
 | LEI-02..04 | done | Long press opens the word, tap marks the sentence (ADR 0006, slice 11). LEI-11's hint still says "Toque numa palavra" ([open](open.md) #61). |
 | LEI-05 | partial | During playback a tap outside a word jumps to that sentence (narration slice); no double-tap guard yet. Tap = sentence in every state, a tap that stops a fling only stops it (slice 11). |
 | LEI-06 | done | |
-| LEI-07, LEI-09 | in progress | Slice 17. |
+| LEI-07 | done | Slice 17. |
+| LEI-09 | done | A bottom sheet like the Dictionary's (slice 17). |
 | LEI-08 | done | |
-| LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). Slice 17 changes LEI-10 (in progress). |
+| LEI-10..13 | done | LEI-13's narration line shows once the audio is on the device (narration slice). LEI-10's next story skips completed ones (slice 17). |
 | LEI-14 | done | `dbNarration` returns the file or downloads it in the background, checked by size and sha256; the transport and the colophon's narration line appear only then; seeded stories have theirs (narration slice). |
-| LEI-15 | done | Background playback and lock-screen controls (slice 14). Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, opening a word pauses, leaving stops (narration slice). Lock-screen controls still to verify on physical iOS/Android devices. |
+| LEI-15 | done | Background playback and lock-screen controls (slice 14). Narration time line; opening an entry by long press (slice 11). `Transport` in the dock, the sentence mark in both halves, following, tap-to-jump, opening a word pauses, leaving stops (narration slice). The narration ending, also in the background, completes the story (slice 17). Lock-screen controls still to verify on physical iOS/Android devices. |
 | LEI-16 | done | |
 
 #### Reader with translation
@@ -228,8 +230,9 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-28 | done | Background playback metadata, permission and position sync (slice 14). Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
 | ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
-| ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. Slice 17 adds `progress` (in progress). |
+| ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. `progress` has the ARQ-33 columns (slice 17). |
 | ARQ-36 | done | |
+| ARQ-37 | done | Slice 17. |
 | ARQ-38 | done | |
 | ARQ-39 | done | |
 | ARQ-40..42 | done | |
@@ -241,6 +244,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-51 | done | Each paragraph is its own repaint boundary, and the Portuguese active sentence's two-ink text is laid out once per mark, not on every paint (reader scroll cost slice). |
 | ARQ-52 | done | Lazy since 2026-11-27: each half measures every paragraph's height on open and builds only those near the screen; each paragraph reuses the painter that measured it; tops are prefix sums and the paragraph on the reading line a binary search (`test/split_test.dart`; `test/reader_test.dart` checks every paragraph gets exactly its text's height at every text size and a narrower width) (reader scroll cost slice). |
 | ARQ-53 | done | |
+| ARQ-55 | done | Slice 17. |
 | ARQ-56 | done | |
 | ARQ-60 | done | |
 | ARQ-61 | done | Sentence capitals looked up in lowercase first in the Reader (slice 15); not yet in the entry's prose. |
@@ -284,29 +288,27 @@ In order. A slice moves its ids to `in progress` when it starts.
 15. **Sentence capitals.** Done 2026-12-01. ARQ-61. A long press on *La*, *A*, *E*, *Io* or *Nella* opening a sentence found the abbreviation, the letter or the name before the article, preposition or pronoun; the Reader now looks a sentence's capitalized first word up in lowercase first, the rule the backend's `band_words` follows. Left: the same in an entry's prose (DIC-06, ARQ-67), whose word comes from the text position and does not know its sentence.
 16. **Dictionary build date.** Done 2026-12-01. AJU-04, OFF-23. Settings › Sobre loaded the dictionary's version once, so after a live update it kept showing the old one until a restart; it now reloads on `dictChanged`. The "Dicionário" row also shows the day the build was made (`meta.build_date`, postilla-content from dict 1.1.1) before the Wiktionary dump date, which only changes when the source dump does.
 17. **Reading progress.** In progress. BIB-01, BIB-02, BIB-03, BIB-04, BIB-07, BIB-09, LEI-01, LEI-07, LEI-09, LEI-10, LEI-15, AJU-10, OFF-04, OFF-25, OFF-30, OFF-32, ARQ-33, ARQ-37, ARQ-55. Moves reading progress from v1.1 into v1: a `progress` table in `user`; the Reader saves the narration's sentence or, after a scroll with narration stopped, the paragraph on the reading line, reopens there, and marks the story "Lida" at its end; the dock's progress line and "N% lido"; card states and "Continuar lendo" in the Library; "Mais opções" with "Recomeçar do início" and "Marcar como lida"; the next story skips finished ones; Settings › Biblioteca and Settings › Leitura show or hide the bar and the percentage.
+18. **"Mais opções" in the other books.** Not started. Slice 17 settled open #60: "Mais opções" is a bottom sheet of rows (`.ui-sheet` + `--compact` `.ui-row`), as the Reader and the entry do in the app. `book-dicionario` and `book-revisao` still mock those actions in a toast, and `book-revisao` › Em aberto still asks the brand lead for a `.ui-menu` (A6): draw the sheet and drop A6.
 ---
 
 ## v1.1
 
 | Id | What goes in |
 |---|---|
-| OFF-32 | Saved and progress survive content updates. |
+| OFF-32 | Saved words survive content updates. |
 | OFF-34 | The `log` database and Export and Import of `user`. |
 | OFF-40, OFF-41 | Listen to pronunciation (TTS). |
 | BIB-02, BIB-03 | Story states and Continue reading. |
 | BIB-04, BIB-07, BIB-09 | The order with Continue reading and finished stories at the end; "Resultados" by state; opening at the last paragraph read. |
-| LEI-01 | Dock with progress and "N% lido"; More options. |
 | LEI-04, LEI-06 | Saving through the entry bookmark; dotted underline. |
-| LEI-07 | Reading progress. |
-| LEI-09 | Restart from the beginning and Report error in the text. |
-| LEI-10 | Saved count and link to Saved. The next story skips finished ones. |
+| LEI-09 | Report error in the text. |
+| LEI-10 | Saved count and link to Saved. |
 | DIC-08 | Bookmark, Listen to pronunciation and Share. |
 | DIC-10 | `Histórico \| Salvas` selector and More options. |
 | SAL-01..05 | History and Saved, without the "Revisão" origin (v2). |
 | AJU-05 | Export and Import. |
 | AJU-06 | Send diagnostics. |
 | ARQ-34, ARQ-35 | `saved` and `history`, without the `answer` part. |
-| ARQ-37, ARQ-55 | `progress`. |
 | ARQ-43, ARQ-54 | Rereading saved items and dotted underline. |
 | ARQ-70..72 | `log` database and diagnostics. |
 | LEI-13 | The license name becomes a link (ARQ-73). |

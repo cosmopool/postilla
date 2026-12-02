@@ -365,7 +365,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Il treno per Bologna'));
     await settle(t);
-    await t.tap(label('Ouvir narração a partir daqui'));
+    await t.tap(label('Continuar narração'));
     await settle(t);
     expect(find.text(ui.notificationTitle), findsNothing);
     expect(player.playing, isTrue);
@@ -576,11 +576,11 @@ void main() {
     s.dispose();
   });
 
-  testWidgets('the narration line shows from the first Play and follows the sound', (t) async {
+  testWidgets('the dock line is the reading progress until the first Play, then follows the sound', (t) async {
     final s = t.ensureSemantics();
     await openTreno(t);
     final line = find.descendant(of: find.byType(ReaderPage), matching: find.byType(FractionallySizedBox));
-    expect(line, findsNothing);
+    expect(t.widget<FractionallySizedBox>(line).widthFactor, 0, reason: 'nothing read yet');
     await t.tap(label('Ouvir narração a partir daqui'));
     await settle(t);
     player.at(41924 ~/ 2);

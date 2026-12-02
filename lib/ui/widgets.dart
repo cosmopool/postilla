@@ -495,6 +495,7 @@ class ListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tk;
+    final off = onTap == null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
       child: Pressable(
@@ -505,13 +506,13 @@ class ListRow extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              if (glyph != null) ...[Glyph(glyph!, size: 20, color: t.inkMuted), const SizedBox(width: 12)],
+              if (glyph != null) ...[Glyph(glyph!, size: 20, color: off ? t.inkFaint : t.inkMuted), const SizedBox(width: 12)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    titleWidget ?? Text(title, style: (compact ? T.body : T.rowTitle).copyWith(color: t.ink)),
+                    titleWidget ?? Text(title, style: (compact ? T.body : T.rowTitle).copyWith(color: off ? t.inkFaint : t.ink)),
                     if (meta != null && meta!.isNotEmpty)
                       Text(
                         meta!,

@@ -184,6 +184,10 @@ abstract class UiStrings {
   // slice 1
   String get noTranslation;
   String get arrivedNow;
+  String get storyRead;
+  String percentRead(int n);
+  String get restartFromStart;
+  String get markAsRead;
   String get progressBar;
   String get percentage;
   String get show;
@@ -503,6 +507,14 @@ class UiPortuguese implements UiStrings {
   String get noTranslation => 'Sem tradução';
   @override
   String get arrivedNow => 'Chegou agora';
+  @override
+  String get storyRead => 'Lida';
+  @override
+  String percentRead(int n) => '$n% lido';
+  @override
+  String get restartFromStart => 'Recomeçar do início';
+  @override
+  String get markAsRead => 'Marcar como lida';
   @override
   String get progressBar => 'Barra de progresso';
   @override
@@ -896,6 +908,14 @@ class UiItalian implements UiStrings {
   String get noTranslation => 'Senza traduzione';
   @override
   String get arrivedNow => 'Appena arrivata';
+  @override
+  String get storyRead => 'Letta';
+  @override
+  String percentRead(int n) => '$n% letto';
+  @override
+  String get restartFromStart => 'Ricomincia dall’inizio';
+  @override
+  String get markAsRead => 'Segna come letta';
   @override
   String get progressBar => 'Barra di avanzamento';
   @override

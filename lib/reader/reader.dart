@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderSliver, ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderSliver, ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
@@ -22,7 +22,7 @@ import 'narration.dart';
 import 'paragraph.dart';
 import 'titlepage.dart';
 
-/// Opens the Reader full screen, without the tab bar (NAV-02), always at the start.
+/// Opens the Reader full screen, without the tab bar (NAV-02), at the story's progress (BIB-09).
 void openReader(BuildContext context, Story story, List<Story> catalog, Lists lists, IndexState state) {
   Navigator.of(context, rootNavigator: true).push(
     PushRoute(
@@ -33,8 +33,9 @@ void openReader(BuildContext context, Story story, List<Story> catalog, Lists li
 }
 
 /// Next story (LEI-10): continuation of the work; else the next one at the same
-/// level in catalog order; else the first of the next level (never two above).
-Story nextStory(Story s, List<Story> catalog) {
+/// level in catalog order that isn't `read`; else the first of the next level that isn't
+/// (never two above).
+Story nextStory(Story s, List<Story> catalog, {Set<StoryId> read = const {}}) {
   if (s.work.isNotEmpty) {
     for (final c in catalog) {
       if (c.work == s.work && c.part == s.part + 1) return c;
@@ -42,10 +43,10 @@ Story nextStory(Story s, List<Story> catalog) {
   }
   final i = catalog.indexWhere((c) => c.id == s.id);
   for (var j = i + 1; j < catalog.length; j++) {
-    if (catalog[j].level == s.level) return catalog[j];
+    if (catalog[j].level == s.level && !read.contains(catalog[j].id)) return catalog[j];
   }
   for (final c in catalog) {
-    if (c.level.v == s.level.v + 1) return c;
+    if (c.level.v == s.level.v + 1 && !read.contains(c.id)) return c;
   }
   return Story.nil;
 }
@@ -133,6 +134,15 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   bool _syncing = false;
   int _focusPara = 0;
 
+  Map<StoryId, Progress> _allProgress = const {};
+  Progress _progress = Progress.nil;
+  List<int> _ordinals = const [];
+  int _sentences = 0;
+  bool _restored = false;
+  bool _narrationMode = false;
+  bool _moreOpen = false;
+  final _endKey = GlobalKey();
+
   final _itScroll = ScrollController();
   final _ptScroll = ScrollController();
   final _itList = GlobalKey(); // each half's paragraph list, for where it starts in the scroll
@@ -201,8 +211,21 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   Future<void> _load() async {
     final paras = await dbParagraphs(widget.story.id);
     final lemmas = await dbLemmasOf(_forms(paras));
+    final all = await dbProgress();
     if (paras.isEmpty) appLog('reader: story ${widget.story.id.v} has no text');
     if (!mounted) return;
+    final ordinals = <int>[];
+    var sentences = 0;
+    for (final p in paras) {
+      ordinals.add(sentences);
+      sentences += p.itSents.length;
+    }
+    var progress = all[widget.story.id] ?? Progress.nil;
+    if (paras.isNotEmpty && progress.openedAt > 0) {
+      final p = min(progress.paragraph, paras.length - 1);
+      final s = min(progress.sentence, max(0, paras[p].itSents.length - 1));
+      progress = progress.copyWith(paragraph: p, sentence: s, ordinal: ordinals[p] + s, sentences: sentences);
+    }
     setState(() {
       _paras = paras;
       _lemmas = lemmas;
@@ -210,8 +233,14 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _ptKeys = [for (final _ in paras) GlobalKey()];
       _itMemo = List.filled(paras.length, null);
       _ptMemo = List.filled(paras.length, null);
+      _ordinals = ordinals;
+      _sentences = sentences;
+      _allProgress = all;
+      _progress = progress;
+      _restored = progress.paragraph == 0;
       _loaded = true;
     });
+    if (progress.openedAt > 0 && paras.isNotEmpty) _save(progress.copyWith(openedAt: DateTime.now().millisecondsSinceEpoch));
     // The first-read hint shows once (LEI-11).
     WidgetsBinding.instance.addPostFrameCallback((_) => markHintSeen('reader'));
     _prepareNarration();
@@ -242,6 +271,15 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       ];
       _starts = [for (final (p, s) in _order) _paras[p].times[s].$1];
       _audio = true;
+      final g = _progress.marked && _cur < 0 && _actP < 0 ? _order.indexOf((_progress.paragraph, _progress.sentence)) : -1;
+      if (g >= 0) {
+        _cur = g;
+        _actP = _progress.paragraph;
+        _actS = _progress.sentence;
+        _seekOnPlay = true;
+        _narrationMode = true;
+        _played.value = (_starts[g] / _durMs).clamp(0.0, 1.0);
+      }
     });
   }
 
@@ -255,6 +293,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       final g = sentenceAt(_starts, ms);
       if (g >= 0 && g != _cur) _mark(g);
     }
+    if (ended) _finish();
   }
 
   /// Marks sentence `g` (TRA-05's look, both halves) and, while following, scrolls to it.
@@ -264,7 +303,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       _cur = g;
       _actP = p;
       _actS = s;
+      _narrationMode = true;
     });
+    _saveAt(p, s, marked: true);
     if (!_following) return;
     // Now, not after the frame: a paragraph that isn't built yet is scrolled to before this frame
     // builds, so the frame that marks the sentence also shows it.
@@ -303,6 +344,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     _following = true;
     _seekOnPlay = false;
     _lastMs = _starts[g];
+    _played.value = (_starts[g] / _durMs).clamp(0.0, 1.0);
     if (!_started) setState(() => _started = true);
     _mark(g);
     await _narration.seek(_starts[g]);
@@ -482,7 +524,58 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       setState(() => _selP = _selS = _selE = -1);
     }
     if (n is ScrollUpdateNotification && pane == _leader && !_syncing) _sync(pane);
+    if (n is ScrollEndNotification && n.depth == 0 && pane == _leader && !_syncing && !_playing && _restored) _scrolled();
     return false;
+  }
+
+  void _save(Progress p) {
+    if (p == _progress) return;
+    setState(() => _progress = p);
+    dbProgressSet(widget.story.id, p);
+  }
+
+  int get _openedAt => _progress.openedAt > 0 ? _progress.openedAt : DateTime.now().millisecondsSinceEpoch;
+
+  void _saveAt(int p, int s, {required bool marked}) {
+    if (p >= _ordinals.length) return;
+    _save(_progress.copyWith(paragraph: p, sentence: s, ordinal: _ordinals[p] + s, sentences: _sentences, marked: marked, openedAt: _openedAt));
+  }
+
+  void _finish() => _save(Progress(sentences: _sentences, read: true, openedAt: _openedAt));
+
+  bool get _endOnScreen {
+    final box = _endKey.currentContext?.findRenderObject();
+    final viewport = box == null ? null : RenderAbstractViewport.maybeOf(box);
+    if (viewport == null || !_itScroll.hasClients) return false;
+    return _itScroll.offset >= viewport.getOffsetToReveal(box!, 1.0).offset;
+  }
+
+  void _scrolled() {
+    if (_paras.isEmpty) return;
+    setState(() => _narrationMode = false);
+    if (_endOnScreen) {
+      _finish();
+    } else {
+      _saveAt(_paraAtLine(0), 0, marked: false);
+    }
+  }
+
+  void _restore() {
+    if (_restored || !mounted || _waiting || _failed) return;
+    final start = _listStart(0);
+    final p = _progress.paragraph;
+    if (_itScroll.hasClients && start >= 0 && p < _itM.tops.length) {
+      _syncing = true;
+      _itScroll.jumpTo((start + _itM.tops[p] - _readingLine).clamp(0.0, _itScroll.position.maxScrollExtent));
+      _syncing = false;
+    }
+    setState(() => _restored = true);
+  }
+
+  int get _percent {
+    if (_sentences == 0) return 0;
+    final (p, s) = _narrationMode && _cur >= 0 ? _order[_cur] : (min(_focusPara, _ordinals.length - 1), 0);
+    return readPercent(_ordinals[p] + s, _sentences);
   }
 
   // ---------------------------------------------------------------- tap and expression
@@ -546,8 +639,13 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       if (g >= 0) {
         _cur = g;
         _seekOnPlay = !_started;
+        _narrationMode = true;
       }
     });
+    if (g >= 0) {
+      _played.value = (_starts[g] / _durMs).clamp(0.0, 1.0);
+      _saveAt(p, s, marked: true);
+    }
     if (g >= 0 && _started) {
       _lastMs = _starts[g];
       _narration.seek(_starts[g]);
@@ -850,6 +948,82 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (mounted) setState(() => _sheetOpen = false);
   }
 
+  Future<void> _moreSheet() async {
+    setState(() => _moreOpen = true);
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: ctx.tk.inkFaint, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(height: 8),
+              ListRow(
+                title: ui.restartFromStart,
+                compact: true,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _restart();
+                },
+              ),
+              ListRow(
+                title: ui.markAsRead,
+                compact: true,
+                onTap: _progress.read
+                    ? null
+                    : () {
+                        Navigator.pop(ctx);
+                        _markRead();
+                      },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted) setState(() => _moreOpen = false);
+  }
+
+  Future<void> _restart() async {
+    if (_audio) await _narration.pause();
+    if (!mounted) return;
+    setState(() {
+      _cur = _actP = _actS = -1;
+      _selP = _selS = _selE = -1;
+      _seekOnPlay = false;
+      _following = false;
+      _narrationMode = false;
+    });
+    _played.value = 0;
+    _syncing = true;
+    if (_itScroll.hasClients) _itScroll.jumpTo(0);
+    if (_ptScroll.hasClients) _ptScroll.jumpTo(0);
+    _syncing = false;
+    _save(Progress(sentences: _sentences, openedAt: _openedAt));
+  }
+
+  Future<void> _markRead() async {
+    if (_audio) await _narration.pause();
+    if (!mounted) return;
+    setState(() {
+      _following = false;
+      _narrationMode = false;
+    });
+    if (_itScroll.hasClients) {
+      _syncing = true;
+      _itScroll.jumpTo(_itScroll.position.maxScrollExtent);
+      _syncing = false;
+      _sync(0);
+    }
+    _finish();
+  }
+
   // ---------------------------------------------------------------- build
 
   @override
@@ -857,6 +1031,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final s = watchSettings(context);
     final t = context.tk;
     final split = _split;
+    final text = _loaded && !_waiting && !_failed;
+    if (text && !_restored) WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
     return Scaffold(
       body: SafeArea(
         // No autofocus: a pushed page's focus starts on its back button (ACE-02). Keys still reach
@@ -871,7 +1047,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                 title: widget.story.title,
                 titleVisible: split || _titleOff || _failed,
                 scrolled: split || _titleOff,
-                actions: [IconBtn(Glyphs.aLargeSmall, label: ui.readingSettings, selected: _sheetOpen, onTap: _readingSheet)],
+                actions: [
+                  IconBtn(Glyphs.aLargeSmall, label: ui.readingSettings, selected: _sheetOpen, onTap: _readingSheet),
+                  if (text) IconBtn(Glyphs.ellipsis, label: ui.moreOptions, selected: _moreOpen, onTap: _moreSheet),
+                ],
               ),
               Expanded(
                 child: !_loaded
@@ -923,7 +1102,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                         },
                       ),
               ),
-              if (_loaded && !_waiting && !_failed) _dock(t, split),
+              if (text) _dock(t, s, split),
             ],
           ),
         ),
@@ -1228,7 +1407,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   late final bool _splitHintSeenAtOpen = settings.value.hints.contains('split');
 
   Widget _end(Tokens t, Settings s) {
-    final next = nextStory(widget.story, widget.catalog);
+    final next = nextStory(widget.story, widget.catalog, read: {
+      for (final e in _allProgress.entries)
+        if (e.value.read) e.key,
+    });
     return Container(
       margin: const EdgeInsets.only(top: 40),
       padding: const EdgeInsets.only(top: 24),
@@ -1238,7 +1420,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MicroLabel(ui.endOfStory, header: true),
+          MicroLabel(ui.endOfStory, key: _endKey, header: true),
           if (next.id.v.isNotEmpty) ...[
             const SizedBox(height: 16),
             Pressable(
@@ -1323,7 +1505,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     ),
   );
 
-  Widget _dock(Tokens t, bool split) {
+  Widget _dock(Tokens t, Settings s, bool split) {
     final hiding = split && _open.status != AnimationStatus.reverse;
     final dock = Container(
       color: t.bg,
@@ -1342,17 +1524,26 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           ),
         // With the transport and a large text size the button would overflow: it shrinks instead.
         Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation),
-            ),
+          child: LayoutBuilder(
+            builder: (context, c) => Row(children: [
+              Expanded(child: s.readerPct ? _pct(t) : const SizedBox()),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: c.maxWidth),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation),
+                ),
+              ),
+            ]),
           ),
         ),
       ]),
     );
-    if (!_audio || !_started) return dock;
+    if (!s.readerBar) return dock;
+    Widget line(double v) => Align(
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: t.accent)),
+    );
     return Stack(
       children: [
         dock,
@@ -1362,16 +1553,42 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           right: 0,
           height: 2,
           child: ExcludeSemantics(
-            child: ValueListenableBuilder<double>(
-              valueListenable: _played,
-              builder: (_, v, _) => Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: t.accent)),
-              ),
-            ),
+            child: _narrationMode && _audio
+                ? ValueListenableBuilder<double>(valueListenable: _played, builder: (_, v, _) => line(v))
+                : line(_percent / 100),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _pct(Tokens t) {
+    final n = _percent;
+    final label = _progress.read ? ui.storyRead : ui.percentRead(n);
+    final width = MediaQuery.sizeOf(context).width;
+    final shown = !_audio
+        ? label
+        : width < 360
+        ? ''
+        : width < 386 && !_progress.read
+        ? '$n%'
+        : label;
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Padding(
+        padding: EdgeInsets.only(left: _audio ? 6 : 12),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            shown,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.clip,
+            style: T.meta.copyWith(color: t.inkMuted, fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -283,20 +283,28 @@
 .ui-progress--accent > i { background: var(--color-accent); }
 
 /* ---- Reader dock: progress line on top edge + one row -------------------- */
+/* <div class="ui-dock">[<span class="ui-progress ui-progress--accent" aria-hidden="true"><i style="--p:29%"></i></span>]
+     <div class="ui-dock__row">[.ui-transport] [.ui-dock__pct] .ui-trbtn</div></div>
+   Line (Ajustes › Leitura › Barra de progresso, on by default; AJU-10): fill only, no track. It shows the
+   reading progress (the same fraction as "N% lido") until the narration marks a sentence, then the
+   narration's position; a scroll that stops while the narration is not playing gives it back to the
+   reading progress. The transport only when the narration is on the device; the button keeps the end. */
 .ui-dock { flex: none; display: grid; padding: 0 var(--gutter) var(--space-1); background: var(--color-bg); }
-.ui-dock > .ui-progress { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+.ui-dock > .ui-progress { margin-inline: calc(var(--gutter) * -1); border-radius: 0; background: transparent; }
 .ui-dock__row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   min-height: calc(var(--tap-min) + var(--space-3));
   font: var(--type-meta); color: var(--color-ink-muted); font-variant-numeric: tabular-nums;
 }
 .ui-dock__row > span { white-space: nowrap; }
+.ui-dock__row > .ui-trbtn { margin-inline-start: auto; }
 
 /* "N% lido": <span class="ui-dock__pct">36%<span> lido</span></span> ("Lida" when completed, no inner span).
+   Only when Ajustes › Leitura › Porcentagem is on (AJU-10, off by default); off, the span is absent.
    Next to the transport, the text starts 16px after the last glyph. Narrow screens (LEI-07),
    measured on the nearest inline-size container (.phone__screen in a phone; a dock shown on its
    own needs a wrapper with container-type: inline-size at the screen width):
-     screen < 386px → "lido" leaves the screen · < 360px → the number leaves too (progress line only).
+     screen < 386px → "lido" leaves the screen ("Lida" stays whole) · < 360px → the number or "Lida" leaves too.
    Both stay in the accessible text. Without the transport nothing shrinks. */
 .ui-dock__pct { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
 .ui-transport + .ui-dock__pct { margin-inline-start: calc(var(--space-2) * -1); }
@@ -516,9 +524,13 @@ a.ui-hero:hover, a.ui-hero:active, .ui-hero.is-hover, .ui-hero.is-active { backg
 .ui-row--saved:has(.ui-row__main:active), .ui-row--saved.is-active { background: color-mix(in oklab, var(--color-surface-2) 70%, var(--color-rule-strong)); }
 .ui-row__main {
   flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-2); border-radius: var(--radius-field); color: var(--color-ink); text-decoration: none;
+  padding: var(--space-2); border: 0; border-radius: var(--radius-field); background: none;
+  color: var(--color-ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer;
 }
 .ui-row__main > svg, .ui-row__main > [data-lucide] { width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-ink-muted); flex: none; }
+/* action row (a <button>, e.g. the Reader's Mais opções sheet): disabled = title and glyph faint, no hover or press, out of the tab order */
+.ui-row__main:disabled { cursor: default; pointer-events: none; }
+.ui-row__main:disabled :is(.ui-row__title, svg, [data-lucide]) { color: var(--color-ink-faint); }
 .ui-row__text { display: grid; min-width: 0; }
 .ui-row__title { font: var(--weight-medium) var(--text-lg-size)/var(--text-lg-lh) var(--font-text); color: var(--color-ink); }
 .ui-row--compact .ui-row__title { font: var(--type-body); }
@@ -565,7 +577,7 @@ a.ui-hero:hover, a.ui-hero:active, .ui-hero.is-hover, .ui-hero.is-active { backg
   transition: background-color var(--dur-fast) var(--ease-standard), width var(--dur-fast) var(--ease-standard);
 }
 /* bottom sheet: <div class="ui-overlay"><div class="ui-scrim"></div><div class="ui-sheet" role="dialog">…</div></div>
-   (overlay is a child of .phone__screen). Quick settings (Aa) and the Library facet sheets (--tall);
+   (overlay is a child of .phone__screen). Quick settings (Aa), the Reader's Mais opções and the Library facet sheets (--tall);
    the dictionary never opens in a sheet. */
 .ui-overlay { position: absolute; inset: 0; z-index: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .ui-scrim { grid-area: 1 / 1; background: var(--color-scrim); }

@@ -120,6 +120,10 @@ void main() {
     expect(nextStory(b1p1, cat).id, b1p2.id);
     expect(nextStory(b2, cat).id, b1p2.id);
     expect(nextStory(b1p2, cat).id.v, '');
+    expect(nextStory(a1a, cat, read: {a1b.id}).id, a2.id);
+    expect(nextStory(a1b, cat, read: {a2.id}).id.v, '');
+    expect(nextStory(a2, cat, read: {b1p1.id}).id, b1x.id);
+    expect(nextStory(b1p1, cat, read: {b1p2.id}).id, b1p2.id);
   });
 
   test('card kicker: genre + the first 2 tags + "+N"; unknown genre "Outros", unknown tag hidden', () {

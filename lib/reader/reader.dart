@@ -524,7 +524,9 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       setState(() => _selP = _selS = _selE = -1);
     }
     if (n is ScrollUpdateNotification && pane == _leader && !_syncing) _sync(pane);
-    if (n is ScrollEndNotification && n.depth == 0 && pane == _leader && !_syncing && !_playing && _restored) _scrolled();
+    if ((n is ScrollUpdateNotification || n is ScrollEndNotification) && n.depth == 0 && pane == _leader && !_syncing && !_playing && _restored) {
+      _scrolled();
+    }
     return false;
   }
 
@@ -552,7 +554,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _scrolled() {
     if (_paras.isEmpty) return;
-    setState(() => _narrationMode = false);
+    if (_narrationMode) setState(() => _narrationMode = false);
     if (_endOnScreen) {
       _finish();
     } else {

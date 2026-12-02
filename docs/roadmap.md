@@ -288,16 +288,16 @@ In order. A slice moves its ids to `in progress` when it starts.
     - Slice 17 settled open #60: "Mais opções" is a bottom sheet of rows (`.ui-sheet` + `--compact` `.ui-row`), as the Reader and the entry do in the app. `book-dicionario` and `book-revisao` still mock those actions in a toast, and `book-revisao` › Em aberto still asks the brand lead for a `.ui-menu` (A6): draw the sheet and drop A6.
     - The settings field of Ajustes › Leitura and Ajustes › Biblioteca is a `--type-small` muted label, a full-width `.ui-segmented` and a `--type-meta` hint; `.ui-field` has a caps `.ui-label` and keeps the control at its own width. A shared variant (a request to the brand lead) would replace `book-biblioteca`'s local `lib-set__*` classes.
     - `book-biblioteca` says "Sem tradução" follows Imersão › Navegação, while the app takes it from Rótulos e botões; its Imersão screen draws `.ui-segmented` at its own width, the app at full width. Reconcile.
-19. **Bug review.** Not started. Four reviewers, one per area, did the review on 2026-12-02, and each finding was then checked again. How each was checked:
+19. **Bug review.** In progress. Four reviewers, one per area, did the review on 2026-12-02, and each finding was then checked again. How each was checked:
     - "test": reproduced in a widget test on the seed;
     - "data": checked against the seed's `dict.db`;
     - "simulator": seen on the iOS Simulator;
     - "code": traced in the code only;
     - "device": still to confirm on a phone.
 
-    The decisions are open #65–#68.
+    The decisions are open #66–#68; #65 was decided on 2026-12-02.
     - Progress:
-      - Leaving the Reader or the app while the text still moves loses the progress since the last stop. It is saved only when a scroll ends (LEI-07; test: left mid-fling at paragraph 3 of 13, and nothing was saved). With a marked sentence, the dock line stays on that sentence until the scroll stops (test). Open #65.
+      - Done 2026-12-02, #65 (a). Leaving the Reader or the app while the text still moved lost the progress since the last stop, which was saved only when a scroll ended (LEI-07; test: left mid-fling at paragraph 3 of 13, and nothing was saved). With a marked sentence, the dock line stayed on that sentence until the scroll stopped (test). Each paragraph is now saved as it reaches the reading line and the end as soon as its block is fully on screen, and the first movement gives the line back to the reading progress (`test/progress_test.dart`).
       - The Reader reopens short of the saved paragraph, and "Marcar como lida" stops short of the end, when paragraph lengths vary (LEI-07, LEI-09; test: "Lettera da Trieste" was left at paragraph 11 and reopened at 6, and a scroll there saves 6; "Marcar como lida" from its title page leaves the end block unbuilt).
         - Cause: `_restore` and `_markRead` clamp to `maxScrollExtent`, and the lazy list only estimates it until its last paragraph is built.
         - Fix: an exact `estimateMaxScrollOffset`, taken from the measured heights, fixes every caller.
@@ -344,6 +344,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - The Gênero and Tema sheets reach under the status bar, because inside the sheet `padding.top` is 0 (simulator).
       - Ajustes › Sobre keeps the story count and the sync cursor from boot until a dictionary update or a restart (AJU-04, OFF-13; code).
       - An unknown genre's "Outros" comes from two places: from Rótulos e botões in the index, facets and search, and from Navegação on the card. The next-story line also shows " · 12 min" for such a story (BIB-06, BIB-11; code).
+      - `dart analyze` reports two issues in `lib/library/library.dart`, both from 2026-11-18: `gName` is never used (`unused_element`), and `TickerMode.getNotifier` is deprecated in favor of `TickerMode.getValuesNotifier` (code).
 ---
 
 ## v1.1

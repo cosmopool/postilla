@@ -18,6 +18,7 @@ import 'narration_test.dart' show FakePlayer, label, marked, treno;
 
 const title = 'Il treno per Bologna';
 const caffe = 'Un caffè al banco';
+const chiave = 'La chiave sotto il vaso';
 const end = 'FIM DA HISTÓRIA';
 
 void main() {
@@ -123,7 +124,7 @@ void main() {
     await settle(t);
   }
 
-  testWidgets('a scroll that stops saves the paragraph on the reading line: the card shows its percentage and the story reopens there', (t) async {
+  testWidgets('a scroll saves each paragraph that reaches the reading line: the card shows its percentage and the story reopens there', (t) async {
     await app(t);
     final paras = await open(t);
     await back(t);
@@ -143,6 +144,38 @@ void main() {
     await t.tap(find.text(title));
     await settle(t);
     expect(atLine(t, paras), p);
+  });
+
+  testWidgets('leaving the Reader while the text still moves keeps the paragraph it reached', (t) async {
+    await app(t);
+    final paras = await open(t, chiave);
+    await t.fling(pane(), const Offset(0, -600), 4000);
+    for (var i = 0; i < 25; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(t.state<ScrollableState>(pane()).position.isScrollingNotifier.value, isTrue, reason: 'the text still moves');
+    final p = atLine(t, paras);
+    expect(p, greaterThan(0));
+    await back(t);
+    final shown = inCard(find.textContaining('%'), chiave);
+    expect(shown, findsOneWidget, reason: 'the progress is saved');
+    expect(int.parse(t.widget<Text>(shown).data!.replaceAll('%', '')), greaterThanOrEqualTo(percent(paras, p, 0)));
+  });
+
+  testWidgets('after a tap marks a sentence, the dock line follows the paragraph on the reading line while the finger still drags', (t) async {
+    await app(t);
+    final paras = await open(t);
+    await tapSentence(t, paras, 0, 1);
+    final g = await t.startGesture(t.getCenter(pane()));
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(0, -90));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final p = atLine(t, paras);
+    expect(p, greaterThan(0));
+    expect(t.widget<FractionallySizedBox>(line(find.byType(ReaderPage))).widthFactor, percent(paras, p, 0) / 100);
+    await g.up();
+    await settle(t);
   });
 
   testWidgets('the sentence the narration marks is the progress: the story reopens with it marked and Play goes on from its start', (t) async {
@@ -200,7 +233,7 @@ void main() {
     expect(inCard(find.textContaining('%')), findsNothing);
   });
 
-  testWidgets('a scroll that stops with the end on screen makes the story "Lida" and takes its progress back to the start', (t) async {
+  testWidgets('a scroll that brings the end block fully on screen makes the story "Lida" and takes its progress back to the start', (t) async {
     final sem = t.ensureSemantics();
     await app(t);
     await open(t);

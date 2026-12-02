@@ -64,7 +64,7 @@ The one **frase** the learner tapped or the **narração** is reading, marked in
 _Avoid_: frase ativa, frase atual, par marcado
 
 **Progresso** · *Progress*:
-Where the learner stopped in a **história**: the **frase** the **narração** plays from or, after a scroll with the **narração** stopped, the **parágrafo** at the top of the screen. The **Leitor** reopens the **história** there, and reaching its end takes the **progresso** back to the start.
+Where the learner stopped in a **história**: the **frase** the **narração** plays from or, once the learner scrolls with the **narração** stopped, the last **parágrafo** that reached the top of the screen. The **Leitor** reopens the **história** there, and reaching its end takes the **progresso** back to the start.
 _Avoid_: posição de leitura, marcador (that is the bookmark of **Salvas**), porcentagem lida
 
 **Lida** · *Completed*:

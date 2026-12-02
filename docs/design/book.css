@@ -287,8 +287,8 @@
      <div class="ui-dock__row">[.ui-transport] [.ui-dock__pct] .ui-trbtn</div></div>
    Line (Ajustes › Leitura › Barra de progresso, on by default; AJU-10): fill only, no track. It shows the
    reading progress (the same fraction as "N% lido") until the narration marks a sentence, then the
-   narration's position; a scroll that stops while the narration is not playing gives it back to the
-   reading progress. The transport only when the narration is on the device; the button keeps the end. */
+   narration's position; a scroll while the narration is not playing gives it back to the reading
+   progress from its first movement. The transport only when the narration is on the device; the button keeps the end. */
 .ui-dock { flex: none; display: grid; padding: 0 var(--gutter) var(--space-1); background: var(--color-bg); }
 .ui-dock > .ui-progress { margin-inline: calc(var(--gutter) * -1); border-radius: 0; background: transparent; }
 .ui-dock__row {

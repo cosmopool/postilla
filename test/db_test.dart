@@ -113,19 +113,16 @@ void main() {
     expect((await dbEntry(const EntryRef('nada', 'verbo'))).isNil, isTrue);
   });
 
-  test('verbete de seções juntas: cada forma da flexão diz a que sentidos vale (dict 1.2.0)', () {
-    final braccio = parseEntry('{"word":"braccio","pos":"sostantivo","tags":["maschile"],'
-        '"flex":[{"form":"braccia","tags":"plurale","senses":[1]},{"form":"bracci","tags":"plurale","senses":[2,3,4,5]}],'
-        '"senses":[{"gloss":"arto","labels":["pl. braccia","anat."]}]}');
+  test('verbete de seções juntas: cada forma da flexão diz a que sentidos vale (DIC-01)', () async {
+    final braccio = await dbEntry(const EntryRef('braccio', 'sostantivo'));
     expect(braccio.flex.map((f) => f.form), ['braccia', 'bracci']);
     expect(braccio.flex.map((f) => f.senses), [
       [1],
       [2, 3, 4, 5],
     ]);
-    expect(braccio.senses.single.labels, ['pl. braccia', 'anat.']);
+    expect(braccio.senses.map((s) => s.labels.first), ['pl. braccia', 'pl. bracci', 'pl. bracci', 'pl. bracci', 'pl. bracci']);
     // Without `senses`, the form holds for every sense.
-    final casa = parseEntry('{"word":"casa","pos":"sostantivo","flex":[{"form":"case","tags":"plurale"}],"senses":[]}');
-    expect(casa.flex.single.senses, isEmpty);
+    expect((await dbEntry(const EntryRef('serranda', 'sostantivo'))).flex.single.senses, isEmpty);
   });
 
   test('busca sem acento, com curinga e "você quis dizer"', () async {

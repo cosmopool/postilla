@@ -107,6 +107,27 @@ void main() {
     expect(find.text('Na história'.toUpperCase()), findsOneWidget);
   });
 
+  testWidgets('Dicionário: na Flexão de braccio, cada plural diz a que significados vale (DIC-01)', (t) async {
+    t.view.physicalSize = const Size(402 * 3, 874 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    addTearDown(() => currentTab.value = AppTab.library);
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settle(t);
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'braccio');
+    await settle(t);
+    await t.tap(find.descendant(of: find.byType(ListRow), matching: find.text('braccio')).first);
+    await settle(t);
+
+    final note = find.text('Os números são os dos significados.');
+    await t.scrollUntilVisible(note, 200, scrollable: find.descendant(of: find.byType(EntryPage), matching: find.byType(Scrollable)).first);
+    // The form, a gap (a WidgetSpan: U+FFFC in the plain text), then its senses' numbers.
+    expect(find.text('braccia\u{FFFC}1'), findsOneWidget);
+    expect(find.text('bracci\u{FFFC}2–5'), findsOneWidget);
+  });
+
   testWidgets('Android back follows the tab on screen: on a tab root it leaves the app, with an entry open it closes it (NAV-04)', (t) async {
     var left = 0;
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

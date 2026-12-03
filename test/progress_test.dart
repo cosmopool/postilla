@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('a story whose paragraphs vary in length reopens at its saved paragraph, and a scroll there saves it', (t) async {
-    await app(t);
+    await app(t, width: 600);
     final paras = await open(t, trieste);
     final story = t.widget<ReaderPage>(find.byType(ReaderPage)).story;
     await back(t);
@@ -182,7 +182,7 @@ void main() {
 
   testWidgets('"Marcar como lida" from the title page reaches the end when paragraph lengths vary', (t) async {
     final sem = t.ensureSemantics();
-    await app(t);
+    await app(t, width: 600);
     await open(t, trieste);
     await more(t, 'Marcar como lida');
     expect(find.text(end), findsOneWidget);

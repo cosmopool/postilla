@@ -228,9 +228,10 @@ class Sense {
 }
 
 class Flex {
-  const Flex(this.form, this.tags);
+  const Flex(this.form, this.tags, [this.senses = const []]);
   final String form;
   final String tags;
+  final List<int> senses; // the numbers (from 1) of the senses it holds for; empty: all of them
 }
 
 class Conj {
@@ -952,7 +953,11 @@ Entry parseEntry(String data) {
     aux: (m['aux'] as String?) ?? '',
     flex: [
       for (final x in (m['flex'] as List?) ?? const [])
-        Flex((x as Map<String, dynamic>)['form'] as String, x['tags'] as String),
+        Flex(
+          (x as Map<String, dynamic>)['form'] as String,
+          x['tags'] as String,
+          [for (final n in (x['senses'] as List?) ?? const []) n as int],
+        ),
     ],
     syll: strs('syll'),
     ipa: (m['ipa'] as String?) ?? '',

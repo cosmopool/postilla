@@ -4,7 +4,7 @@ Fields, source and transformations: [postilla-content dictionary-data.md](../../
 
 | Id | Requirement |
 |---|---|
-| DIC-01 | Monolingual entry in Italian, always by lemma: "si siede" opens sedersi. Plurals, conjugated forms and forms with a clitic lead to the lemma. |
+| DIC-01 | Monolingual entry in Italian, always by lemma: "si siede" opens sedersi. Plurals, conjugated forms and forms with a clitic lead to the lemma. One entry per lemma and class: where Wiktionary splits a lemma into sections (valency, auxiliary use, gender, plural, homographs), the entry lists all their senses, the largest section's first. Where the sections differ, each sense starts with its section's label (*intr.*, *aus.*, *m.*, *inv.*, *pl. braccia*), and in Flessione a form that holds for only some senses shows their numbers ("bracci 2–5"), with the line "Os números são os dos significados." |
 | DIC-02 | Sections in a fixed order. A section with no data does not appear. Section labels (Significati ↔ Significados) follow Settings › Immersion › Dictionary (AJU-02). The entry content always stays in Italian. |
 | DIC-03 | The PT gloss is hidden and a tap reveals or hides it. It is always closed when an entry opens. With Immersion › Glosses = Italian, the entry shows no gloss. |
 | DIC-04 | "Nella storia" shows the story sentence with the word highlighted. Tapping it returns to the excerpt. For verbs, it shows the form used. |

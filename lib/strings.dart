@@ -1080,6 +1080,7 @@ abstract class DictStrings {
   String get confusables;
   String get singular;
   String get plural;
+  String get senseNumbers;
   String get person;
   String get form;
   String get tense;
@@ -1114,6 +1115,8 @@ class DictPortuguese implements DictStrings {
   String get singular => 'singular';
   @override
   String get plural => 'plural';
+  @override
+  String get senseNumbers => 'Os números são os dos significados.';
   @override
   String get person => 'pessoa';
   @override
@@ -1153,6 +1156,8 @@ class DictItalian implements DictStrings {
   String get singular => 'singolare';
   @override
   String get plural => 'plurale';
+  @override
+  String get senseNumbers => 'I numeri sono quelli dei significati.';
   @override
   String get person => 'persona';
   @override

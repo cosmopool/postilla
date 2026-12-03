@@ -113,6 +113,21 @@ void main() {
     expect((await dbEntry(const EntryRef('nada', 'verbo'))).isNil, isTrue);
   });
 
+  test('verbete de seções juntas: cada forma da flexão diz a que sentidos vale (dict 1.2.0)', () {
+    final braccio = parseEntry('{"word":"braccio","pos":"sostantivo","tags":["maschile"],'
+        '"flex":[{"form":"braccia","tags":"plurale","senses":[1]},{"form":"bracci","tags":"plurale","senses":[2,3,4,5]}],'
+        '"senses":[{"gloss":"arto","labels":["pl. braccia","anat."]}]}');
+    expect(braccio.flex.map((f) => f.form), ['braccia', 'bracci']);
+    expect(braccio.flex.map((f) => f.senses), [
+      [1],
+      [2, 3, 4, 5],
+    ]);
+    expect(braccio.senses.single.labels, ['pl. braccia', 'anat.']);
+    // Without `senses`, the form holds for every sense.
+    final casa = parseEntry('{"word":"casa","pos":"sostantivo","flex":[{"form":"case","tags":"plurale"}],"senses":[]}');
+    expect(casa.flex.single.senses, isEmpty);
+  });
+
   test('busca sem acento, com curinga e "você quis dizer"', () async {
     expect((await dbSearch('citta')).first.ref.lemma, 'città');
     expect((await dbSearch('fin*ino')).map((h) => h.ref.lemma), contains('finestrino'));

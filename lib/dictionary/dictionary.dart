@@ -155,6 +155,20 @@ const _tenseNames = {1: 'Presente', 2: 'Passato prossimo', 3: 'Imperfetto', 4: '
 const _persons = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
 const _clitics = {'mi', 'ti', 'si', 'ci', 'vi'};
 
+/// "1–3, 5, 8": the senses a form of the Flexão table holds for.
+String _senseRanges(List<int> ns) {
+  final out = <String>[];
+  for (var i = 0; i < ns.length; i++) {
+    var j = i;
+    while (j + 1 < ns.length && ns[j + 1] == ns[j] + 1) {
+      j++;
+    }
+    out.add(j == i ? '${ns[i]}' : '${ns[i]}–${ns[j]}');
+    i = j;
+  }
+  return out.join(', ');
+}
+
 class _EntryPageState extends State<EntryPage> {
   Entry _e = Entry.nil;
   bool _loaded = false;
@@ -769,9 +783,29 @@ class _EntryPageState extends State<EntryPage> {
 
   Widget _flexTable(Tokens t, Entry e) {
     const it = Locale('it');
-    final sing = [e.word, ...e.flex.where((f) => f.tags.contains('singolare')).map((f) => f.form)];
-    final plur = e.flex.where((f) => f.tags.contains('plurale')).map((f) => f.form).toList();
+    final sing = [(e.word, const <int>[]), for (final f in e.flex) if (f.tags.contains('singolare')) (f.form, f.senses)];
+    final plur = [for (final f in e.flex) if (f.tags.contains('plurale')) (f.form, f.senses)];
     final other = e.flex.where((f) => !f.tags.contains('plurale') && !f.tags.contains('singolare')).toList();
+    // A form that holds for only some senses carries their numbers, one form per line.
+    final numbered = e.flex.any((f) => f.senses.isNotEmpty);
+    Widget forms(List<(String, List<int>)> list) => numbered
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (form, senses) in list)
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: form),
+                    if (senses.isNotEmpty) ...[
+                      const WidgetSpan(child: SizedBox(width: 8)),
+                      TextSpan(text: _senseRanges(senses), style: T.meta.copyWith(color: t.inkMuted)),
+                    ],
+                  ]),
+                  locale: it,
+                ),
+            ],
+          )
+        : Text(list.map((f) => f.$1).join(', '), locale: it);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -779,9 +813,14 @@ class _EntryPageState extends State<EntryPage> {
           t,
           [dict.singular, dict.plural],
           [
-            [Text(sing.join(', '), locale: it), Text(plur.join(', '), locale: it)],
+            [forms(sing), forms(plur)],
           ],
         ),
+        if (numbered)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(dict.senseNumbers, style: T.meta.copyWith(color: t.inkMuted)),
+          ),
         for (final f in other)
           Padding(
             padding: const EdgeInsets.only(top: 8),

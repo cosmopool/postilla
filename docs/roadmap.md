@@ -295,7 +295,7 @@ In order. A slice moves its ids to `in progress` when it starts.
     - "code": traced in the code only;
     - "device": still to confirm on a phone.
 
-    The decision is open #67; #65, #66 and #68 were decided on 2026-12-02.
+    #65, #66, #67 and #68 were decided on 2026-12-02.
     - Progress:
       - Done 2026-12-02, #65 (a). Leaving the Reader or the app while the text still moved lost the progress since the last stop, which was saved only when a scroll ended (LEI-07; test: left mid-fling at paragraph 3 of 13, and nothing was saved). With a marked sentence, the dock line stayed on that sentence until the scroll stopped (test). Each paragraph is now saved as it reaches the reading line and the end as soon as its block is fully on screen, and the first movement gives the line back to the reading progress (`test/progress_test.dart`).
       - The Reader reopens short of the saved paragraph, and "Marcar como lida" stops short of the end, when paragraph lengths vary (LEI-07, LEI-09; test: "Lettera da Trieste" was left at paragraph 11 and reopened at 6, and a scroll there saves 6; "Marcar como lida" from its title page leaves the end block unbuilt).
@@ -305,7 +305,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - Android: "Próxima história" saves the previous story's progress as its first sentence. The next story's `load` makes ExoPlayer send position 0, and the old Reader's subscription is still listening (LEI-07, ARQ-55; code).
       - When the narration loads, the title page gains the narration length line, so the text moves down about 16 px. This happens after the restore or mid-reading (LEI-13; code).
     - Dictionary:
-      - In dict 1.0.0, 1,088 (word, pos) pairs have more than one row, and the app opens the first one. "è" opens essere's auxiliary entry, "risa" opens riso "rice", and "corsi" opens corso "Corsican" (DIC-01, LEI-02; data). Open #67.
+      - Done 2026-12-02, #67 (a). In dict 1.0.0, 1,088 (word, pos) pairs had more than one row, and the app opened the first one: "è" opened essere's auxiliary entry, "risa" riso "rice", and "corsi" corso "Corsican" (DIC-01, LEI-02; data). From dict 1.2.0, postilla-content's build joins each pair into one entry (`src/dict.zig`): the senses in one list, the largest section first (`order` in `corrections.tsv` keeps Wiktionary's for braccio, calcio, comune, verde, staccare, accostare, frenare, governare and soffiare); where the sections differ, each sense starts with its section's label, and each `flex` form lists the senses it holds for, which the Flexão table shows ("bracci 2–5", `test/db_test.dart`). Left: release dict 1.2.0 and update the seed, then check braccio's table on the seed.
       - In an entry's prose, shortened words such as "po'", "mo'" and "di'" lose their apostrophe and show "Sem verbete": `_wordRe` allows an apostrophe only between letters (DIC-06; data).
     - Narration:
       - Android: after the narration ends, tapping a sentence starts playback with no audio focus and no notification. ExoPlayer keeps `playWhenReady` at the end, and `seek` leaves the end state (LEI-05; code).

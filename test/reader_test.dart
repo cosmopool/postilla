@@ -144,6 +144,48 @@ void main() {
     expect(find.bySemanticsLabel('Mostrar tradução'), findsOneWidget);
   });
 
+  Offset sentenceWord(WidgetTester t, Paragraph p, int sentence) {
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == p.it);
+    final box = t.renderObject<RenderParagraphBox>(para);
+    return t.getTopLeft(para) + box.wordRect(p.words.indexWhere((x) => x.start >= p.itSents[sentence].start)).center;
+  }
+
+  Future<void> tall(WidgetTester t) async {
+    t.view.physicalSize = const Size(402 * 3, 1600 * 3);
+    await settle(t);
+  }
+
+  Future<String> marking(WidgetTester t, Offset at) async {
+    t.takeAnnouncements();
+    await t.tapAt(at);
+    await settle(t);
+    return t.takeAnnouncements().map((a) => a.message).join(' | ');
+  }
+
+  testWidgets('marking a sentence announces it in Italian with the translation closed, and in the other half\'s language beside it (ACE-03, ACE-05)', (t) async {
+    final story = await treno(t);
+    final p = (await t.runAsync(() => dbParagraphs(story.id)))!.first;
+    String it(int s) => p.it.substring(p.itSents[s].start, p.itSents[s].end);
+    String pt(int s) => p.pt.substring(p.ptSents[s].start, p.ptSents[s].end);
+    await openPage(t, story);
+    await tall(t);
+
+    expect(await marking(t, sentenceWord(t, p, 1)), '${ui.paragraphN(1)}, 2. ${it(1)}');
+
+    await t.tap(find.text('Mostrar tradução'));
+    await settle(t);
+    expect(await marking(t, sentenceWord(t, p, 0)), '${ui.paragraphN(1)}, 1. ${pt(0)}');
+  });
+
+  testWidgets('in a story with no translation, marking a sentence announces it in Italian (ACE-03, ACE-05, TRA-10)', (t) async {
+    final story = await treno(t, hasNative: false);
+    final p = (await t.runAsync(() => dbParagraphs(story.id)))!.first;
+    await openPage(t, story);
+    await tall(t);
+
+    expect(await marking(t, sentenceWord(t, p, 1)), '${ui.paragraphN(1)}, 2. ${p.it.substring(p.itSents[1].start, p.itSents[1].end)}');
+  });
+
   testWidgets('a story with no text shows the local error (LEI-16)', (t) async {
     const ghost = Story(id: StoryId('00000000-0000-0000-0000-000000000000'), title: 'Fantasma', subtitle: '', level: Level(1), genre: GenreId('viaggio'), words: 10);
     await openPage(t, ghost);

@@ -642,9 +642,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
 
   void _announceSentence(int p, int s, bool fromPt) {
     final para = _paras[p];
-    final sents = fromPt ? para.itSents : para.ptSents;
+    final it = fromPt || !_split;
+    final sents = it ? para.itSents : para.ptSents;
     if (s >= sents.length) return;
-    final text = (fromPt ? para.it : para.pt).substring(sents[s].start, sents[s].end);
+    final text = (it ? para.it : para.pt).substring(sents[s].start, sents[s].end);
     SemanticsService.sendAnnouncement(View.of(context), '${ui.paragraphN(p + 1)}, ${s + 1}. $text', TextDirection.ltr);
   }
 

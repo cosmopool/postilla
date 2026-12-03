@@ -95,7 +95,7 @@ class _BootState extends State<_Boot> {
       return;
     }
     // First launch, or an app update whose seed is newer: the seed goes in like a sync page
-    // (OFF-11, ARQ-25); the first sync starts from its cursor.
+    // (OFF-11, ARQ-25); after a first launch, the first sync starts from its cursor.
     if ((await dbIndexState()).cursor < seed.cursor) await dbApplySeed(seed.json, await seedFiles(rootBundle, seed));
     await loadSettings();
     if (mounted) setState(() => _ready = true);

@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
 
 import 'content.dart';
+import 'fake_server.dart';
 
 const seedDir = 'assets/seed/prod';
+const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
 
 Map<String, dynamic> seed() => jsonDecode(File('$seedDir/seed.json').readAsStringSync()) as Map<String, dynamic>;
 
@@ -69,14 +71,48 @@ void main() {
     expect((await dbIndexState()).cursor, seed()['cursor']);
   });
 
-  test('a newer seed after an app update goes in like a feed page: only the records above the cursor', () async {
+  test('a newer seed after an app update goes in like a feed page: only the records above the cursor, which stays for the sync', () async {
     await dbApplySeed(olderSeed(10), files());
     expect((await dbStories()).length, 5);
     expect((await dbIndexState()).cursor, 10);
     await dbApplySeed(jsonEncode(seed()), files());
     expect((await dbStories()).length, 8);
-    expect((await dbIndexState()).cursor, seed()['cursor']);
+    expect((await dbIndexState()).cursor, 10);
     expect((await dbStories()).any((s) => s.arrived), isFalse);
+  });
+
+  test("after an app update, the next sync still brings the removals the newer seed doesn't carry (OFF-25)", () async {
+    final server = await FakeServer.start();
+    addTearDown(server.close);
+    await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir);
+    await dbApplySeed(olderSeed(10), files());
+    expect((await dbStories()).any((s) => s.id.v == treno), isTrue);
+    server.feed.addAll([FakeServer.record(treno, 'it', 2, '', 17), FakeServer.record(treno, 'pt-BR', 2, '', 18)]);
+    final s = seed();
+    final withoutTreno = jsonEncode({
+      ...s,
+      'cursor': 18,
+      'stories': [for (final r in (s['stories'] as List).cast<Map<String, dynamic>>()) if (r['id'] != treno) r],
+    });
+    await dbApplySeed(withoutTreno, files());
+    await dbSync();
+    expect((await dbStories()).length, 7);
+    expect((await dbStories()).any((s) => s.id.v == treno), isFalse);
+    expect((await dbIndexState()).cursor, 18);
+  });
+
+  test('a language switch cold-started before its resync still syncs from the start (AJU-08)', () async {
+    final server = await FakeServer.start();
+    addTearDown(server.close);
+    await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir);
+    await dbApplySeed(jsonEncode(seed()), files());
+    await dbSetLanguages(const LangId('it'), const LangId('en'));
+    await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir);
+    if ((await dbIndexState()).cursor < (seed()['cursor'] as int)) await dbApplySeed(jsonEncode(seed()), files());
+    await dbSync();
+    expect(server.sinces, [0]);
+    final st = await dbIndexState();
+    expect((st.native.v, st.resync), ('en', false));
   });
 
   test("a narration that isn't its sha256 isn't installed; its story still is", () async {

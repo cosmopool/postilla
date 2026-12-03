@@ -597,6 +597,7 @@ Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) 
       final cursor = s['cursor'] as int;
       final st = _indexState(d.index);
       if (cursor <= st.cursor && st.cursor > 0) return true;
+      final firstLaunch = _stateOf(d.index, _stCursor).isEmpty;
       final recs = [
         for (final r in (s['stories'] as List).cast<Map<String, dynamic>>())
           if (r['cursor'] as int > st.cursor) (rec: _Rec(r['id'] as String, r['lang'] as String, false, r['sha256'] as String, r['cursor'] as int), opus: r['opus_sha256'] as String, opusSize: r['opus_size'] as int),
@@ -613,14 +614,16 @@ Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) 
       for (final MapEntry(key: id, value: rs) in byStory.entries) {
         if (await _applyStory(d, id, rs, () => true, local, arrive: false) == _Story.applied) done.add(id);
       }
-      // ARQ-22's rule: the cursor stops below the first record whose story didn't apply.
-      var applied = st.cursor;
-      for (final r in recs) {
-        if (!done.contains(r.rec.id)) break;
-        applied = r.rec.cursor;
+      if (firstLaunch) {
+        // ARQ-22's rule: the cursor stops below the first record whose story didn't apply.
+        var applied = st.cursor;
+        for (final r in recs) {
+          if (!done.contains(r.rec.id)) break;
+          applied = r.rec.cursor;
+        }
+        if (recs.every((r) => done.contains(r.rec.id))) applied = cursor;
+        _setState(d.index, _stCursor, applied);
       }
-      if (recs.every((r) => done.contains(r.rec.id))) applied = cursor;
-      _setState(d.index, _stCursor, applied);
 
       var narrations = true;
       for (final r in recs) {

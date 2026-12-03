@@ -170,6 +170,7 @@ class AudioChannel(
                     pending?.success(p.duration)
                     pending = null
                 } else if (state == Player.STATE_ENDED) {
+                    p.pause()
                     NarrationService.stop(context)
                     abandonFocus()
                 }

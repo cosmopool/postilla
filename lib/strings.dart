@@ -249,7 +249,6 @@ abstract class UiStrings {
   String noValueWith(String one, String q);
   String accentTip(String one);
   String seeStories(int n);
-  String get otherGenre;
   String noneOfFiltered(int n, String q);
   String backToFiltered(int n);
   String showsWithQuery(int n, String q);
@@ -643,8 +642,6 @@ class UiPortuguese implements UiStrings {
   String accentTip(String one) => 'Sem acento e sem maiúsculas: “sicilia” acha Sicília. A busca olha só os nomes de $one.';
   @override
   String seeStories(int n) => 'Ver ${storiesCount(n)}';
-  @override
-  String get otherGenre => 'Outros';
   @override
   String noneOfFiltered(int n, String q) =>
       n == 1 ? 'A história filtrada não fala de “$q”.' : 'Nenhuma das $n histórias filtradas fala de “$q”.';
@@ -1046,8 +1043,6 @@ class UiItalian implements UiStrings {
   String accentTip(String one) => 'Senza accenti né maiuscole: «sicilia» trova Sicilia. La ricerca guarda solo i nomi.';
   @override
   String seeStories(int n) => 'Mostra ${storiesCount(n)}';
-  @override
-  String get otherGenre => 'Altro';
   @override
   String noneOfFiltered(int n, String q) =>
       n == 1 ? 'La storia filtrata non parla di «$q».' : 'Nessuna delle $n storie filtrate parla di «$q».';

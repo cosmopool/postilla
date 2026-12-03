@@ -1,5 +1,8 @@
 // Integração (ARQ-90): dirige os widgets com os bancos reais do lock e um
 // `user` novo por execução.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
@@ -9,6 +12,7 @@ import 'package:postilla/main.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
+import 'package:postilla/strings.dart';
 
 import 'content.dart';
 
@@ -107,6 +111,55 @@ void main() {
     expect(find.byType(EntryPage), findsOneWidget);
     expect(find.text('serranda'), findsWidgets);
     expect(find.text('Na história'.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('an unknown genre is "Altro" with Navigation in Italian: card, Gênero, search and "Próxima história" (BIB-06, BIB-11)', (t) async {
+    t.view.physicalSize = const Size(402 * 3, 874 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.runAsync(() async {
+      await openTestDbs(fixture: false);
+      await applyTestSeed();
+      final fixture = jsonDecode(File('test/fixtures/index_fixture.json').readAsStringSync()) as Map<String, dynamic>;
+      await dbLoadIndexFixture(jsonEncode({
+        'state': <String, Object>{},
+        'lists': <Object>[],
+        'stories': [for (final s in fixture['stories'] as List) if ((s as Map)['genre'] == 'sconosciuto') s],
+        'arrivals': <Object>[],
+      }));
+      setImmersion(navIt: true);
+    });
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settle(t);
+
+    await t.enterText(find.byType(TextField), 'cinecitta');
+    await settle(t);
+    expect(find.textContaining('ALTRO'), findsOneWidget);
+    await t.tap(find.text('Gênero'));
+    await settle(t);
+    expect(find.text('Altro'), findsOneWidget);
+    expect(find.text('Outros'), findsNothing);
+    await t.tap(find.text('Ver 1 história'));
+    await settle(t);
+
+    await t.enterText(find.byType(TextField), 'altro');
+    await settle(t);
+    expect(find.text('Cinecittà'), findsOneWidget);
+
+    await t.enterText(find.byType(TextField), 'ultimo autobus');
+    await settle(t);
+    await t.tap(find.text("L'ultimo autobus"));
+    await settle(t);
+    final next = t.widget<ReaderPage>(find.byType(ReaderPage)).catalog.firstWhere((s) => s.title == 'Cinecittà');
+    await t.scrollUntilVisible(find.text('Começar a ler'), 300, scrollable: find.byType(Scrollable).first);
+    await settle(t);
+    expect(find.text('Cinecittà'), findsOneWidget);
+    expect(find.text('Altro · ${ui.minutes(next.minutes)}'), findsOneWidget);
+
+    await t.runAsync(() async {
+      setImmersion(navIt: false);
+      await openTestDbs();
+    });
   });
 
   test('próxima história: obra, mesmo nível, nível seguinte', () {

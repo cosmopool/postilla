@@ -17,8 +17,11 @@ import 'card.dart';
 import 'facets.dart';
 import 'sheet.dart';
 
-/// Genre name in the Navigation language (BIB-06); '' for an unknown id (BIB-11).
-String genreName(Lists lists, IndexState st, GenreId id, bool navTarget) => lists.genre(id, st.nav(navTarget));
+/// Genre name in the Navigation language (BIB-06); an unknown id is "Outros" (BIB-11).
+String genreName(Lists lists, IndexState st, GenreId id, bool navTarget) {
+  final g = lists.genre(id, st.nav(navTarget));
+  return g.isEmpty ? nav.otherGenre : g;
+}
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -136,8 +139,8 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   /// The index follows Immersion › Navigation, so it is rebuilt when that changes.
   LibIndex _indexFor(LangId lang) {
     final i = _index;
-    if (i != null && i.lang == lang && i.otherName == ui.otherGenre && identical(i.stories, _stories)) return i;
-    return _index = LibIndex(_stories, _lists, lang, ui.otherGenre);
+    if (i != null && i.lang == lang && i.otherName == nav.otherGenre && identical(i.stories, _stories)) return i;
+    return _index = LibIndex(_stories, _lists, lang, nav.otherGenre);
   }
 
   void _clearFilters() => setState(_filter.clearFilters);

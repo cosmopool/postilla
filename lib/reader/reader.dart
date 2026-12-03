@@ -613,6 +613,11 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   void _cancel() => setState(() {
     _pressed = null;
     _pressedSentence = null;
+    _longP = -1;
+    if (_handles) {
+      _selP = _selS = _selE = -1;
+      _handles = false;
+    }
   });
 
   void _tapIt(int p, Offset pos) {
@@ -635,6 +640,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   }
 
   void _tapSentence(int p, int s, {required bool fromPt}) {
+    if (_selP >= 0) setState(() => _selP = _selS = _selE = -1);
     if (s < 0) return;
     final g = _audio ? _order.indexOf((p, s)) : -1;
     if (_playing && g >= 0) {
@@ -642,10 +648,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       return;
     }
     if (p == _actP && s == _actS) {
-      setState(() {
-        _actP = _actS = -1;
-        _selP = _selS = _selE = -1;
-      });
+      setState(() => _actP = _actS = -1);
       return;
     }
     setState(() {

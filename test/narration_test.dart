@@ -722,6 +722,33 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget);
   });
 
+  testWidgets('back from the entry, the word stays highlighted until the next tap, on any sentence (LEI-06)', (t) async {
+    final paras = await openTreno(t);
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[0].it);
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await t.binding.handlePopRoute();
+    await settle(t);
+    expect(t.widget<ParagraphText>(para).marks.selStart, greaterThanOrEqualTo(0));
+    await t.tapAt(sentenceWord(t, paras[0], 1));
+    await settle(t);
+    expect(marks(t).first, 1);
+    expect(t.widget<ParagraphText>(para).marks.selStart, -1);
+  });
+
+  testWidgets('a long press the system cancels leaves no highlight and no handles', (t) async {
+    final paras = await openTreno(t);
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[0].it);
+    final g = await t.startGesture(namedWord(t, paras[0], 'stazione'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(t.widget<ParagraphText>(para).marks.handles, isTrue);
+    await g.cancel();
+    await settle(t);
+    final m = t.widget<ParagraphText>(para).marks;
+    expect((m.selStart, m.handles), (-1, false));
+    expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
+  });
+
   testWidgets('a press shorter than the long-press setting is a tap; a longer one opens the word (AJU-09)', (t) async {
     await t.runAsync(() async => setGestures(longPressMs: 600));
     final paras = await openTreno(t);

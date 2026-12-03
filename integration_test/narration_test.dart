@@ -7,9 +7,11 @@
 // tap, the real player's position is at that sentence's start_ms (from the .tilla, the timing that
 // ties the narration to the text), and while it keeps playing, the mark always names the sentence
 // whose [start_ms, end_ms] holds the position.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:postilla/db/db.dart';
+import 'package:postilla/library/card.dart';
 import 'package:postilla/main.dart' as app;
 import 'package:postilla/reader/narration.dart';
 import 'package:postilla/reader/paragraph.dart';
@@ -38,7 +40,9 @@ void main() {
   testWidgets('"Ouvir de novo" and "Frase anterior" play the marked sentence', (t) async {
     final semantics = t.ensureSemantics();
     app.main();
-    await until(t, () => find.text('Il treno per Bologna').evaluate().isNotEmpty, seconds: 120, what: 'the Library');
+    await until(t, () => find.byType(StoryCard).evaluate().isNotEmpty, seconds: 120, what: 'the Library');
+    await t.dragUntilVisible(find.text('Il treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.text('Il treno per Bologna'));
     await until(t, () => label('Ouvir narração a partir daqui').evaluate().isNotEmpty, what: 'the transport');
 

@@ -67,7 +67,7 @@ void main() {
       expect(find.text('Aprendo'), findsOneWidget);
       expect(find.text('Italiano'), findsOneWidget);
       expect(find.text('Traduções em'), findsOneWidget);
-      expect(find.textContaining('Ao trocar, as histórias no novo idioma'), findsOneWidget);
+      expect(find.text('Ao trocar, o app baixa as histórias no novo idioma. Você continua lendo enquanto isso.'), findsOneWidget);
 
       expect(t.getTopLeft(find.text('SOBRE')).dy, greaterThan(t.getTopLeft(find.text('Imersão')).dy));
       expect(find.text('APP'), findsOneWidget);

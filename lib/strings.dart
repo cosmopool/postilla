@@ -469,8 +469,7 @@ class UiPortuguese implements UiStrings {
   @override
   String get translationsIn => 'Traduções em';
   @override
-  String get languagesNote =>
-      'Ao trocar, as histórias no novo idioma são baixadas na próxima visita à Biblioteca. Você continua lendo enquanto isso.';
+  String get languagesNote => 'Ao trocar, o app baixa as histórias no novo idioma. Você continua lendo enquanto isso.';
   @override
   String get appLabel => 'App';
   @override
@@ -868,8 +867,7 @@ class UiItalian implements UiStrings {
   @override
   String get translationsIn => 'Traduzioni in';
   @override
-  String get languagesNote =>
-      'Cambiando, le storie nella nuova lingua si scaricano alla prossima visita alla Biblioteca. Intanto continui a leggere.';
+  String get languagesNote => "Cambiando, l'app scarica le storie nella nuova lingua. Intanto continui a leggere.";
   @override
   String get appLabel => 'App';
   @override

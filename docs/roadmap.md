@@ -318,7 +318,8 @@ In order. A slice moves its ids to `in progress` when it starts.
       - iOS: navigation prompts pause the narration for good instead of ducking it (LEI-15; device).
         - Apps that use `.interruptSpokenAudioAndMixWithOthers` interrupt `.spokenAudio` sessions.
         - The app ignores the end of the interruption.
-      - iOS: the engine never stops on pause or at the end (LEI-15; device). So deactivating the session fails, other apps aren't told to resume, and the app keeps running in the background.
+      - Done 2026-12-03. iOS: the engine never stopped on pause or at the end, and loading the next story while one played ("Próxima história") deactivated the session before the engine stopped (LEI-15; device). So deactivating the session failed, other apps weren't told to resume, and the app kept running in the background. Pause, the end and a seek to the end now pause the engine, and `load` stops the player before it deactivates the session (code, and on macOS with the engine rendering offline; device still to confirm).
+      - iOS: connecting headphones or AirPods while the narration plays can pause it (LEI-15; code). When the new route's format differs, the engine stops itself, and `NarrationPlayer` takes every configuration change for a pause; LEI-15 names only a disconnection.
       - The replaced Reader's `dispose` checks ownership before an await. It can then stop the next Reader's freshly loaded player (code; narrow window).
     - Data and sync:
       - An error while writing a narration (a full disk, for example) kills the db isolate (OFF-04, OFF-05; code, isolate repro).

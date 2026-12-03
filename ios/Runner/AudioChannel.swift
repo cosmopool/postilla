@@ -66,6 +66,7 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
     switch call.method {
     case "load":
       timer?.invalidate()
+      player.stop()
       clearNowPlaying()
       do {
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)

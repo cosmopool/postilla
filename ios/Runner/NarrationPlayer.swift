@@ -6,9 +6,9 @@ import AVFoundation
 /// `currentTime` reports the target.
 ///
 /// The position is the segment's first frame plus the frames the node has played since, so it
-/// counts what was played, not what was asked for. Pause stops the node and keeps the position;
-/// Play schedules the file again from there. Flutter-free, so a macOS check can drive it with the
-/// engine in manual rendering mode.
+/// counts what was played, not what was asked for. Pause stops the node and the engine and keeps
+/// the position; Play schedules the file again from there. Flutter-free, so a macOS check can
+/// drive it with the engine in manual rendering mode.
 final class NarrationPlayer {
   let engine: AVAudioEngine
   private let node = AVAudioPlayerNode()
@@ -81,6 +81,7 @@ final class NarrationPlayer {
     guard playing else { return }
     start = frame
     halt()
+    engine.pause()
   }
 
   /// Moves to `ms`; keeps playing if it was.
@@ -92,7 +93,10 @@ final class NarrationPlayer {
     if target >= f.length {
       start = f.length
       ended = was
-      if was { changed?() }
+      if was {
+        engine.pause()
+        changed?()
+      }
       return
     }
     start = target
@@ -132,6 +136,7 @@ final class NarrationPlayer {
         self.playing = false
         self.ended = true
         self.node.stop()
+        self.engine.pause()
         self.changed?()
       }
     }

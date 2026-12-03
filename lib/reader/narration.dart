@@ -98,9 +98,11 @@ class Narration {
   Future<void> dispose() async {
     if (_owner != this) return;
     _owner = null;
-    await _sub?.cancel();
+    final sub = _sub;
     _sub = null;
-    await stop();
+    final stopped = stop();
+    await sub?.cancel();
+    await stopped;
   }
 }
 

@@ -528,6 +528,15 @@ void main() {
     s.dispose();
   });
 
+  test('a narration let go while the next one loads stops before that load, never after it', () async {
+    final leaving = Narration();
+    await leaving.load('a.opus');
+    await leaving.listen((ms, playing, ended) {});
+    final next = Narration();
+    await Future.wait([leaving.dispose(), next.load('b.opus')]);
+    expect(player.loaded, 'b.opus');
+  });
+
   testWidgets('while a language switch brings the files, the story "Próxima história" opens waits for them as from the Library (BIB-12)', (t) async {
     await seedOnly(t);
     await t.runAsync(() => dbSetLanguages(const LangId('it'), const LangId('en')));

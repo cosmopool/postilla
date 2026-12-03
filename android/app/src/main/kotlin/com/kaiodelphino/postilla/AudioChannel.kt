@@ -279,7 +279,7 @@ class AudioChannel(
         ))
     }
 
-    private fun release() {
+    fun release() {
         main.removeCallbacks(tick)
         NarrationService.stop(context)
         abandonFocus()

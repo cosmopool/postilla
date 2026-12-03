@@ -828,6 +828,39 @@ void main() {
     expect(find.descendant(of: find.byType(ChoicePage), matching: find.text('stazione')), findsNothing);
   });
 
+  Future<void> openFromDictionary(WidgetTester t, String lemma) async {
+    t.view.physicalSize = const Size(402 * 3, 1400 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    addTearDown(() => currentTab.value = AppTab.library);
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settle(t);
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), lemma);
+    await settle(t);
+    await t.tap(find.descendant(of: find.byType(ListRow), matching: find.text(lemma)).first);
+    await settle(t);
+  }
+
+  testWidgets("in an entry, a word that ends in an apostrophe opens its own entry: po' in quasi's definition", (t) async {
+    await openFromDictionary(t, 'quasi');
+    await t.tapAt(proseWord(t, "po'"));
+    await settle(t);
+    expect(find.text(ui.noEntry), findsNothing);
+    expect(find.byType(ChoicePage), findsOneWidget);
+    expect(find.descendant(of: find.byType(ListRow), matching: find.text("po'")), findsNWidgets(2));
+  });
+
+  testWidgets('in an entry, a word between quotes still opens its entry: ‘amministratore’ in procuratore\'s etymology', (t) async {
+    await openFromDictionary(t, 'procuratore');
+    await t.tapAt(proseWord(t, 'amministratore'));
+    await settle(t);
+    expect(find.text(ui.noEntry), findsNothing);
+    expect(find.byType(EntryPage), findsOneWidget);
+    expect(find.text('amministratore'), findsWidgets);
+  });
+
   testWidgets('an entry\'s More options has no "Voltar à história"; the bottom button is the way back', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);

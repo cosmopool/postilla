@@ -313,6 +313,10 @@ class _EntryPageState extends State<EntryPage> {
 
   Future<void> _open(String word) async {
     var refs = await dbLemmas(word);
+    if (refs.isEmpty && (word.endsWith("'") || word.endsWith('’'))) {
+      word = word.substring(0, word.length - 1);
+      refs = await dbLemmas(word);
+    }
     if (refs.isEmpty && word.contains(' ')) {
       final all = <EntryRef>[];
       for (final w in word.split(' ')) {
@@ -1103,7 +1107,7 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-final _wordRe = RegExp(r"\p{L}+(?:['’]\p{L}+)?", unicode: true);
+final _wordRe = RegExp(r"\p{L}+(?:['’]\p{L}+)?['’]?", unicode: true);
 
 class _Prose extends StatefulWidget {
   const _Prose({required this.text, required this.style, required this.onOpen, this.lead = const []});

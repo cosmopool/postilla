@@ -69,7 +69,7 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
       player.stop()
       clearNowPlaying()
       do {
-        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         let path = args?["path"] as? String ?? ""
         title = args?["title"] as? String ?? ""
         let sub = args?["subtitle"] as? String ?? ""

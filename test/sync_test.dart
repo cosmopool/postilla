@@ -183,6 +183,26 @@ void main() {
     }
   });
 
+  test('while the notice is up, each sync reads the lists again, and only lists it reads clear it (OFF-26)', () async {
+    server.answer['/api/tags'] = () => FakeServer.ok(FakeServer.fixture('/api/tags')..[4] = 2);
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isTrue);
+
+    server.hits.clear();
+    await dbSync();
+    expect(server.hits, contains('/api/tags'));
+    expect((await dbIndexState()).unknownFormat, isTrue);
+
+    server.answer['/api/tags'] = () => (status: 500, body: 'database is locked\n'.codeUnits, headers: const <String, String>{});
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isTrue);
+
+    server.answer.remove('/api/tags');
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isFalse);
+    expect((await dbLists()).tags.length, 15);
+  });
+
   test('a broken feed body changes nothing and sets no flag', () async {
     server.answer['/api/stories'] = () => FakeServer.ok(FakeServer.feedBody(server.feed).sublist(0, 100));
     expect(await dbSync(), isFalse);

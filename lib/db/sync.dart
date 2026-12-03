@@ -158,7 +158,8 @@ Future<_Format> _refreshLists(Dbs d, [Future<Uint8List?> Function(String path)? 
 }
 
 /// Refreshes the genre, tag, author and language lists now (sync calls the same code after a
-/// feed that returned records). False when anything kept the cached lists.
+/// feed that returned records, and while the unknown-format notice is up). False when anything
+/// kept the cached lists.
 Future<bool> dbRefreshLists() => _run((d) async => await _refreshLists(d) == _Format.ok, false);
 
 // ---------------------------------------------------------------- the feed
@@ -378,7 +379,8 @@ void _sweep(Dbs d) {
 
 /// One sync (OFF-20): the feed since the stored cursor in the current language pair, each
 /// story applied on its own, the cursor moved past what applied (ARQ-22), then the lists
-/// when the feed returned records (ARQ-27). A trigger while one runs is dropped (ARQ-20).
+/// when the feed returned records (ARQ-27) or the unknown-format notice is up (OFF-26).
+/// A trigger while one runs is dropped (ARQ-20).
 /// True when the index changed.
 Future<bool> dbSync() => _run((d) async {
       if (d.syncing) return false;
@@ -436,18 +438,18 @@ Future<bool> _sync(Dbs d) async {
   }
 
   // Then the dictionary pointer (OFF-20), then the lists.
-  var unknown = false;
+  var known = true;
   final dict = await _updateDict(d);
   if (dict == _Format.unknown) {
     _setState(d.index, _stUnknownFormat, 1);
-    unknown = true;
+    known = false;
   }
-  if (recs.isNotEmpty) {
+  if (recs.isNotEmpty || st.unknownFormat) {
     final lists = await _refreshLists(d);
-    unknown = unknown || lists == _Format.unknown;
+    known = known && lists == _Format.ok;
     changed = changed || lists == _Format.ok;
   }
-  if (!unknown) _setState(d.index, _stUnknownFormat, 0);
+  if (known) _setState(d.index, _stUnknownFormat, 0);
   if (allApplied && stillPair()) _setState(d.index, _stResync, 0);
   return changed;
 }

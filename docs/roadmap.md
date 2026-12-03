@@ -121,7 +121,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-23 | done | Cards appear or change as each story applies (`indexChanged`); a new `dict.db` swaps in between two queries, an open Reader looks its words up again (`dictChanged`) and keeps its text (dictionary slice). |
 | OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
 | OFF-25 | done | A `removed` record deletes the story's rows and files (sync slice); its `progress` row stays and no screen shows it (slice 17). |
-| OFF-26 | done | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; a sync that meets none clears it (sync slice). No store link in v1 (see deviations). |
+| OFF-26 | done | An unknown feed version or `change`, `.tilla` version or list version sets the flag and stops the sync; while it is set each sync reads the lists again, and a sync that reads the feed and the lists and meets no unknown version clears it (sync slice, #68). No store link in v1 (see deviations). |
 | OFF-27 | done | A 429 holds every backend call until its `Retry-After`, in the isolate's memory (sync slice). |
 | OFF-30 | done | The language pair lives in the index's `state`, not in `user`. Reading progress lives in `progress` (slice 17). |
 | OFF-31 | done | |
@@ -224,7 +224,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-26 | done | Apply adds new ids to `arrival` and the count in the story's transaction; removal deletes the `arrival` row (sync slice). |
 | ARQ-27 | done | After a feed that returned records, sync refetches all four lists and replaces the `list` rows in one transaction when all four parse (sync slice). |
 | ARQ-28 | done | Background playback metadata, permission and position sync (slice 14). Download on open, size and sha256, `audio/<id>/<lang>/<opus_sha256>.opus`; a new `opus_sha256` deletes the old file, a removal the story's audio; positions → sentence by binary search (narration slice). |
-| ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
+| ARQ-29 | done | Feed, list and `.tilla` bodies are parsed at the boundary; an unknown version or `change` sets the flag and stops the sync, a sync that reads the feed and the lists and meets none clears it; 4xx reasons go to the log; a 429 is held in memory (sync slice). |
 | ARQ-30..32 | done | |
 | ARQ-33 | partial | The language pair is in the index's `state`, not in `user.setting`. `progress` has the ARQ-33 columns (slice 17). |
 | ARQ-36 | done | |
@@ -295,7 +295,7 @@ In order. A slice moves its ids to `in progress` when it starts.
     - "code": traced in the code only;
     - "device": still to confirm on a phone.
 
-    The decisions are open #67 and #68; #65 and #66 were decided on 2026-12-02.
+    The decision is open #67; #65, #66 and #68 were decided on 2026-12-02.
     - Progress:
       - Done 2026-12-02, #65 (a). Leaving the Reader or the app while the text still moved lost the progress since the last stop, which was saved only when a scroll ended (LEI-07; test: left mid-fling at paragraph 3 of 13, and nothing was saved). With a marked sentence, the dock line stayed on that sentence until the scroll stopped (test). Each paragraph is now saved as it reaches the reading line and the end as soon as its block is fully on screen, and the first movement gives the line back to the reading progress (`test/progress_test.dart`).
       - The Reader reopens short of the saved paragraph, and "Marcar como lida" stops short of the end, when paragraph lengths vary (LEI-07, LEI-09; test: "Lettera da Trieste" was left at paragraph 11 and reopened at 6, and a scroll there saves 6; "Marcar como lida" from its title page leaves the end block unbuilt).
@@ -330,7 +330,8 @@ In order. A slice moves its ids to `in progress` when it starts.
         - a device updated past a removal keeps the removed story (OFF-25);
         - a language switch that is cold-started before its resync jumps back to the seed's cursor (AJU-08).
       - A failed feed (backend down, 429) also skips the dictionary check, even though the dictionary comes from the bucket (OFF-27, ARQ-10; code).
-      - A sync whose feed is empty clears the unknown-format notice, although the lists it couldn't read were not checked again (OFF-26 vs ARQ-29; code). Open #68.
+      - Done 2026-12-02, #68. A sync whose feed was empty cleared the unknown-format notice, although the lists it couldn't read were not checked again (OFF-26 vs ARQ-29; code). While the notice is up, each sync now reads the lists again, and only a sync that reads the feed and the lists and meets no unknown format clears it; a list that doesn't come back keeps it (`test/sync_test.dart`).
+      - A sync that can't read `dict/latest` counts the dictionary as known, so it clears a notice that a rejected dictionary raised; the next sync that reads the pointer raises it again. `_updateDict` returns ok for any answer but 200 (OFF-26, ARQ-29; code).
       - Seed narrations are written in place after the cursor has moved. A failed or killed write leaves a truncated `.opus`, and `dbNarration` keeps using it (OFF-21; code).
       - A language switch made while a sync runs is dropped until the Library is entered again, and meanwhile the Reader's wait never ends (AJU-08, BIB-12; code; needs a second translation language).
     - Reader:

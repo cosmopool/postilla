@@ -154,7 +154,7 @@ void main() {
     expect(t.getSemantics(label('Ouvir de novo')).flagsCollection.isEnabled, Tristate.isFalse);
     expect(marks(t).every((m) => m == -1), isTrue);
     // The colophon says how long the narration is, now that it is here (LEI-13).
-    expect(find.text('narração de 0:41'), findsOneWidget);
+    expect(find.text('2 min · narração de 0:41'), findsOneWidget);
     s.dispose();
   });
 
@@ -572,21 +572,21 @@ void main() {
   testWidgets('a tap marks the sentence and never opens the entry; a second tap unmarks it; Play starts from the marked one', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);
-    await t.tapAt(sentenceWord(t, paras[0], 1));
+    await t.tapAt(sentenceWord(t, paras[0], 0));
     await settle(t);
-    expect(marks(t).first, 1);
+    expect(marks(t).first, 0);
     expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsNothing);
     expect(player.calls, isNot(contains('play')));
 
-    await t.tapAt(sentenceWord(t, paras[0], 1));
+    await t.tapAt(sentenceWord(t, paras[0], 0));
     await settle(t);
     expect(marks(t).first, -1);
 
-    await t.tapAt(sentenceWord(t, paras[0], 2));
+    await t.tapAt(sentenceWord(t, paras[0], 1));
     await settle(t);
     await t.tap(label('Continuar narração'));
     await settle(t);
-    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[2].$1}', 'play']));
+    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[1].$1}', 'play']));
     s.dispose();
   });
 
@@ -595,11 +595,11 @@ void main() {
     final paras = await openTreno(t);
     await t.tap(label('Ouvir narração a partir daqui'));
     await settle(t);
-    await t.tapAt(sentenceWord(t, paras[0], 2));
+    await t.tapAt(sentenceWord(t, paras[0], 1));
     await settle(t);
-    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[2].$1}', 'play']));
+    expect(player.calls, containsAllInOrder(['seek ${paras[0].times[1].$1}', 'play']));
     expect(player.playing, isTrue);
-    expect(marks(t).first, 2);
+    expect(marks(t).first, 1);
     s.dispose();
   });
 

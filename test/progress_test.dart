@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -31,8 +32,8 @@ void main() {
     player = FakePlayer()..install();
   });
 
-  Future<void> app(WidgetTester t, {double height = 874}) async {
-    t.view.physicalSize = Size(402 * 3, height * 3);
+  Future<void> app(WidgetTester t, {double width = 402, double height = 874}) async {
+    t.view.physicalSize = Size(width * 3, height * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(const PostillaApp(home: Shell()));
@@ -161,6 +162,24 @@ void main() {
     expect(inCard(find.text('${percent(paras, 10, 0)}%'), trieste), findsOneWidget);
   });
 
+  testWidgets('the narration length joins the reading time on its line, so a story reopened at its saved paragraph stays there when its narration loads', (t) async {
+    await app(t, width: 600);
+    final paras = await open(t);
+    final story = t.widget<ReaderPage>(find.byType(ReaderPage)).story;
+    await back(t);
+    await t.runAsync(() => dbProgressSet(story.id, const Progress(paragraph: 3, openedAt: 1)));
+    player.prepared = Completer<void>();
+    await t.tap(find.text(title));
+    await settle(t);
+    expect(find.textContaining('narração de', skipOffstage: false), findsNothing);
+    final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[3].it);
+    final top = t.getTopLeft(para).dy;
+    player.prepared!.complete();
+    await settle(t);
+    expect(find.textContaining('narração de', skipOffstage: false), findsOneWidget);
+    expect(t.getTopLeft(para).dy, top);
+  });
+
   testWidgets('"Marcar como lida" from the title page reaches the end when paragraph lengths vary', (t) async {
     final sem = t.ensureSemantics();
     await app(t);
@@ -192,7 +211,7 @@ void main() {
     await tapSentence(t, paras, 0, 1);
     final g = await t.startGesture(t.getCenter(pane()));
     for (var i = 0; i < 10; i++) {
-      await g.moveBy(const Offset(0, -90));
+      await g.moveBy(const Offset(0, -100));
       await t.pump(const Duration(milliseconds: 16));
     }
     final p = atLine(t, paras);

@@ -104,7 +104,7 @@ class Colophon extends StatelessWidget {
     final cover = coveragePercent(s.bandWords, s.words);
     final rows = <(String, String, String)>[
       if (s.license != 'LicenseRef-Postilla') (ui.colText, credit, ui.license(licenseName(s.license))),
-      (ui.colReading, ui.minutes(s.minutes), narrated ? ui.narrationLength(clock(s.audioMs)) : ''),
+      (ui.colReading, [ui.minutes(s.minutes), if (narrated) ui.narrationLength(clock(s.audioMs))].join(' · '), ''),
       if (cover >= 0) (ui.colVocabulary, ui.coverage(cover), ui.nvdbSource),
       if (!s.hasNative) (ui.colTranslation, ui.noNativeYet, ui.noNativeWhy),
     ];

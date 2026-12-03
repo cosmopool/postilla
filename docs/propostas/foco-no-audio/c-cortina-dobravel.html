@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postilla — C · c-cortina-dobravel</title>
+  <style>
+    :root {
+      --page-bg: #F0EFEA;
+      --bg: #FDFDFC;
+      --surface: #F6F6F3;
+      --surface-2: #EDECE8;
+      --ink: #181713;
+      --ink-muted: #5C5B55;
+      --ink-faint: #878681;
+      --rule: #DDDCD8;
+      --rule-strong: #C8C7C2;
+      --on-ink: #FDFDFC;
+      --accent: #F2C200;
+      --accent-soft: #FFEB99;
+      --accent-underline: #C99A00;
+      --sentence-bg: #DDDCD8;
+      --chip-a2-bg: #C6EBDC;
+      --chip-a2-ink: #0E3629;
+
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --font-body: 'Literata', 'Iowan Old Style', Charter, Georgia, serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+
+      --radius-pill: 999px;
+      --radius-card: 20px;
+      --radius-sheet: 28px;
+      --radius-field: 14px;
+      --radius-mark: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--page-bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .board {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .board-header {
+      width: 100%;
+      max-width: 828px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+
+    .board-title {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 32px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .board-thesis {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--ink-muted);
+    }
+
+    .board-hint {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-faint);
+    }
+
+    .frames-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 44px;
+      width: 100%;
+    }
+
+    .frame-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 390px;
+    }
+
+    .frame-caption {
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .frame-caption-title {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .frame-caption-state {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-faint);
+    }
+
+    /* Phone Frame: 390x844 */
+    .phone {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 48px;
+      background: var(--bg);
+      border: 1px solid var(--rule-strong);
+      box-shadow:
+        0 20px 48px rgba(24, 23, 19, 0.10),
+        0 2px 8px rgba(24, 23, 19, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Status Bar: 47px */
+    .status-bar {
+      height: 47px;
+      flex-shrink: 0;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      z-index: 40;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* App Bar: 56px */
+    .app-bar {
+      height: 56px;
+      flex-shrink: 0;
+      padding: 0 10px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg);
+      z-index: 40;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: var(--font-body);
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .app-bar-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-left: 2px;
+    }
+
+    .app-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .aa-glyph {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .listen-toggle-btn {
+      height: 36px;
+      min-width: 44px;
+      padding: 0 12px;
+      margin: 4px 2px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .listen-toggle-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--on-ink);
+    }
+
+    /* Main Viewport inside Phone (above home indicator) */
+    .phone-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Underlying Reader Screen */
+    .reader-view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .reader-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 20px 24px;
+      scrollbar-width: none;
+    }
+
+    .reader-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .chip-a2 {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-a2-bg);
+      color: var(--chip-a2-ink);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .story-title-display {
+      margin: 0 0 20px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 32px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .paragraph-block {
+      position: relative;
+      padding-left: 14px;
+      border-left: 2px solid var(--rule-strong);
+      margin-bottom: 22px;
+    }
+
+    .paragraph-tag {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .story-prose {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 20px;
+      line-height: 34px;
+      color: var(--ink);
+    }
+
+    .sentence-span {
+      border-radius: var(--radius-mark);
+      padding: 2px 3px;
+      margin: 0 -3px;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+
+    .sentence-span:hover {
+      background: var(--surface-2);
+    }
+
+    .sentence-span.is-active {
+      background: var(--sentence-bg);
+    }
+
+    .saved-word {
+      border-bottom: 1.5px dotted var(--ink-faint);
+      padding-bottom: 1px;
+    }
+
+    .inline-pt {
+      display: none;
+      margin: 8px 0 12px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ink-muted);
+    }
+
+    .reader-view.show-translations .inline-pt {
+      display: block;
+    }
+
+    /* Reader Bottom Dock */
+    .reader-dock {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--rule);
+      position: relative;
+    }
+
+    .progress-hairline-track {
+      width: 100%;
+      height: 2px;
+      background: var(--rule);
+      overflow: hidden;
+    }
+
+    .progress-hairline-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 260ms ease;
+    }
+
+    .dock-controls {
+      height: 60px;
+      padding: 0 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .dock-transport {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .play-disc-sm {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--ink);
+      color: var(--on-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+
+    .play-disc-sm:active {
+      transform: scale(0.95);
+    }
+
+    .dock-progress-label {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .dock-translate-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Listening Curtain Overlay */
+    .curtain-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+
+    .curtain-overlay.is-hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .curtain-stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 28px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: none;
+    }
+
+    .curtain-stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    .curtain-identity {
+      margin-bottom: 24px;
+    }
+
+    .curtain-micro {
+      margin: 0 0 10px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .curtain-title {
+      margin: 8px 0 8px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 32px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .curtain-position-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .curtain-position-text {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--ink-muted);
+    }
+
+    .curtain-step-link {
+      min-height: 36px;
+      padding: 4px 10px;
+      margin: -4px -10px -4px 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      border-radius: var(--radius-pill);
+    }
+
+    .curtain-step-link:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .curtain-progress-block {
+      margin-bottom: 28px;
+    }
+
+    .curtain-progress-meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-faint);
+    }
+
+    .curtain-progress-track {
+      width: 100%;
+      height: 2px;
+      background: var(--rule);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .curtain-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 280ms ease;
+    }
+
+    .curtain-progress-fill.is-pulsing {
+      animation: replaySweep 520ms ease;
+    }
+
+    @keyframes replaySweep {
+      0% { opacity: 0.45; }
+      50% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    /* Main Transport inside Curtain */
+    .curtain-transport {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .transport-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 76px;
+    }
+
+    .transport-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 150ms ease, transform 120ms ease;
+    }
+
+    .transport-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .transport-btn:active {
+      transform: scale(0.95);
+    }
+
+    .transport-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .play-disc-lg {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--ink);
+      color: var(--on-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(24, 23, 19, 0.14);
+      transition: transform 120ms ease, opacity 150ms ease;
+    }
+
+    .play-disc-lg:active {
+      transform: scale(0.95);
+    }
+
+    .transport-label {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Peek Sentence Strip & Card */
+    .peek-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .peek-trigger-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .peek-trigger-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .peek-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-card);
+      padding: 14px 16px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .peek-zone.is-open .peek-trigger-btn {
+      display: none;
+    }
+
+    .peek-zone.is-open .peek-card {
+      display: flex;
+    }
+
+    .peek-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .peek-card-label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .peek-hide-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      margin: -6px -6px -6px 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: var(--radius-pill);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .peek-hide-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .peek-sentence-it {
+      margin: 0;
+      padding-left: 12px;
+      border-left: 2px solid var(--rule-strong);
+      font-family: var(--font-body);
+      font-size: 20px;
+      line-height: 30px;
+      color: var(--ink);
+    }
+
+    .peek-translation {
+      display: none;
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-muted);
+    }
+
+    .peek-card.show-pt .peek-translation {
+      display: block;
+    }
+
+    .peek-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+    }
+
+    .peek-pt-toggle {
+      min-height: 36px;
+      padding: 4px 10px;
+      margin-left: -10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: var(--radius-pill);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .peek-pt-toggle:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    /* Anchored Foldable Bottom Drawer (Gaveta dobrável) */
+    .drawer-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 23, 19, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease;
+      z-index: 25;
+    }
+
+    .curtain-overlay.drawer-open .drawer-scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fulltext-drawer {
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      box-shadow: 0 -6px 24px rgba(24, 23, 19, 0.06);
+      display: flex;
+      flex-direction: column;
+      height: 76px;
+      transition: height 300ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
+    }
+
+    .curtain-overlay.drawer-open .fulltext-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(100% - 28px);
+      background: var(--bg);
+      box-shadow: 0 -12px 36px rgba(24, 23, 19, 0.14);
+    }
+
+    .drawer-handle-bar {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 20px 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .curtain-overlay.drawer-open .drawer-handle-bar {
+      min-height: 72px;
+      padding: 10px 20px 12px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    }
+
+    .drawer-pill {
+      width: 36px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--rule-strong);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .drawer-bar-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-bar-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .drawer-bar-title {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .drawer-bar-sub {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-chevron-pill {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .drawer-body {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .curtain-overlay.drawer-open .drawer-body {
+      display: flex;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 20px 24px;
+      scrollbar-width: none;
+    }
+
+    .drawer-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .drawer-mini-footer {
+      flex-shrink: 0;
+      height: 58px;
+      padding: 0 16px;
+      border-top: 1px solid var(--rule);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-mini-transport {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .drawer-mini-status {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    /* Home Indicator: 34px */
+    .home-indicator-bar {
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      z-index: 40;
+      transition: background 200ms ease;
+    }
+
+    .home-indicator-bar.on-paper {
+      background: var(--bg);
+    }
+
+    .home-indicator-pill {
+      width: 134px;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      opacity: 0.85;
+    }
+
+    /* Pros & Tradeoffs below frames */
+    .notes-section {
+      width: 100%;
+      max-width: 828px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .notes-heading {
+      margin: 0 0 12px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      line-height: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-list li {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-muted);
+    }
+
+    .notes-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-header">
+      <h1 class="board-title">C · c-cortina-dobravel</h1>
+      <p class="board-thesis">Cobre o leitor com uma cortina de escuta onde um toque espia a frase atual, enquanto o texto completo fica acessível numa gaveta dobrável na base.</p>
+      <p class="board-hint">Protótipo interativo: clique nos controles dentro de cada aparelho para alternar o modo escuta na barra superior, espiar/traduzir a frase atual, abrir a gaveta de texto completo e navegar pelas frases de §3.</p>
+    </header>
+
+    <section class="frames-row" aria-label="Comparação de estados da proposta C">
+      <!-- Frame 1: Cortina fechada -->
+      <div class="frame-column">
+        <div class="frame-caption">
+          <span class="frame-caption-title">1. Cortina de escuta (texto oculto)</span>
+          <span class="frame-caption-state" data-frame-status="f1">Espiada fechada · Gaveta recolhida</span>
+        </div>
+        <div class="phone" data-phone="f1"></div>
+      </div>
+
+      <!-- Frame 2: Espiando frase / Gaveta aberta -->
+      <div class="frame-column">
+        <div class="frame-caption">
+          <span class="frame-caption-title">2. Espiando frase / Gaveta aberta</span>
+          <span class="frame-caption-state" data-frame-status="f2">Frase revelada · Toque na gaveta</span>
+        </div>
+        <div class="phone" data-phone="f2"></div>
+      </div>
+    </section>
+
+    <section class="notes-section" aria-label="Prós e trocas">
+      <h2 class="notes-heading">Prós e trocas</h2>
+      <ul class="notes-list">
+        <li><strong>Acesso em duas velocidades:</strong> um toque espia apenas a frase atual como legenda pontual; puxar a gaveta da base abre o texto completo de §1–§3 sem perder a narração nem sair do modo escuta.</li>
+        <li><strong>Coerência com a Postilla:</strong> usa a gramática de folha dobrável (<code>28px</code>) já presente no app, mantendo uma única linha de progresso de <code>2px</code> e preservando o transporte limpo sem cronômetro numérico.</li>
+        <li><strong>Troca de foco visual:</strong> a borda da gaveta ancorada na base oferece um porto seguro para quem receia perder o texto, mas mantém um convite constante à leitura em comparação a uma cortina totalmente opaca.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORY_PARAGRAPHS = [
+        {
+          id: '§1',
+          sentences: [
+            {
+              it: 'Marta arriva in stazione alle sette.',
+              pt: 'Marta chega à estação às sete.',
+              progress: 8
+            },
+            {
+              it: "Il binario è quasi vuoto e l'aria sa di caffè.",
+              pt: 'A plataforma está quase vazia e o ar cheira a café.',
+              progress: 16
+            },
+            {
+              it: 'Compra un biglietto alla macchinetta e si siede vicino al finestrino.',
+              pt: 'Compra um bilhete na máquina e se senta perto da janela.',
+              progress: 24
+            }
+          ]
+        },
+        {
+          id: '§2',
+          sentences: [
+            {
+              it: 'Il treno parte in orario.',
+              pt: 'O trem parte no horário.',
+              progress: 29
+            },
+            {
+              it: 'Fuori, la città si sveglia piano: un ragazzo in bicicletta, una signora con il cane, le serrande dei negozi che si alzano.',
+              pt: 'Lá fora, a cidade acorda devagar: um rapaz de bicicleta, uma senhora com o cachorro, as portas de aço das lojas se abrindo.',
+              progress: 33
+            }
+          ]
+        },
+        {
+          id: '§3',
+          sentences: [
+            {
+              it: "Accanto a lei c'è un uomo anziano che legge il giornale.",
+              pt: 'Ao lado dela há um senhor idoso lendo o jornal.',
+              progress: 35
+            },
+            {
+              it: 'A un certo punto la guarda e chiede: «Va anche lei a Bologna?»',
+              pt: 'Em certo momento, ele olha para ela e pergunta: «A senhora também vai para Bolonha?»',
+              progress: 38
+            },
+            {
+              it: 'Marta sorride e risponde di sì.',
+              pt: 'Marta sorri e responde que sim.',
+              progress: 42
+            },
+            {
+              it: 'Va a trovare sua nonna, che non vede da due anni.',
+              pt: 'Vai visitar a avó, que não vê há dois anos.',
+              progress: 46
+            }
+          ]
+        }
+      ];
+
+      const FLAT_SENTENCES = [];
+      STORY_PARAGRAPHS.forEach((p, pIdx) => {
+        p.sentences.forEach((s, sIdx) => {
+          FLAT_SENTENCES.push({
+            globalIndex: FLAT_SENTENCES.length,
+            pIdx,
+            pNumber: pIdx + 1,
+            pTag: p.id,
+            sIdx,
+            sNumber: sIdx + 1,
+            pTotal: p.sentences.length,
+            it: s.it,
+            pt: s.pt,
+            progress: s.progress
+          });
+        });
+      });
+
+      const INITIAL_SENTENCE_INDEX = 6; // §3, frase 2 de 4
+      const SAVED_WORDS = ['binario', 'biglietto', 'serrande'];
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatSavedWords(text) {
+        let html = escapeHtml(text);
+        SAVED_WORDS.forEach((word) => {
+          const re = new RegExp('\\b(' + word + ')\\b', 'g');
+          html = html.replace(re, '<span class="saved-word">$1</span>');
+        });
+        return html;
+      }
+
+      const ICONS = {
+        back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+        headphones: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+        more: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+        prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>',
+        play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+        pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+        replay: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+        eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+        eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+        translate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>',
+        chevronUp: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+        chevronDown: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+        chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+        signal: '<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="7"/><line x1="6" y1="9" x2="6" y2="5"/><line x1="10" y1="9" x2="10" y2="3"/><line x1="14" y1="9" x2="14" y2="1"/></svg>',
+        wifi: '<svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 4.5a11 11 0 0 1 14 0"/><path d="M4 7.5a6.5 6.5 0 0 1 8 0"/><circle cx="8" cy="10.5" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        battery: '<svg width="23" height="11" viewBox="0 0 25 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="20" height="10" rx="2.5"/><rect x="3" y="3" width="14" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M23 4v4" stroke-linecap="round"/></svg>'
+      };
+
+      function buildStoryParagraphsHtml(scope) {
+        let cursor = 0;
+        return STORY_PARAGRAPHS.map((p) => {
+          const sentencesHtml = p.sentences
+            .map((s) => {
+              const idx = cursor++;
+              return `<span class="sentence-span" data-sentence-idx="${idx}" data-scope="${scope}">${formatSavedWords(s.it)}</span>`;
+            })
+            .join(' ');
+          const ptSummary = p.sentences.map((s) => escapeHtml(s.pt)).join(' ');
+          return `
+            <div class="paragraph-block">
+              <span class="paragraph-tag">${p.id}</span>
+              <p class="story-prose">${sentencesHtml}</p>
+              <p class="inline-pt">${ptSummary}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function createPhoneInstance(el, config) {
+        const state = {
+          curtainOpen: true,
+          peekOpen: config.peekOpen,
+          showPeekPt: false,
+          drawerOpen: config.drawerOpen,
+          readerShowPt: false,
+          isPlaying: false,
+          sentenceIdx: INITIAL_SENTENCE_INDEX,
+          timerId: null
+        };
+
+        el.innerHTML = `
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">${ICONS.signal}${ICONS.wifi}${ICONS.battery}</div>
+          </div>
+
+          <header class="app-bar">
+            <div class="app-bar-left">
+              <button class="icon-btn" type="button" data-action="back" aria-label="Voltar">${ICONS.back}</button>
+              <span class="app-bar-title">Il treno per Bologna</span>
+            </div>
+            <div class="app-bar-actions">
+              <button class="icon-btn" type="button" aria-label="Tipografia"><span class="aa-glyph">Aa</span></button>
+              <button class="listen-toggle-btn" type="button" data-action="toggle-curtain" aria-pressed="true">
+                ${ICONS.headphones}
+                <span data-el="listen-btn-text">Escuta</span>
+              </button>
+              <button class="icon-btn" type="button" aria-label="Mais opções">${ICONS.more}</button>
+            </div>
+          </header>
+
+          <div class="phone-stage">
+            <!-- Reader screen underneath -->
+            <section class="reader-view" data-el="reader-view" aria-label="Leitor completo">
+              <div class="reader-scroll" data-el="reader-scroll">
+                <div class="story-meta-row">
+                  <span class="chip-a2">A2</span>
+                  <span>Viagem · 2 min · narração de 4:12</span>
+                </div>
+                <h2 class="story-title-display">Il treno per Bologna</h2>
+                ${buildStoryParagraphsHtml('reader')}
+              </div>
+              <div class="reader-dock" data-el="reader-dock">
+                <div class="progress-hairline-track">
+                  <div class="progress-hairline-fill" data-el="reader-progress"></div>
+                </div>
+                <div class="dock-controls">
+                  <div class="dock-transport">
+                    <button class="icon-btn" type="button" data-action="prev-sentence" aria-label="Frase anterior">${ICONS.prev}</button>
+                    <button class="play-disc-sm" type="button" data-action="toggle-play" aria-label="Reproduzir ou pausar">${ICONS.play}</button>
+                    <button class="icon-btn" type="button" data-action="replay-sentence" aria-label="Ouvir de novo">${ICONS.replay}</button>
+                  </div>
+                  <span class="dock-progress-label" data-el="reader-percent">38% lido</span>
+                  <button class="dock-translate-btn" type="button" data-action="toggle-reader-pt">Mostrar tradução</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Listening Curtain -->
+            <section class="curtain-overlay" data-el="curtain" aria-label="Cortina de escuta">
+              <div class="curtain-stage">
+                <div class="curtain-identity">
+                  <div class="story-meta-row">
+                    <span class="chip-a2">A2</span>
+                    <span>Viagem · 2 min · narração de 4:12</span>
+                  </div>
+                  <h2 class="curtain-title">Il treno per Bologna</h2>
+                  <div class="curtain-position-row">
+                    <span class="curtain-position-text" data-el="curtain-pos">Parágrafo 3 · frase 2 de 4</span>
+                    <button class="curtain-step-link" type="button" data-action="next-sentence" aria-label="Próxima frase em §3">
+                      <span>Próxima frase</span>
+                      ${ICONS.chevronRight}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="curtain-progress-block">
+                  <div class="curtain-progress-track">
+                    <div class="curtain-progress-fill" data-el="curtain-progress"></div>
+                  </div>
+                  <div class="curtain-progress-meta">
+                    <span data-el="curtain-percent">38% lido</span>
+                    <span data-el="curtain-play-state">Narração em pausa</span>
+                  </div>
+                </div>
+
+                <div class="curtain-transport">
+                  <div class="transport-action">
+                    <button class="transport-btn" type="button" data-action="prev-sentence" aria-label="Frase anterior">${ICONS.prev}</button>
+                    <span class="transport-label">Frase anterior</span>
+                  </div>
+                  <div class="transport-action">
+                    <button class="play-disc-lg" type="button" data-action="toggle-play" aria-label="Reproduzir ou pausar">${ICONS.play}</button>
+                    <span class="transport-label" data-el="play-label">Ouvir</span>
+                  </div>
+                  <div class="transport-action">
+                    <button class="transport-btn" type="button" data-action="replay-sentence" aria-label="Ouvir de novo">${ICONS.replay}</button>
+                    <span class="transport-label">Ouvir de novo</span>
+                  </div>
+                </div>
+
+                <div class="peek-zone" data-el="peek-zone">
+                  <button class="peek-trigger-btn" type="button" data-action="open-peek">
+                    ${ICONS.eye}
+                    <span>Espiar frase</span>
+                  </button>
+
+                  <div class="peek-card" data-el="peek-card">
+                    <div class="peek-card-header">
+                      <span class="peek-card-label" data-el="peek-label">Frase atual · §3</span>
+                      <button class="peek-hide-btn" type="button" data-action="close-peek">
+                        ${ICONS.eyeOff}
+                        <span>Ocultar frase</span>
+                      </button>
+                    </div>
+                    <p class="peek-sentence-it" data-el="peek-it"></p>
+                    <p class="peek-translation" data-el="peek-pt"></p>
+                    <div class="peek-card-footer">
+                      <button class="peek-pt-toggle" type="button" data-action="toggle-peek-pt">
+                        ${ICONS.translate}
+                        <span data-el="peek-pt-label">Ver tradução</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="drawer-scrim" data-action="close-drawer"></div>
+
+              <div class="fulltext-drawer" data-el="drawer">
+                <button class="drawer-handle-bar" type="button" data-action="toggle-drawer" aria-expanded="false">
+                  <span class="drawer-pill" aria-hidden="true"></span>
+                  <div class="drawer-bar-row">
+                    <div class="drawer-bar-copy">
+                      <span class="drawer-bar-title">Texto completo</span>
+                      <span class="drawer-bar-sub" data-el="drawer-sub">38% lido · toque para abrir</span>
+                    </div>
+                    <span class="drawer-chevron-pill" data-el="drawer-pill-btn">
+                      <span data-el="drawer-pill-text">Abrir</span>
+                      <span data-el="drawer-pill-icon">${ICONS.chevronUp}</span>
+                    </span>
+                  </div>
+                </button>
+
+                <div class="drawer-body">
+                  <div class="drawer-scroll" data-el="drawer-scroll">
+                    <div class="story-meta-row">
+                      <span class="chip-a2">A2</span>
+                      <span>Il treno per Bologna · §1–§3</span>
+                    </div>
+                    ${buildStoryParagraphsHtml('drawer')}
+                  </div>
+                  <div class="drawer-mini-footer">
+                    <div class="drawer-mini-transport">
+                      <button class="icon-btn" type="button" data-action="prev-sentence" aria-label="Frase anterior">${ICONS.prev}</button>
+                      <button class="play-disc-sm" type="button" data-action="toggle-play" aria-label="Reproduzir ou pausar">${ICONS.play}</button>
+                      <button class="icon-btn" type="button" data-action="replay-sentence" aria-label="Ouvir de novo">${ICONS.replay}</button>
+                    </div>
+                    <span class="drawer-mini-status" data-el="drawer-mini-pos">Parágrafo 3 · frase 2 de 4</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="home-indicator-bar" data-el="home-bar">
+            <span class="home-indicator-pill"></span>
+          </div>
+        `;
+
+        const q = (sel) => el.querySelector(sel);
+        const qAll = (sel) => Array.from(el.querySelectorAll(sel));
+
+        function stopTimer() {
+          if (state.timerId) {
+            clearInterval(state.timerId);
+            state.timerId = null;
+          }
+        }
+
+        function startTimer() {
+          stopTimer();
+          state.timerId = setInterval(() => {
+            stepInParagraph3(1, true);
+          }, 3200);
+        }
+
+        function stepInParagraph3(delta, wrapForward) {
+          const minP3 = 5; // §3 F1
+          const maxP3 = 8; // §3 F4
+          if (state.sentenceIdx < minP3) {
+            state.sentenceIdx = Math.max(0, Math.min(FLAT_SENTENCES.length - 1, state.sentenceIdx + delta));
+          } else {
+            let next = state.sentenceIdx + delta;
+            if (delta > 0 && next > maxP3) {
+              next = wrapForward ? minP3 : maxP3;
+            }
+            if (delta < 0 && next < minP3) {
+              next = minP3;
+            }
+            state.sentenceIdx = next;
+          }
+          render();
+        }
+
+        function scrollActiveSentenceIntoView(container) {
+          if (!container) return;
+          const active = container.querySelector('.sentence-span.is-active');
+          if (!active) return;
+          const cRect = container.getBoundingClientRect();
+          const aRect = active.getBoundingClientRect();
+          if (aRect.top < cRect.top + 24 || aRect.bottom > cRect.bottom - 24) {
+            active.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }
+
+        function render() {
+          const current = FLAT_SENTENCES[state.sentenceIdx];
+          const posLabel = `Parágrafo ${current.pNumber} · frase ${current.sNumber} de ${current.pTotal}`;
+          const pctLabel = `${current.progress}% lido`;
+
+          // Curtain visibility & App bar toggle
+          const curtain = q('[data-el="curtain"]');
+          const listenBtn = q('[data-action="toggle-curtain"]');
+          const listenBtnText = q('[data-el="listen-btn-text"]');
+          curtain.classList.toggle('is-hidden', !state.curtainOpen);
+          listenBtn.setAttribute('aria-pressed', String(state.curtainOpen));
+          listenBtnText.textContent = state.curtainOpen ? 'Escuta' : 'Ouvir';
+
+          // Keep max 1 yellow element on screen: hide reader dock progress bar when curtain is active
+          const readerDock = q('[data-el="reader-dock"]');
+          const readerProgress = q('[data-el="reader-progress"]');
+          const curtainProgress = q('[data-el="curtain-progress"]');
+          readerDock.style.visibility = state.curtainOpen ? 'hidden' : 'visible';
+          readerProgress.style.width = state.curtainOpen ? '0%' : `${current.progress}%`;
+          curtainProgress.style.width = state.drawerOpen || !state.curtainOpen ? '0%' : `${current.progress}%`;
+
+          // Labels
+          q('[data-el="curtain-pos"]').textContent = posLabel;
+          q('[data-el="curtain-percent"]').textContent = pctLabel;
+          q('[data-el="reader-percent"]').textContent = pctLabel;
+          q('[data-el="drawer-mini-pos"]').textContent = posLabel;
+          q('[data-el="curtain-play-state"]').textContent = state.isPlaying ? 'Reproduzindo narração' : 'Narração em pausa';
+          q('[data-el="play-label"]').textContent = state.isPlaying ? 'Pausar' : 'Ouvir';
+
+          // Play/Pause icons across curtain, reader dock, and drawer footer
+          qAll('[data-action="toggle-play"]').forEach((btn) => {
+            btn.innerHTML = state.isPlaying ? ICONS.pause : ICONS.play;
+          });
+
+          // Prev button boundary inside §3 (or §1 start if navigated earlier via drawer)
+          const atStart = state.sentenceIdx === 5 || state.sentenceIdx === 0;
+          qAll('[data-action="prev-sentence"]').forEach((btn) => {
+            btn.disabled = atStart;
+          });
+
+          const nextBtn = q('[data-action="next-sentence"]');
+          nextBtn.style.opacity = state.sentenceIdx >= 8 ? '0.35' : '1';
+          nextBtn.disabled = state.sentenceIdx >= 8;
+
+          // Peek zone
+          const peekZone = q('[data-el="peek-zone"]');
+          const peekCard = q('[data-el="peek-card"]');
+          peekZone.classList.toggle('is-open', state.peekOpen);
+          peekCard.classList.toggle('show-pt', state.showPeekPt);
+          q('[data-el="peek-label"]').textContent = `Frase atual · ${current.pTag}`;
+          q('[data-el="peek-it"]').innerHTML = formatSavedWords(current.it);
+          q('[data-el="peek-pt"]').textContent = current.pt;
+          q('[data-el="peek-pt-label"]').textContent = state.showPeekPt ? 'Ocultar tradução' : 'Ver tradução';
+
+          // Reader translations toggle
+          const readerView = q('[data-el="reader-view"]');
+          readerView.classList.toggle('show-translations', state.readerShowPt);
+          q('[data-action="toggle-reader-pt"]').textContent = state.readerShowPt ? 'Ocultar tradução' : 'Mostrar tradução';
+
+          // Drawer state
+          curtain.classList.toggle('drawer-open', state.drawerOpen);
+          const handleBar = q('[data-action="toggle-drawer"]');
+          handleBar.setAttribute('aria-expanded', String(state.drawerOpen));
+          q('[data-el="drawer-sub"]').textContent = state.drawerOpen
+            ? `${posLabel} · toque para recolher`
+            : `${pctLabel} · toque para abrir`;
+          q('[data-el="drawer-pill-text"]').textContent = state.drawerOpen ? 'Recolher' : 'Abrir';
+          q('[data-el="drawer-pill-icon"]').innerHTML = state.drawerOpen ? ICONS.chevronDown : ICONS.chevronUp;
+
+          // Home indicator bar tone
+          const homeBar = q('[data-el="home-bar"]');
+          homeBar.classList.toggle('on-paper', !state.curtainOpen && false);
+
+          // Highlight active sentence in both reader and drawer
+          qAll('.sentence-span').forEach((span) => {
+            const idx = Number(span.getAttribute('data-sentence-idx'));
+            span.classList.toggle('is-active', idx === state.sentenceIdx);
+          });
+
+          // Update caption status pill above frame
+          const statusEl = document.querySelector(`[data-frame-status="${config.id}"]`);
+          if (statusEl) {
+            if (!state.curtainOpen) {
+              statusEl.textContent = 'Modo leitor completo (cortina recolhida)';
+            } else if (state.drawerOpen) {
+              statusEl.textContent = 'Gaveta de texto completo aberta';
+            } else if (state.peekOpen) {
+              statusEl.textContent = state.showPeekPt ? 'Espiando frase + tradução PT' : 'Frase atual revelada';
+            } else {
+              statusEl.textContent = 'Espiada fechada · Gaveta recolhida';
+            }
+          }
+        }
+
+        el.addEventListener('click', (e) => {
+          const sentenceTarget = e.target.closest('.sentence-span');
+          if (sentenceTarget) {
+            state.sentenceIdx = Number(sentenceTarget.getAttribute('data-sentence-idx'));
+            render();
+            return;
+          }
+
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.getAttribute('data-action');
+
+          switch (action) {
+            case 'toggle-curtain':
+            case 'back':
+              if (action === 'back' && !state.curtainOpen) return;
+              state.curtainOpen = !state.curtainOpen;
+              render();
+              if (!state.curtainOpen) {
+                requestAnimationFrame(() => scrollActiveSentenceIntoView(q('[data-el="reader-scroll"]')));
+              }
+              break;
+            case 'open-peek':
+              state.peekOpen = true;
+              render();
+              break;
+            case 'close-peek':
+              state.peekOpen = false;
+              render();
+              break;
+            case 'toggle-peek-pt':
+              state.showPeekPt = !state.showPeekPt;
+              render();
+              break;
+            case 'toggle-drawer':
+              state.drawerOpen = !state.drawerOpen;
+              render();
+              if (state.drawerOpen) {
+                setTimeout(() => scrollActiveSentenceIntoView(q('[data-el="drawer-scroll"]')), 180);
+              }
+              break;
+            case 'close-drawer':
+              state.drawerOpen = false;
+              render();
+              break;
+            case 'toggle-reader-pt':
+              state.readerShowPt = !state.readerShowPt;
+              render();
+              break;
+            case 'prev-sentence':
+              stepInParagraph3(-1, false);
+              if (state.drawerOpen) scrollActiveSentenceIntoView(q('[data-el="drawer-scroll"]'));
+              if (!state.curtainOpen) scrollActiveSentenceIntoView(q('[data-el="reader-scroll"]'));
+              break;
+            case 'next-sentence':
+              stepInParagraph3(1, false);
+              if (state.drawerOpen) scrollActiveSentenceIntoView(q('[data-el="drawer-scroll"]'));
+              if (!state.curtainOpen) scrollActiveSentenceIntoView(q('[data-el="reader-scroll"]'));
+              break;
+            case 'replay-sentence': {
+              const fill = q('[data-el="curtain-progress"]');
+              fill.classList.remove('is-pulsing');
+              void fill.offsetWidth;
+              fill.classList.add('is-pulsing');
+              break;
+            }
+            case 'toggle-play':
+              state.isPlaying = !state.isPlaying;
+              if (state.isPlaying) {
+                startTimer();
+              } else {
+                stopTimer();
+              }
+              render();
+              break;
+          }
+        });
+
+        render();
+      }
+
+      createPhoneInstance(document.querySelector('[data-phone="f1"]'), {
+        id: 'f1',
+        peekOpen: false,
+        drawerOpen: false
+      });
+
+      createPhoneInstance(document.querySelector('[data-phone="f2"]'), {
+        id: 'f2',
+        peekOpen: true,
+        drawerOpen: false
+      });
+    })();
+  </script>
+</body>
+</html>

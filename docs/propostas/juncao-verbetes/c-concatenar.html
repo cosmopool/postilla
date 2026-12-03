@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Concatenar</title>
+<style>
+  :root{--bg:#FDFDFC;--surface:#F6F6F3;--surface2:#EDECE8;--ink:#181713;--muted:#5C5B55;--faint:#878681;--rule:#DDDCD8;--rule2:#C8C7C2;--accent:#F2C200}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E9E8E4;color:#181713;font-family:"Literata",Georgia,serif;padding:40px 20px 56px}
+  .head{max-width:860px;margin:0 auto 32px}
+  .head h1{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:32px;letter-spacing:-0.02em}
+  .head p{margin-top:8px;font-size:17px;line-height:26px;color:#3b3a35}
+  .frames{display:flex;flex-wrap:wrap;gap:40px;justify-content:center}
+  .cap{font-size:14px;line-height:20px;color:#5C5B55;margin-bottom:10px;text-align:center}
+  .phone{position:relative;width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 0 0 8px #181713,0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .status{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 34px;font-family:-apple-system,"Helvetica Neue",sans-serif;font-size:16px;font-weight:600}
+  .status .r{font-size:13px;letter-spacing:2px}
+  .scroll{flex:1;overflow-y:auto;padding:0 20px 120px}
+  .bar{height:56px;display:flex;align-items:center;justify-content:space-between;margin:0 -4px}
+  .bar .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+  .bar .right{display:flex;align-items:center}
+  .hw{font-family:"Newsreader",Georgia,serif;font-size:44px;line-height:48px;font-weight:500;letter-spacing:-0.02em;margin-top:4px}
+  .ipa{margin-top:8px;font-size:14px;line-height:20px;color:var(--muted)}
+  .ipa .i{font-family:"Noto Serif",Georgia,serif;font-size:17px}
+  .ipa .bar2{color:var(--rule2)}
+  .cls{margin-top:6px;font-size:14px;line-height:20px;font-style:italic;color:var(--muted)}
+  .pill{display:inline-block;margin-top:24px;background:var(--surface);border-radius:999px;font-size:14px;line-height:20px;color:var(--ink);padding:8px 14px}
+  .sec{margin-top:24px;border-top:1px solid var(--rule);padding-top:20px}
+  .sec.first{border-top:0;padding-top:0}
+  .lab{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between}
+  .lab.solo{margin-bottom:0}
+  .sense{display:flex;gap:8px;margin-bottom:20px}
+  .sense:last-child{margin-bottom:0}
+  .n{width:24px;flex:none;font-family:"Newsreader",Georgia,serif;font-size:18px;line-height:26px;font-weight:500;color:var(--muted)}
+  .def{font-size:17px;line-height:26px;color:var(--ink)}
+  .lp{display:inline-block;border:1px solid var(--rule2);border-radius:999px;padding:0 8px;font-style:italic;font-size:12px;line-height:18px;color:var(--muted);margin-right:4px;vertical-align:1px}
+  .ex{font-style:italic;font-size:16px;line-height:24px;color:var(--muted);margin-top:2px}
+  .ety{font-size:17px;line-height:26px;color:var(--ink)}
+  .dock{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:12px 20px 30px}
+  .btn{height:52px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center}
+  .home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink)}
+  .notes{max-width:860px;margin:36px auto 0}
+  .notes h2{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5C5B55;margin-bottom:10px}
+  .notes ul{padding-left:20px}
+  .notes li{font-size:16px;line-height:24px;margin-bottom:8px;color:#2b2a26}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>C · Concatenar</h1>
+  <p>Só juntar: um verbete com todos os sentidos numa lista única, sem etiquetas; a linha da classe vem da seção maior.</p>
+</div>
+
+<div class="frames">
+  <!-- essere -->
+  <div>
+    <div class="cap">Aberto a partir de “è”</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="r">●●● ▮</span></div>
+      <div class="scroll">
+        <div class="bar">
+          <div class="ic"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#181713" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 3 11l8 9"/></svg></div>
+          <div class="right">
+            <div class="ic"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="#181713" stroke-width="1.8" stroke-linejoin="round"><path d="M4 2h12v18l-6-4.5L4 20z"/></svg></div>
+            <div class="ic" style="font-size:24px">⋯</div>
+          </div>
+        </div>
+        <div class="hw">essere</div>
+        <div class="ipa"><span class="i">/ˈɛs.se.re/</span>  <span class="bar2">|</span>  ès  <span class="bar2">|</span>  se  <span class="bar2">|</span>  re</div>
+        <div class="cls">verbo intransitivo</div>
+        <div class="pill">Mostrar tradução</div>
+
+        <div class="sec first" style="margin-top:24px">
+          <div class="lab">Significados</div>
+          <div class="sense"><div class="n">1</div><div><div class="def">serve per dire che qualcosa o qualcuno ha qualche caratteristica, indicata con un aggettivo</div><div class="ex">Quel cane è pericoloso.</div></div></div>
+          <div class="sense"><div class="n">2</div><div><div class="def">serve per dire la parità tra varie cose</div><div class="ex">Il nome è Bond, James Bond.</div></div></div>
+          <div class="sense"><div class="n">3</div><div><div class="def">ha funzione di copula nel predicato nominale</div><div class="ex">Quel quadro è bruttissimo!</div></div></div>
+          <div class="sense"><div class="n">4</div><div><div class="def">indica esistenza</div><div class="ex">Penso dunque sono.</div></div></div>
+          <div class="sense"><div class="n">5</div><div><div class="def">usato impersonalmente, descrive un certo periodo di tempo</div><div class="ex">Ehi, sono anni che non ci vediamo!</div></div></div>
+          <div class="sense"><div class="n">6</div><div><div class="def">usato impersonalmente, descrive fenomeni atmosferici</div><div class="ex">Speriamo che oggi sia bello.</div></div></div>
+          <div class="sense"><div class="n">7</div><div><div class="def">arrivare</div><div class="ex">Sono subito da lei.</div></div></div>
+          <div class="sense"><div class="n">8</div><div><div class="def">serve per la coniugazione dei tempi composti di molti verbi intransitivi</div><div class="ex">io sono arrivato, tu eri giunto</div></div></div>
+          <div class="sense"><div class="n">9</div><div><div class="def">serve per la coniugazione della forma passiva dei verbi transitivi</div><div class="ex">il quadro è appeso, il libro sarà letto</div></div></div>
+          <div class="sense"><div class="n">10</div><div><div class="def">serve per la coniugazione dei tempi composti nei verbi riflessivi</div><div class="ex">mi sono pentito</div></div></div>
+        </div>
+
+        <div class="sec">
+          <div class="lab">Etimologia</div>
+          <div class="ety">dal latino esse, attraverso il volgare essere; si segnala la somiglianza col greco εἰμί (eimi)</div>
+        </div>
+
+        <div class="sec">
+          <div class="lab solo"><span>Conjugação</span><span style="font-size:16px;line-height:14px">›</span></div>
+        </div>
+      </div>
+      <div class="dock"><div class="btn">Voltar à história</div></div>
+      <div class="home"></div>
+    </div>
+  </div>
+
+  <!-- riso -->
+  <div>
+    <div class="cap">Aberto a partir de “risa”</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="r">●●● ▮</span></div>
+      <div class="scroll">
+        <div class="bar">
+          <div class="ic"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#181713" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 3 11l8 9"/></svg></div>
+          <div class="right">
+            <div class="ic"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="#181713" stroke-width="1.8" stroke-linejoin="round"><path d="M4 2h12v18l-6-4.5L4 20z"/></svg></div>
+            <div class="ic" style="font-size:24px">⋯</div>
+          </div>
+        </div>
+        <div class="hw">riso</div>
+        <div class="ipa"><span class="i">/ˈriso/</span>  <span class="bar2">|</span>  rì  <span class="bar2">|</span>  so</div>
+        <div class="cls">sostantivo maschile invariabile</div>
+        <div class="pill">Mostrar tradução</div>
+
+        <div class="sec first" style="margin-top:24px">
+          <div class="lab">Significados</div>
+          <div class="sense"><div class="n">1</div><div><div class="def"><span class="lp">bot.</span>cariosside di una pianta dallo stesso nome, costituita da chicchi bianchi, duri e ricchi di amido</div><div class="ex">riso basmati</div></div></div>
+          <div class="sense"><div class="n">2</div><div><div class="def">farina di riso</div></div></div>
+          <div class="sense"><div class="n">3</div><div><div class="def">carta di riso: carta esile che si ottiene dall'interno della pianta di riso</div></div></div>
+          <div class="sense"><div class="n">4</div><div><div class="def"><span class="lp">bot.</span>pianta annua della famiglia delle graminacee</div></div></div>
+          <div class="sense"><div class="n">5</div><div><div class="def">stato d'animo che esprime euforia e che si manifesta con un'alterazione del ritmo respiratorio</div></div></div>
+        </div>
+
+        <div class="sec">
+          <div class="lab">Etimologia</div>
+          <div class="ety">(botanica) dal latino orȳza(m), che deriva dal greco óriyza</div>
+        </div>
+
+        <div class="sec">
+          <div class="lab solo"><span>Flexão</span><span style="font-size:16px;line-height:14px">›</span></div>
+        </div>
+      </div>
+      <div class="dock"><div class="btn">Voltar à história</div></div>
+      <div class="home"></div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>O que esta direção troca</h2>
+  <ul>
+    <li>É a menor mudança possível: só a build junta as linhas; nada muda no app nem no contrato de dados.</li>
+    <li>Nada avisa o aprendiz de que os sentidos 8–10 de essere são o uso auxiliar, nem de que o sentido 5 de riso é outra palavra (“riso” = risada).</li>
+    <li>O cabeçalho diz “invariabile”, mas “risa” é o plural do sentido 5; o plural some do cabeçalho e quem abriu por “risa” não vê a forma que tocou.</li>
+    <li>A tela fica idêntica à de hoje, só mais longa.</li>
+  </ul>
+</div>
+</body>
+</html>

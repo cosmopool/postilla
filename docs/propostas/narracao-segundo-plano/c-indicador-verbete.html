@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C · c-indicador-verbete — Narração em segundo plano no Verbete</title>
+  <style>
+    :root {
+      /* Tokens existentes do Design System Postilla */
+      --color-bg: #FDFDFC;
+      --color-surface: #F6F6F3;
+      --color-surface-2: #EDECE8;
+      --color-ink: #181713;
+      --color-ink-muted: #5C5B55;
+      --color-ink-faint: #878681;
+      --color-rule: #DDDCD8;
+      --color-rule-strong: #C8C7C2;
+      --color-on-ink: #FDFDFC;
+      --color-accent: #F2C200;
+      --color-accent-soft: #FFEB99;
+      --color-word-selected-line: #C99A00;
+      --color-sentence-bg: #DDDCD8;
+      --color-level-a1-bg: #DEF7EC;
+      --color-level-a1-ink: #0E3629;
+
+      /* Proposta de novos tokens no Design System (components-shared.md) */
+      --color-audio-strip-bg: var(--color-surface);
+      --color-audio-strip-border: var(--color-rule);
+      --color-audio-strip-progress: var(--color-accent);
+
+      /* Tipografia */
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --font-text: 'Literata', 'Iowan Old Style', Charter, Georgia, serif;
+      --font-phonetic: 'Noto Serif', Georgia, serif;
+      --font-os: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, system-ui, sans-serif;
+
+      /* Canvas da prancha de proposta */
+      --canvas-bg: #F0EFEA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--canvas-bg);
+      color: var(--color-ink);
+      font-family: var(--font-os);
+      -webkit-font-smoothing: antialiased;
+      padding: 40px 24px 56px;
+      line-height: 1.5;
+    }
+
+    .board {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .board-header {
+      max-width: 820px;
+      margin: 0 auto 36px;
+      text-align: center;
+    }
+
+    .direction-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .board-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+      margin-bottom: 10px;
+    }
+
+    .board-thesis {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--color-ink-muted);
+    }
+
+    .frames-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .frame-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 390px;
+    }
+
+    .frame-caption {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .frame-caption-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .frame-caption-hint {
+      font-size: 11px;
+      color: var(--color-ink-faint);
+    }
+
+    /* Moldura do telefone 390x844 */
+    .phone {
+      width: 390px;
+      height: 844px;
+      border-radius: 46px;
+      background: var(--color-bg);
+      border: 8px solid #1C1B18;
+      box-shadow:
+        0 24px 48px rgba(24, 23, 19, 0.14),
+        0 4px 12px rgba(24, 23, 19, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 30px;
+      background: #10100E;
+      border-radius: 999px;
+      z-index: 30;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 52px;
+      padding: 14px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .status-bar.dark {
+      color: #FDFDFC;
+    }
+
+    .status-bar.light {
+      color: var(--color-ink);
+      background: var(--color-bg);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Home indicator */
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      z-index: 30;
+    }
+
+    .home-indicator.light {
+      background: rgba(24, 23, 19, 0.25);
+    }
+
+    .home-indicator.dark {
+      background: rgba(253, 253, 252, 0.45);
+    }
+
+    /* ============================================================
+       TELA 1: VERBETE ABERTO -> TELA BLOQUEADA (SESSÃO MANTIDA)
+       ============================================================ */
+    .phone-lock {
+      background: #1C1B18;
+      color: #FDFDFC;
+    }
+
+    /* Fundo sutil sugerindo o Verbete aberto atrás da tela bloqueada */
+    .lock-underlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(92, 91, 85, 0.36), transparent 62%),
+        linear-gradient(180deg, #1E1D19 0%, #151411 100%);
+      z-index: 1;
+    }
+
+    .lock-verbete-ghost {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 54px;
+      top: 520px;
+      background: rgba(253, 253, 252, 0.06);
+      border: 1px solid rgba(253, 253, 252, 0.1);
+      border-radius: 22px;
+      padding: 16px 18px;
+      z-index: 2;
+      backdrop-filter: blur(8px);
+    }
+
+    .ghost-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(253, 253, 252, 0.56);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ghost-pill {
+      font-size: 10px;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(253, 253, 252, 0.1);
+      color: rgba(253, 253, 252, 0.78);
+    }
+
+    .ghost-word {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: rgba(253, 253, 252, 0.84);
+      margin-bottom: 2px;
+    }
+
+    .ghost-def {
+      font-family: var(--font-text);
+      font-size: 13px;
+      color: rgba(253, 253, 252, 0.56);
+      line-height: 1.45;
+    }
+
+    .lock-content {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 20px 28px;
+    }
+
+    .lock-clock {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    .lock-date {
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(253, 253, 252, 0.78);
+      margin-bottom: 2px;
+    }
+
+    .lock-time {
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: #FDFDFC;
+    }
+
+    .lock-session-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(253, 253, 252, 0.08);
+      border: 1px solid rgba(253, 253, 252, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(253, 253, 252, 0.82);
+    }
+
+    .lock-session-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(253, 253, 252, 0.65);
+      flex-shrink: 0;
+    }
+
+    /* Card de mídia iOS na tela bloqueada */
+    .media-card {
+      background: rgba(44, 43, 39, 0.86);
+      border: 1px solid rgba(253, 253, 252, 0.14);
+      border-radius: 24px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .media-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .media-artwork {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(253, 253, 252, 0.14);
+    }
+
+    .media-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .media-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FDFDFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-subtitle {
+      font-size: 13px;
+      color: rgba(253, 253, 252, 0.68);
+      margin-top: 2px;
+    }
+
+    .media-route {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(253, 253, 252, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(253, 253, 252, 0.82);
+      flex-shrink: 0;
+    }
+
+    .scrubber-wrap {
+      margin-bottom: 16px;
+    }
+
+    .scrubber-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(253, 253, 252, 0.22);
+      position: relative;
+      margin-bottom: 7px;
+    }
+
+    .scrubber-fill {
+      width: 41%;
+      height: 100%;
+      border-radius: 999px;
+      background: #FDFDFC;
+      position: relative;
+    }
+
+    .scrubber-knob {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FDFDFC;
+    }
+
+    .scrubber-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(253, 253, 252, 0.62);
+    }
+
+    .media-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .media-btn {
+      background: none;
+      border: none;
+      color: #FDFDFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+
+    .media-btn-play {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(253, 253, 252, 0.14);
+    }
+
+    .lock-bottom-actions {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 12px 10px;
+    }
+
+    .lock-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(253, 253, 252, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(253, 253, 252, 0.86);
+    }
+
+    /* ============================================================
+       TELA 2: DESBLOQUEIO NO VERBETE COM MICRO-BARRA NO RODAPÉ
+       ============================================================ */
+    .app-topbar {
+      height: 48px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-bg);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--color-ink);
+      font-family: var(--font-os);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .topbar-context {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-faint);
+      letter-spacing: 0.02em;
+    }
+
+    .verbete-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 22px 24px;
+      background: var(--color-bg);
+    }
+
+    .verbete-head {
+      margin-bottom: 18px;
+    }
+
+    .verbete-pos-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .verbete-pos {
+      font-family: var(--font-text);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--color-ink-muted);
+    }
+
+    .level-badge {
+      font-family: var(--font-os);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--color-level-a1-bg);
+      color: var(--color-level-a1-ink);
+      letter-spacing: 0.02em;
+    }
+
+    .verbete-word {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+    }
+
+    .pronuncia-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pronuncia-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      color: var(--color-ink);
+      font-family: var(--font-os);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .pronuncia-btn:hover {
+      background: var(--color-surface-2);
+    }
+
+    .pronuncia-btn.is-speaking {
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-on-ink);
+    }
+
+    .ipa-text {
+      font-family: var(--font-phonetic);
+      font-size: 14px;
+      color: var(--color-ink-muted);
+    }
+
+    .tts-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .tts-bars span {
+      width: 2px;
+      height: 5px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 0.15s ease;
+    }
+
+    .pronuncia-btn.is-speaking .tts-bars span:nth-child(1) {
+      animation: ttsPulse 0.65s infinite ease-in-out;
+    }
+    .pronuncia-btn.is-speaking .tts-bars span:nth-child(2) {
+      animation: ttsPulse 0.65s infinite 0.15s ease-in-out;
+    }
+    .pronuncia-btn.is-speaking .tts-bars span:nth-child(3) {
+      animation: ttsPulse 0.65s infinite 0.3s ease-in-out;
+    }
+
+    @keyframes ttsPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .verbete-divider {
+      height: 1px;
+      background: var(--color-rule);
+      margin: 20px 0;
+    }
+
+    .def-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink-faint);
+      margin-bottom: 8px;
+    }
+
+    .verbete-def {
+      font-family: var(--font-text);
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--color-ink);
+      margin-bottom: 14px;
+    }
+
+    .glosa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-os);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--color-ink-muted);
+    }
+
+    .storia-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .storia-quote {
+      font-family: var(--font-text);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--color-ink);
+    }
+
+    .storia-quote strong {
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--color-ink-muted);
+    }
+
+    .storia-source {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--color-ink-faint);
+    }
+
+    /* Novo componente DS: Micro-barra discreta de narração no rodapé do Verbete (~52px + safe area) */
+    .audio-microbar {
+      position: relative;
+      background: var(--color-audio-strip-bg);
+      border-top: 1px solid var(--color-audio-strip-border);
+      padding: 10px 16px 26px;
+      flex-shrink: 0;
+    }
+
+    /* Único elemento amarelo na tela 2: linha de progresso de 2px no topo da micro-barra */
+    .audio-microbar-progress {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      height: 2px;
+      width: 44%;
+      background: var(--color-audio-strip-progress);
+      transition: width 0.3s linear;
+    }
+
+    .audio-microbar-inner {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .microbar-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .eq-indicator {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 12px;
+      flex-shrink: 0;
+      color: var(--color-ink);
+    }
+
+    .eq-indicator span {
+      width: 2.5px;
+      border-radius: 1px;
+      background: currentColor;
+      height: 4px;
+    }
+
+    .eq-indicator.is-playing span:nth-child(1) {
+      animation: eqBar 0.9s infinite ease-in-out;
+    }
+    .eq-indicator.is-playing span:nth-child(2) {
+      animation: eqBar 0.9s infinite 0.25s ease-in-out;
+    }
+    .eq-indicator.is-playing span:nth-child(3) {
+      animation: eqBar 0.9s infinite 0.45s ease-in-out;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .microbar-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .microbar-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .microbar-status {
+      font-size: 11px;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .microbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .microbar-toggle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--color-ink);
+      color: var(--color-on-ink);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .microbar-return {
+      font-family: var(--font-os);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--color-rule-strong);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       TELA 3: RETORNO AO LEITOR (LEI-06)
+       ============================================================ */
+    .reader-topbar {
+      height: 48px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-bg);
+      flex-shrink: 0;
+    }
+
+    .reader-chapter {
+      text-align: center;
+    }
+
+    .reader-chapter-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .reader-chapter-sub {
+      font-size: 11px;
+      color: var(--color-ink-faint);
+    }
+
+    .reader-scroll {
+      flex: 1;
+      padding: 24px 24px 20px;
+      background: var(--color-bg);
+      overflow-y: auto;
+    }
+
+    .reader-h1 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--color-ink);
+      margin-bottom: 18px;
+      letter-spacing: -0.015em;
+    }
+
+    .reader-p {
+      font-family: var(--font-text);
+      font-size: 18px;
+      line-height: 1.66;
+      color: var(--color-ink);
+      margin-bottom: 18px;
+    }
+
+    .sentence-active {
+      background: var(--color-sentence-bg);
+      border-radius: 3px;
+      padding: 1px 0;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* Único elemento amarelo na tela 3: destaque da palavra selecionada (LEI-06) */
+    .word-selected {
+      background: var(--color-accent-soft);
+      border-bottom: 2px solid var(--color-word-selected-line);
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .reader-player {
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-rule);
+      padding: 12px 20px 26px;
+      flex-shrink: 0;
+    }
+
+    .reader-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .reader-time {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink-muted);
+    }
+
+    .reader-track {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--color-rule-strong);
+      overflow: hidden;
+    }
+
+    .reader-track-fill {
+      width: 45%;
+      height: 100%;
+      background: var(--color-ink);
+    }
+
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .reader-speed {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      width: 44px;
+    }
+
+    .reader-transport {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .reader-play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--color-ink);
+      color: var(--color-on-ink);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reader-chapter-btn {
+      font-size: 12px;
+      color: var(--color-ink-muted);
+      width: 44px;
+      text-align: right;
+    }
+
+    /* ============================================================
+       RODAPÉ DA PRANCHA: TRADE-OFFS
+       ============================================================ */
+    .tradeoffs {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--color-bg);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: 16px;
+      padding: 22px 26px;
+    }
+
+    .tradeoffs-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink-faint);
+      margin-bottom: 12px;
+    }
+
+    .tradeoffs-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tradeoffs-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--color-ink-muted);
+    }
+
+    .tradeoffs-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-ink);
+    }
+
+    .tradeoffs-list strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .tradeoffs-list code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--color-ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-header">
+      <div class="direction-tag">Direção C · Proposta de UI</div>
+      <h1 class="board-title">C · c-indicador-verbete</h1>
+      <p class="board-thesis">
+        Adiciona ao design system uma micro-barra discreta de narração ativa no rodapé do Verbete para quando o usuário retoma o áudio pelo fone ou tela bloqueada com o dicionário aberto (mostrando também a tela bloqueada e a interação com Pronúncia/TTS).
+      </p>
+    </header>
+
+    <section class="frames-row" aria-label="Fluxo de três telas">
+      <!-- FRAME 1 -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">1. Verbete aberto (narração pausada → tela bloqueada)</span>
+          <span class="frame-caption-hint">Sessão mantida</span>
+        </div>
+
+        <div class="phone phone-lock">
+          <div class="dynamic-island"></div>
+          <div class="lock-underlay"></div>
+
+          <!-- Peek sutil do Verbete aberto atrás da tela bloqueada -->
+          <div class="lock-verbete-ghost" aria-hidden="true">
+            <div class="ghost-label">
+              <span>Verbete aberto em segundo plano</span>
+              <span class="ghost-pill">Pausou ao abrir</span>
+            </div>
+            <div class="ghost-word">catasta</div>
+            <div class="ghost-def">Mucchio ordinato di legna da ardere o di altri oggetti.</div>
+          </div>
+
+          <div class="status-bar dark">
+            <span>14:22</span>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="7" width="2.5" height="4" rx="0.7"/>
+                <rect x="4.2" y="5" width="2.5" height="6" rx="0.7"/>
+                <rect x="8.4" y="2.5" width="2.5" height="8.5" rx="0.7"/>
+                <rect x="12.6" y="0" width="2.5" height="11" rx="0.7"/>
+              </svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true">
+                <rect x="0.7" y="0.7" width="18" height="9.6" rx="2.3" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="2.5" y="2.4" width="13.5" height="6.2" rx="1" fill="currentColor"/>
+                <path d="M20 3.8v3.4c.7-.3 1.1-.9 1.1-1.7s-.4-1.4-1.1-1.7z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lock-content">
+            <div class="lock-clock">
+              <div class="lock-date">Terça-feira, 1 de dezembro</div>
+              <div class="lock-time">14:22</div>
+            </div>
+
+            <div class="lock-session-note">
+              <span class="lock-session-dot"></span>
+              <span>Abrir o Verbete pausou o áudio sem encerrar a sessão — Play segue pronto na tela bloqueada e no fone.</span>
+            </div>
+
+            <!-- Cartão de mídia do sistema -->
+            <div class="media-card">
+              <div class="media-top">
+                <div class="media-artwork">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="50" height="50" aria-label="Postilla">
+                    <rect width="1024" height="1024" fill="#181713"/>
+                    <path d="M566.4 346.16V792.92L624.43 806.55V819.2H402.08V806.55L461.1 792.65V445.9Q446.88 435.36 425.67 419.8Q413.65 410.92 399.75 400.6V391.18L562.54 346.16Z" fill="#FDFDFC"/>
+                    <circle cx="512" cy="272.07" r="67.27" fill="#F2C94C"/>
+                  </svg>
+                </div>
+                <div class="media-meta">
+                  <div class="media-title">Pinocchio, capitolo primo</div>
+                  <div class="media-subtitle">Carlo Collodi</div>
+                </div>
+                <div class="media-route" title="Fones conectados">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="scrubber-wrap">
+                <div class="scrubber-track">
+                  <div class="scrubber-fill">
+                    <span class="scrubber-knob"></span>
+                  </div>
+                </div>
+                <div class="scrubber-times">
+                  <span>1:42</span>
+                  <span>-2:30</span>
+                </div>
+              </div>
+
+              <div class="media-controls" aria-label="Controles de mídia">
+                <!-- Voltar 10s -->
+                <button class="media-btn" type="button" aria-label="Voltar 10 segundos">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, sans-serif">10</text>
+                  </svg>
+                </button>
+                <!-- Play -->
+                <button class="media-btn media-btn-play" type="button" aria-label="Reproduzir narração">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/>
+                  </svg>
+                </button>
+                <!-- Avançar 10s -->
+                <button class="media-btn" type="button" aria-label="Avançar 10 segundos">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                    <path d="M21 3v5h-5"/>
+                    <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, sans-serif">10</text>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="lock-bottom-actions" aria-hidden="true">
+              <div class="lock-circle-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 2h6l1 7-2 2v11h-4V11L8 9l1-7z"/>
+                </svg>
+              </div>
+              <div class="lock-circle-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-indicator dark"></div>
+        </div>
+      </div>
+
+      <!-- FRAME 2 -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">2. Desbloqueio no Verbete (narração retomada)</span>
+          <span class="frame-caption-hint">Interativo · toque em Pronúncia</span>
+        </div>
+
+        <div class="phone">
+          <div class="dynamic-island"></div>
+
+          <div class="status-bar light">
+            <span>14:23</span>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="7" width="2.5" height="4" rx="0.7"/>
+                <rect x="4.2" y="5" width="2.5" height="6" rx="0.7"/>
+                <rect x="8.4" y="2.5" width="2.5" height="8.5" rx="0.7"/>
+                <rect x="12.6" y="0" width="2.5" height="11" rx="0.7"/>
+              </svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true">
+                <rect x="0.7" y="0.7" width="18" height="9.6" rx="2.3" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="2.5" y="2.4" width="13.5" height="6.2" rx="1" fill="currentColor"/>
+                <path d="M20 3.8v3.4c.7-.3 1.1-.9 1.1-1.7s-.4-1.4-1.1-1.7z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="app-topbar">
+            <button class="icon-btn" type="button" aria-label="Fechar verbete">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+              <span>Fechar</span>
+            </button>
+            <span class="topbar-context">Verbete</span>
+            <button class="icon-btn" type="button" aria-label="Salvar palavra nos favoritos">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="verbete-scroll">
+            <div class="verbete-head">
+              <div class="verbete-pos-row">
+                <span class="verbete-pos">sostantivo femminile</span>
+                <span class="level-badge">A1</span>
+              </div>
+              <h2 class="verbete-word">catasta</h2>
+
+              <div class="pronuncia-row">
+                <button class="pronuncia-btn" id="pronunciaBtn" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  </svg>
+                  <span id="pronunciaLabel">Pronúncia</span>
+                  <span class="tts-bars" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </span>
+                </button>
+                <span class="ipa-text">/kaˈtasta/</span>
+              </div>
+            </div>
+
+            <div class="verbete-divider"></div>
+
+            <div class="def-section-label">Significato</div>
+            <p class="verbete-def">
+              Mucchio ordinato di legna da ardere o di altri oggetti.
+            </p>
+
+            <button class="glosa-pill" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>Mostrar glosa</span>
+            </button>
+
+            <div class="verbete-divider"></div>
+
+            <div class="def-section-label">Nella storia</div>
+            <div class="storia-card">
+              <p class="storia-quote">
+                «…un semplice pezzo da <strong>catasta</strong>, di quelli che d’inverno si mettono nelle stufe…»
+              </p>
+              <div class="storia-source">Pinocchio, capitolo primo</div>
+            </div>
+          </div>
+
+          <!-- Micro-barra de narração ativa no rodapé do Verbete -->
+          <div class="audio-microbar" role="region" aria-label="Narração ativa em segundo plano">
+            <div class="audio-microbar-progress" id="microbarProgress"></div>
+            <div class="audio-microbar-inner">
+              <div class="microbar-info">
+                <div class="eq-indicator is-playing" id="eqIndicator" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="microbar-text">
+                  <span class="microbar-title">Pinocchio, capitolo primo</span>
+                  <span class="microbar-status" id="microbarStatus">Tocando · 1:46</span>
+                </div>
+              </div>
+              <div class="microbar-actions">
+                <button class="microbar-toggle" id="microbarToggle" type="button" aria-label="Pausar narração">
+                  <svg id="iconPause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                  <svg id="iconPlay" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                    <path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/>
+                  </svg>
+                </button>
+                <button class="microbar-return" id="returnBtn" type="button">Voltar à história</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-indicator light"></div>
+        </div>
+      </div>
+
+      <!-- FRAME 3 -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">3. Retorno ao Leitor</span>
+          <span class="frame-caption-hint">LEI-06 preservado</span>
+        </div>
+
+        <div class="phone">
+          <div class="dynamic-island"></div>
+
+          <div class="status-bar light">
+            <span>14:23</span>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="7" width="2.5" height="4" rx="0.7"/>
+                <rect x="4.2" y="5" width="2.5" height="6" rx="0.7"/>
+                <rect x="8.4" y="2.5" width="2.5" height="8.5" rx="0.7"/>
+                <rect x="12.6" y="0" width="2.5" height="11" rx="0.7"/>
+              </svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true">
+                <rect x="0.7" y="0.7" width="18" height="9.6" rx="2.3" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="2.5" y="2.4" width="13.5" height="6.2" rx="1" fill="currentColor"/>
+                <path d="M20 3.8v3.4c.7-.3 1.1-.9 1.1-1.7s-.4-1.4-1.1-1.7z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="reader-topbar">
+            <button class="icon-btn" type="button" aria-label="Voltar para biblioteca">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <div class="reader-chapter">
+              <div class="reader-chapter-title">Capitolo primo</div>
+              <div class="reader-chapter-sub">Pinocchio</div>
+            </div>
+            <button class="icon-btn" type="button" aria-label="Ajustes de leitura">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="1.5"/>
+                <circle cx="19" cy="12" r="1.5"/>
+                <circle cx="5" cy="12" r="1.5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="reader-scroll">
+            <h2 class="reader-h1">Capitolo primo</h2>
+            <p class="reader-p">
+              C’era una volta… — Un re! — diranno subito i miei piccoli lettori. No, ragazzi, avete sbagliato. C’era una volta un pezzo di legno.
+            </p>
+            <p class="reader-p">
+              Non era un legno di lusso, ma <span class="sentence-active">un semplice pezzo da <span class="word-selected">catasta</span>, di quelli che d’inverno si mettono nelle stufe e nei caminetti per accendere il fuoco e per riscaldare le stanze.</span>
+            </p>
+            <p class="reader-p">
+              Non so come andasse, ma il fatto gli è che un bel giorno questo pezzo di legno capitò nella bottega di un vecchio falegname, il quale aveva nome mastr’Antonio, se non che tutti lo chiamavano maestro Ciliegia.
+            </p>
+          </div>
+
+          <div class="reader-player">
+            <div class="reader-progress-row">
+              <span class="reader-time">1:48</span>
+              <div class="reader-track">
+                <div class="reader-track-fill"></div>
+              </div>
+              <span class="reader-time">-2:24</span>
+            </div>
+            <div class="reader-controls">
+              <span class="reader-speed">1,0×</span>
+              <div class="reader-transport">
+                <button class="icon-btn" type="button" aria-label="Voltar 10 segundos">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, sans-serif">10</text>
+                  </svg>
+                </button>
+                <button class="reader-play-btn" type="button" aria-label="Pausar narração">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                </button>
+                <button class="icon-btn" type="button" aria-label="Avançar 10 segundos">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                    <path d="M21 3v5h-5"/>
+                    <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, sans-serif">10</text>
+                  </svg>
+                </button>
+              </div>
+              <span class="reader-chapter-btn">Cap. 1</span>
+            </div>
+          </div>
+
+          <div class="home-indicator light"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tradeoffs" aria-label="Trocas e considerações da direção C">
+      <h2 class="tradeoffs-title">Trade-offs da Direção C</h2>
+      <ul class="tradeoffs-list">
+        <li>
+          <strong>Elimina a surpresa ao desbloquear:</strong> se o usuário retomou a narração pelo fone ou pela tela bloqueada com o Verbete aberto, vê imediatamente de onde vem o áudio e pode pausar sem fechar o dicionário.
+        </li>
+        <li>
+          <strong>Novo componente no Design System:</strong> exige documentar a micro-barra em <code>components-shared.md</code> com os novos tokens (<code>--color-audio-strip-bg</code>, <code>--color-audio-strip-border</code> e filete de 2 px em <code>--color-accent</code>).
+        </li>
+        <li>
+          <strong>Custo visual contido (~52 px):</strong> a micro-barra aparece no rodapé do Verbete apenas quando a narração está ativa ou foi pausada por um toque em <em>Pronúncia</em>, mantendo o Verbete limpo na leitura silenciosa.
+        </li>
+        <li>
+          <strong>Sessão persistente no bloqueio:</strong> abrir o Verbete pausa a narração sem desmontar o player do sistema, permitindo retomar pelo fone ou tela bloqueada e evitando colisão com o TTS de pronúncia.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var pronunciaBtn = document.getElementById('pronunciaBtn');
+      var pronunciaLabel = document.getElementById('pronunciaLabel');
+      var microbarToggle = document.getElementById('microbarToggle');
+      var microbarStatus = document.getElementById('microbarStatus');
+      var microbarProgress = document.getElementById('microbarProgress');
+      var eqIndicator = document.getElementById('eqIndicator');
+      var iconPause = document.getElementById('iconPause');
+      var iconPlay = document.getElementById('iconPlay');
+      var returnBtn = document.getElementById('returnBtn');
+
+      var isPlaying = true;
+      var pausedForTts = false;
+      var seconds = 106;
+      var totalSeconds = 252;
+      var ttsTimer = null;
+
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return m + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function renderMicrobar() {
+        var pct = Math.min(100, Math.round((seconds / totalSeconds) * 100));
+        microbarProgress.style.width = pct + '%';
+
+        if (isPlaying) {
+          eqIndicator.classList.add('is-playing');
+          iconPause.style.display = '';
+          iconPlay.style.display = 'none';
+          microbarToggle.setAttribute('aria-label', 'Pausar narração');
+          microbarStatus.textContent = 'Tocando · ' + formatTime(seconds);
+        } else {
+          eqIndicator.classList.remove('is-playing');
+          iconPause.style.display = 'none';
+          iconPlay.style.display = '';
+          microbarToggle.setAttribute('aria-label', 'Retomar narração');
+          microbarStatus.textContent = pausedForTts
+            ? 'Pausada para pronúncia'
+            : 'Pausada · ' + formatTime(seconds);
+        }
+      }
+
+      microbarToggle.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          pausedForTts = false;
+        }
+        renderMicrobar();
+      });
+
+      pronunciaBtn.addEventListener('click', function () {
+        if (ttsTimer) {
+          clearTimeout(ttsTimer);
+        }
+        if (isPlaying) {
+          isPlaying = false;
+          pausedForTts = true;
+          renderMicrobar();
+        }
+        pronunciaBtn.classList.add('is-speaking');
+        pronunciaLabel.textContent = 'Ouvindo…';
+
+        ttsTimer = setTimeout(function () {
+          pronunciaBtn.classList.remove('is-speaking');
+          pronunciaLabel.textContent = 'Pronúncia';
+          ttsTimer = null;
+        }, 1800);
+      });
+
+      returnBtn.addEventListener('click', function () {
+        var phones = document.querySelectorAll('.phone');
+        var target = phones[2];
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        target.style.transition = 'box-shadow 0.25s ease';
+        target.style.boxShadow = '0 0 0 3px #F2C200, 0 24px 48px rgba(24, 23, 19, 0.16)';
+        setTimeout(function () {
+          target.style.boxShadow = '';
+        }, 900);
+      });
+
+      setInterval(function () {
+        if (isPlaying) {
+          seconds = seconds < totalSeconds ? seconds + 1 : 106;
+          renderMicrobar();
+        }
+      }, 1000);
+
+      renderMicrobar();
+    })();
+  </script>
+</body>
+</html>

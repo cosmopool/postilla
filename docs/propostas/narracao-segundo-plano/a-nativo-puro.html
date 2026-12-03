@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A · a-nativo-puro — Narração em segundo plano · Postilla</title>
+  <style>
+    :root {
+      /* Postilla Design System tokens */
+      --color-bg: #FDFDFC;
+      --color-surface: #F6F6F3;
+      --color-surface-2: #EDECE8;
+      --color-ink: #181713;
+      --color-ink-muted: #5C5B55;
+      --color-ink-faint: #878681;
+      --color-rule: #DDDCD8;
+      --color-rule-strong: #C8C7C2;
+      --color-on-ink: #FDFDFC;
+      --color-accent: #F2C200;
+      --color-accent-soft: #FFEB99;
+      --color-word-selected-line: #C99A00;
+      --color-sentence-bg: #DDDCD8;
+      --color-level-a1-bg: #DEF7EC;
+      --color-level-a1-ink: #0E3629;
+
+      /* Dark OS lock screen / media card tokens */
+      --color-lock-bg: #111110;
+      --color-lock-card: rgba(34, 33, 30, 0.86);
+      --color-lock-ink: #F8F7F4;
+      --color-lock-muted: rgba(248, 247, 244, 0.66);
+      --color-lock-track: rgba(248, 247, 244, 0.22);
+
+      /* Typography */
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --font-text: 'Literata', 'Iowan Old Style', Charter, Georgia, serif;
+      --font-os: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, system-ui, sans-serif;
+
+      /* Canvas */
+      --canvas-bg: #F0EFEA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--canvas-bg);
+      color: var(--color-ink);
+      font-family: var(--font-os);
+      -webkit-font-smoothing: antialiased;
+      padding: 48px 28px 64px;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Header & Thesis */
+    .proposal-header {
+      max-width: 780px;
+      margin: 0 auto 44px;
+      text-align: center;
+    }
+
+    .proposal-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      border: 1px solid var(--color-rule-strong);
+      background: rgba(253, 253, 252, 0.65);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .proposal-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+    }
+
+    .proposal-thesis {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--color-ink-muted);
+    }
+
+    /* Stage: Three 390x844 phones */
+    .phones-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 36px 32px;
+      margin-bottom: 48px;
+    }
+
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .frame-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .frame-caption span {
+      color: var(--color-ink-faint);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 46px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow:
+        0 0 0 1px rgba(24, 23, 19, 0.14),
+        0 24px 54px -16px rgba(24, 23, 19, 0.22),
+        0 6px 16px -4px rgba(24, 23, 19, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==============================
+       FRAME 1: iOS Lock Screen
+       ============================== */
+    .phone-ios-lock {
+      background:
+        radial-gradient(120% 70% at 50% 0%, rgba(242, 194, 0, 0.08) 0%, transparent 55%),
+        radial-gradient(90% 60% at 85% 90%, rgba(120, 114, 96, 0.14) 0%, transparent 60%),
+        linear-gradient(180deg, #161513 0%, var(--color-lock-bg) 52%, #0B0B0A 100%);
+      color: var(--color-lock-ink);
+      font-family: var(--font-os);
+    }
+
+    .ios-statusbar {
+      height: 52px;
+      padding: 16px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .ios-island {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 32px;
+      background: #050505;
+      border-radius: 20px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .ios-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ios-lock-clock-block {
+      text-align: center;
+      padding: 26px 24px 0;
+    }
+
+    .ios-lock-padlock {
+      display: inline-flex;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .ios-lock-date {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: rgba(248, 247, 244, 0.88);
+      margin-bottom: 2px;
+    }
+
+    .ios-lock-time {
+      font-size: 82px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--color-lock-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ios-lock-spacer {
+      flex: 1;
+    }
+
+    /* iOS Frosted Now Playing Widget */
+    .ios-now-playing {
+      margin: 0 16px 20px;
+      padding: 18px 18px 16px;
+      border-radius: 26px;
+      background: var(--color-lock-card);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .ios-np-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+
+    .ios-np-artwork {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .ios-np-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ios-np-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--color-lock-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ios-np-author {
+      font-size: 14px;
+      color: var(--color-lock-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ios-np-airplay {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-lock-ink);
+      flex-shrink: 0;
+    }
+
+    /* Scrubber */
+    .ios-scrubber {
+      margin-bottom: 16px;
+    }
+
+    .ios-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--color-lock-track);
+      margin-bottom: 8px;
+    }
+
+    .ios-track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 40.5%;
+      border-radius: 999px;
+      background: var(--color-lock-ink);
+    }
+
+    .ios-track-thumb {
+      position: absolute;
+      left: 40.5%;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-lock-ink);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .ios-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-lock-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Centered 3 transport controls */
+    .ios-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 4px 0 12px;
+    }
+
+    .ios-ctrl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-lock-ink);
+    }
+
+    .ios-np-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
+
+    .ios-output-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-lock-muted);
+    }
+
+    .ios-np-source {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-lock-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .ios-lock-bottom {
+      padding: 8px 46px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ios-quick-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-lock-ink);
+    }
+
+    .home-bar-dark {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      width: 136px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(248, 247, 244, 0.72);
+    }
+
+    /* ==============================
+       FRAME 2: Android Lock Screen (Media3)
+       ============================== */
+    .phone-android-lock {
+      background:
+        radial-gradient(100% 60% at 20% 10%, rgba(242, 194, 0, 0.07) 0%, transparent 55%),
+        linear-gradient(180deg, #141413 0%, var(--color-lock-bg) 55%, #0D0D0C 100%);
+      color: var(--color-lock-ink);
+      font-family: var(--font-os);
+    }
+
+    .android-statusbar {
+      height: 44px;
+      padding: 14px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(248, 247, 244, 0.86);
+      position: relative;
+    }
+
+    .android-camera {
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #040404;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .android-status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .android-clock-block {
+      padding: 46px 28px 28px;
+    }
+
+    .android-date {
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(248, 247, 244, 0.8);
+      margin-bottom: 6px;
+    }
+
+    .android-time {
+      font-size: 74px;
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--color-lock-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Media3 Material You Notification Card */
+    .media3-card {
+      margin: 8px 16px 0;
+      padding: 16px;
+      border-radius: 26px;
+      background: #23221F;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .media3-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(85% 90% at 88% 12%, rgba(242, 194, 0, 0.11) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .media3-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .media3-app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .media3-small-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .media3-app-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(248, 247, 244, 0.88);
+    }
+
+    .media3-output-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(248, 247, 244, 0.11);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-lock-ink);
+    }
+
+    .media3-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .media3-artwork {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .media3-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .media3-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-lock-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media3-author {
+      font-size: 14px;
+      color: var(--color-lock-muted);
+      margin-top: 2px;
+    }
+
+    .media3-scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .media3-time {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-lock-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+    }
+
+    .media3-time-end {
+      text-align: right;
+    }
+
+    .media3-wave-track {
+      flex: 1;
+      height: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .media3-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 26px 2px;
+      position: relative;
+    }
+
+    .media3-sec-btn {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-lock-ink);
+    }
+
+    .media3-pause-pill {
+      width: 56px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--color-accent);
+      color: var(--color-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .android-notif-hint {
+      margin: 20px auto 0;
+      font-size: 12px;
+      color: rgba(248, 247, 244, 0.45);
+      text-align: center;
+    }
+
+    .android-lock-spacer {
+      flex: 1;
+    }
+
+    .android-lock-bottom {
+      padding: 0 28px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .android-fingerprint {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 247, 244, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(248, 247, 244, 0.72);
+    }
+
+    .android-nav-bar {
+      width: 112px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(248, 247, 244, 0.65);
+    }
+
+    /* ==============================
+       FRAME 3: Postilla Reader (Synchronized)
+       ============================== */
+    .phone-reader {
+      background: var(--color-bg);
+      color: var(--color-ink);
+    }
+
+    .reader-statusbar {
+      height: 48px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-os);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+      background: var(--color-bg);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .reader-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 30px;
+      background: #111110;
+      border-radius: 20px;
+    }
+
+    .reader-header {
+      height: 52px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-bg);
+      flex-shrink: 0;
+    }
+
+    .reader-icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-ink);
+      font-family: var(--font-text);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .reader-header-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 205px;
+      text-align: center;
+    }
+
+    .reader-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .reader-body {
+      flex: 1;
+      overflow: hidden;
+      padding: 20px 26px 24px;
+      position: relative;
+    }
+
+    .reader-scroll-fade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: linear-gradient(180deg, var(--color-bg) 0%, rgba(253, 253, 252, 0) 100%);
+      pointer-events: none;
+    }
+
+    .reader-p {
+      font-family: var(--font-text);
+      font-size: 19px;
+      line-height: 1.66;
+      color: var(--color-ink);
+      margin-bottom: 22px;
+      letter-spacing: -0.005em;
+    }
+
+    .reader-p-scrolled {
+      margin-top: -10px;
+      color: #2A2924;
+    }
+
+    .sentence-active {
+      background: var(--color-sentence-bg);
+      padding: 2px 3px;
+      margin: 0 -3px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* LEI-15 Dock */
+    .reader-dock {
+      position: relative;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-rule);
+      padding: 12px 16px 28px;
+      flex-shrink: 0;
+    }
+
+    .dock-progress-track {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--color-rule);
+    }
+
+    .dock-progress-fill {
+      width: 40.5%;
+      height: 2px;
+      background: var(--color-accent);
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-transport {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-btn-ghost {
+      width: 36px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-ink);
+      border: 1px solid transparent;
+    }
+
+    .dock-btn-pause {
+      width: 44px;
+      height: 44px;
+      background: var(--color-ink);
+      color: var(--color-on-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+    }
+
+    .dock-progress-label {
+      font-family: var(--font-os);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dock-translate-btn {
+      font-family: var(--font-os);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink);
+      background: var(--color-bg);
+      border: 1px solid var(--color-rule-strong);
+      padding: 7px 10px;
+      border-radius: 0;
+      white-space: nowrap;
+    }
+
+    .home-bar-light {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      width: 136px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(24, 23, 19, 0.22);
+    }
+
+    /* ==============================
+       Trade-offs footer
+       ============================== */
+    .tradeoffs-card {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--color-bg);
+      border: 1px solid var(--color-rule);
+      padding: 24px 28px;
+    }
+
+    .tradeoffs-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+    }
+
+    .tradeoffs-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 10px 28px;
+    }
+
+    .tradeoffs-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-ink-muted);
+    }
+
+    .tradeoffs-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      background: var(--color-accent);
+      border: 1px solid var(--color-ink);
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 28px 12px 48px;
+      }
+      .phone-frame {
+        transform: scale(0.88);
+        transform-origin: top center;
+        margin-bottom: -96px;
+      }
+      .tradeoffs-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="proposal-header">
+      <div class="proposal-eyebrow">Proposta de interface · Narração em segundo plano</div>
+      <h1 class="proposal-title">A · a-nativo-puro</h1>
+      <p class="proposal-thesis">
+        Zero cromo novo no app — foco nos cartões nativos da tela de bloqueio (iOS Now Playing e Android Media3 lado a lado) e retorno silencioso ao Leitor já sincronizado na frase atual.
+      </p>
+    </header>
+
+    <section class="phones-grid" aria-label="Telas da proposta A">
+      <!-- 1. iOS Lock Screen -->
+      <article class="phone-column">
+        <h2 class="frame-caption"><span>1 ·</span> iOS · Tela bloqueada (Now Playing)</h2>
+        <div class="phone-frame phone-ios-lock">
+          <div class="ios-statusbar">
+            <span></span>
+            <div class="ios-island" aria-hidden="true"></div>
+            <div class="ios-status-icons" aria-hidden="true">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="none">
+                <rect x="0.5" y="7" width="2.5" height="3.5" rx="0.8" fill="currentColor"/>
+                <rect x="4.5" y="5" width="2.5" height="5.5" rx="0.8" fill="currentColor"/>
+                <rect x="8.5" y="2.8" width="2.5" height="7.7" rx="0.8" fill="currentColor"/>
+                <rect x="12.5" y="0.5" width="2.5" height="10" rx="0.8" fill="currentColor" opacity="0.35"/>
+              </svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none">
+                <path d="M7.5 8.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Zm-3.3-2a4.7 4.7 0 0 1 6.6 0M1.7 4.3a8.2 8.2 0 0 1 11.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <rect x="0.75" y="1.25" width="19.5" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+                <rect x="2.2" y="2.7" width="14.2" height="6.6" rx="1.4" fill="currentColor"/>
+                <path d="M21.5 4.2v3.6a1.5 1.5 0 0 0 0-3.6Z" fill="currentColor" fill-opacity="0.45"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ios-lock-clock-block">
+            <div class="ios-lock-padlock" aria-hidden="true">
+              <svg width="14" height="18" viewBox="0 0 14 18" fill="none">
+                <path d="M3.2 7.5V5.2a3.8 3.8 0 0 1 7.6 0v2.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <rect x="1.5" y="7.5" width="11" height="9" rx="2.2" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="ios-lock-date">Terça, 1 dez</div>
+            <div class="ios-lock-time">15:42</div>
+          </div>
+
+          <div class="ios-lock-spacer"></div>
+
+          <!-- iOS Now Playing Frosted Widget -->
+          <div class="ios-now-playing" role="region" aria-label="Controles de mídia na tela bloqueada do iOS">
+            <div class="ios-np-header">
+              <div class="ios-np-artwork">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#181713"/><path d="M566.4 346.16V792.92L624.43 806.55V819.2H402.08V806.55L461.1 792.65V445.9Q446.88 435.36 425.67 419.8Q413.65 410.92 399.75 400.6V391.18L562.54 346.16Z" fill="#FDFDFC"/><circle cx="512" cy="272.07" r="67.27" fill="#F2C94C"/></svg>
+              </div>
+              <div class="ios-np-meta">
+                <div class="ios-np-title">Pinocchio, capitolo primo</div>
+                <div class="ios-np-author">Carlo Collodi</div>
+              </div>
+              <div class="ios-np-airplay" aria-label="AirPlay">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="m12 15 5 6H7l5-6Z" fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="ios-scrubber">
+              <div class="ios-track">
+                <div class="ios-track-fill"></div>
+                <div class="ios-track-thumb"></div>
+              </div>
+              <div class="ios-times">
+                <span>1:42</span>
+                <span>-2:30</span>
+              </div>
+            </div>
+
+            <div class="ios-controls">
+              <div class="ios-ctrl-btn" title="Voltar 10 s" aria-label="Voltar 10 segundos">
+                <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 6.5a9.5 9.5 0 1 1-8.94 6.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M7.2 4.6v4.6h4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="16" y="19.6" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                </svg>
+              </div>
+              <div class="ios-ctrl-btn" title="Pausar" aria-label="Pausar">
+                <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+                  <rect x="8.5" y="6.5" width="5" height="19" rx="1.6" fill="currentColor"/>
+                  <rect x="18.5" y="6.5" width="5" height="19" rx="1.6" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="ios-ctrl-btn" title="Avançar 10 s" aria-label="Avançar 10 segundos">
+                <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 6.5a9.5 9.5 0 1 0 8.94 6.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M24.8 4.6v4.6h-4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="16" y="19.6" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="ios-np-footer">
+              <div class="ios-output-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Fones</span>
+              </div>
+              <span class="ios-np-source">Postilla</span>
+            </div>
+          </div>
+
+          <div class="ios-lock-bottom" aria-hidden="true">
+            <div class="ios-quick-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M9 2h6v4l-2 3v11a2 2 0 0 1-2 2h-0a2 2 0 0 1-2-2V9L7 6V2h2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="ios-quick-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+            </div>
+          </div>
+          <div class="home-bar-dark" aria-hidden="true"></div>
+        </div>
+      </article>
+
+      <!-- 2. Android Lock Screen (Media3) -->
+      <article class="phone-column">
+        <h2 class="frame-caption"><span>2 ·</span> Android · Tela bloqueada (Media3)</h2>
+        <div class="phone-frame phone-android-lock">
+          <div class="android-statusbar">
+            <span>5G</span>
+            <div class="android-camera" aria-hidden="true"></div>
+            <div class="android-status-right" aria-hidden="true">
+              <svg width="14" height="11" viewBox="0 0 15 11" fill="none">
+                <path d="M7.5 8.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Zm-3.3-2a4.7 4.7 0 0 1 6.6 0M1.7 4.3a8.2 8.2 0 0 1 11.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M1 11h10V1L1 11Z" fill="currentColor" opacity="0.88"/>
+              </svg>
+              <span>84%</span>
+            </div>
+          </div>
+
+          <div class="android-clock-block">
+            <div class="android-date">Terça, 1 dez</div>
+            <div class="android-time">15:42</div>
+          </div>
+
+          <!-- Media3 Notification Card -->
+          <div class="media3-card" role="region" aria-label="Notificação de mídia Media3 do Android">
+            <div class="media3-top-row">
+              <div class="media3-app-badge">
+                <div class="media3-small-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#181713"/><path d="M566.4 346.16V792.92L624.43 806.55V819.2H402.08V806.55L461.1 792.65V445.9Q446.88 435.36 425.67 419.8Q413.65 410.92 399.75 400.6V391.18L562.54 346.16Z" fill="#FDFDFC"/><circle cx="512" cy="272.07" r="67.27" fill="#F2C94C"/></svg>
+                </div>
+                <span class="media3-app-name">Postilla</span>
+              </div>
+              <div class="media3-output-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Fones</span>
+              </div>
+            </div>
+
+            <div class="media3-body">
+              <div class="media3-artwork">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#181713"/><path d="M566.4 346.16V792.92L624.43 806.55V819.2H402.08V806.55L461.1 792.65V445.9Q446.88 435.36 425.67 419.8Q413.65 410.92 399.75 400.6V391.18L562.54 346.16Z" fill="#FDFDFC"/><circle cx="512" cy="272.07" r="67.27" fill="#F2C94C"/></svg>
+              </div>
+              <div class="media3-meta">
+                <div class="media3-title">Pinocchio, capitolo primo</div>
+                <div class="media3-author">Carlo Collodi</div>
+              </div>
+            </div>
+
+            <div class="media3-scrubber-row">
+              <span class="media3-time">1:42</span>
+              <div class="media3-wave-track">
+                <svg width="100%" height="14" viewBox="0 0 240 14" preserveAspectRatio="none" fill="none">
+                  <line x1="97" y1="7" x2="238" y2="7" stroke="rgba(248,247,244,0.24)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M2 7 Q 7 2, 12 7 T 22 7 T 32 7 T 42 7 T 52 7 T 62 7 T 72 7 T 82 7 T 92 7 L 97 7" stroke="#F8F7F4" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="95" y="1.5" width="3.5" height="11" rx="1.75" fill="#F2C200"/>
+                </svg>
+              </div>
+              <span class="media3-time media3-time-end">4:12</span>
+            </div>
+
+            <div class="media3-controls">
+              <div class="media3-sec-btn" title="Voltar 10 s" aria-label="Voltar 10 segundos">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 6.5a9.5 9.5 0 1 1-8.94 6.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M7.2 4.6v4.6h4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="16" y="19.6" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700" font-family="Roboto, sans-serif">10</text>
+                </svg>
+              </div>
+              <div class="media3-pause-pill" title="Pausar" aria-label="Pausar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="6.5" y="5" width="3.8" height="14" rx="1" fill="currentColor"/>
+                  <rect x="13.7" y="5" width="3.8" height="14" rx="1" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="media3-sec-btn" title="Avançar 10 s" aria-label="Avançar 10 segundos">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 6.5a9.5 9.5 0 1 0 8.94 6.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M24.8 4.6v4.6h-4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="16" y="19.6" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700" font-family="Roboto, sans-serif">10</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="android-notif-hint">Toque para abrir o Leitor</div>
+
+          <div class="android-lock-spacer"></div>
+
+          <div class="android-lock-bottom" aria-hidden="true">
+            <div class="android-fingerprint">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 10v4M8.5 11.5a3.5 3.5 0 0 1 7 0v1.8a5 5 0 0 1-.8 2.7M6 10.5a6 6 0 0 1 12 0v2.5c0 1.8-.5 3.5-1.5 5M3.8 11.5a8.2 8.2 0 0 1 16.4 0M9.8 18.5c.8-1 1.2-2.2 1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="android-nav-bar"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Return to Reader (Synchronized) -->
+      <article class="phone-column">
+        <h2 class="frame-caption"><span>3 ·</span> Retorno ao Leitor (sincronizado)</h2>
+        <div class="phone-frame phone-reader">
+          <div class="reader-statusbar">
+            <span>15:43</span>
+            <div class="reader-island" aria-hidden="true"></div>
+            <div class="ios-status-icons" aria-hidden="true">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="none">
+                <rect x="0.5" y="7" width="2.5" height="3.5" rx="0.8" fill="currentColor"/>
+                <rect x="4.5" y="5" width="2.5" height="5.5" rx="0.8" fill="currentColor"/>
+                <rect x="8.5" y="2.8" width="2.5" height="7.7" rx="0.8" fill="currentColor"/>
+                <rect x="12.5" y="0.5" width="2.5" height="10" rx="0.8" fill="currentColor" opacity="0.28"/>
+              </svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none">
+                <path d="M7.5 8.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Zm-3.3-2a4.7 4.7 0 0 1 6.6 0M1.7 4.3a8.2 8.2 0 0 1 11.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <rect x="0.75" y="1.25" width="19.5" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"/>
+                <rect x="2.2" y="2.7" width="14.2" height="6.6" rx="1.4" fill="currentColor"/>
+                <path d="M21.5 4.2v3.6a1.5 1.5 0 0 0 0-3.6Z" fill="currentColor" fill-opacity="0.4"/>
+              </svg>
+            </div>
+          </div>
+
+          <header class="reader-header">
+            <div class="reader-icon-btn" aria-label="Voltar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="reader-header-title">Pinocchio, capitolo primo</div>
+            <div class="reader-header-actions">
+              <div class="reader-icon-btn" aria-label="Aparência do texto">Aa</div>
+              <div class="reader-icon-btn" aria-label="Mais opções">⋯</div>
+            </div>
+          </header>
+
+          <div class="reader-body">
+            <div class="reader-scroll-fade" aria-hidden="true"></div>
+            <p class="reader-p reader-p-scrolled">
+              «C’era una volta… — Un re! — diranno subito i miei piccoli lettori.»
+            </p>
+            <p class="reader-p">
+              <span class="sentence-active">«No, ragazzi, avete sbagliato. C’era una volta un pezzo di legno.»</span>
+            </p>
+            <p class="reader-p">
+              «Non era un legno di lusso, ma un semplice pezzo da catasta, di quelli che d’inverno si mettono nelle stufe e nei caminetti per accendere il fuoco e per riscaldare le stanze.»
+            </p>
+          </div>
+
+          <footer class="reader-dock" aria-label="Controles de leitura">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill"></div>
+            </div>
+            <div class="dock-row">
+              <div class="dock-transport">
+                <div class="dock-btn-ghost" title="Frase anterior" aria-label="Frase anterior">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                    <path d="M18 6l-9 6 9 6V6Z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="dock-btn-pause" title="Pausar" aria-label="Pausar narração">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect x="6" y="5" width="4" height="14" fill="currentColor"/>
+                    <rect x="14" y="5" width="4" height="14" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="dock-btn-ghost" title="Ouvir de novo" aria-label="Ouvir de novo">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/>
+                    <path d="M4 4.5v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="dock-progress-label">42% lido</div>
+              <div class="dock-translate-btn">Mostrar tradução</div>
+            </div>
+            <div class="home-bar-light" aria-hidden="true"></div>
+          </footer>
+        </div>
+      </article>
+    </section>
+
+    <section class="tradeoffs-card" aria-label="Compromissos desta direção">
+      <h2 class="tradeoffs-title">Compromissos da direção A</h2>
+      <ul class="tradeoffs-list">
+        <li>Zero custo visual no app: o Leitor e o Verbete não ganham nenhum banner, pílula ou mini-player novo.</li>
+        <li>Paridade direta entre iOS e Android usando apenas controles nativos do sistema (Voltar 10 s · Pausar · Avançar 10 s e barra de tempo).</li>
+        <li>Na tela bloqueada o usuário não vê controles de frase — o transporte por frase permanece exclusivo do dock do Leitor.</li>
+        <li>Com um Verbete aberto dentro do app, pausar ou buscar um trecho depende da notificação do sistema até o retorno ao texto.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

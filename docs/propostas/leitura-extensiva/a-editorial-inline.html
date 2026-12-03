@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Postilla · Direção A · a-editorial-inline</title>
+<style>
+  :root {
+    --canvas: #FDFDFC;
+    --surface: #F6F6F3;
+    --surface-2: #EDECE8;
+    --ink: #181713;
+    --ink-muted: #5C5B55;
+    --ink-faint: #878681;
+    --rule: #DDDCD8;
+    --rule-strong: #C8C7C2;
+    --yellow: #F2C200;
+    --yellow-soft: #FFEB99;
+    --yellow-line: #C99A00;
+    --a1-bg: #DEF7EC;
+    --a2-bg: #C6EBDC;
+    --b1-bg: #A5D8C3;
+    --cefr-ink: #0E3629;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #ECEBE6;
+    color: var(--ink);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 24px 64px;
+  }
+
+  button {
+    font-family: var(--serif);
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .page-wrap {
+    max-width: 1270px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    max-width: 880px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .page-title {
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    margin-bottom: 10px;
+  }
+
+  .page-thesis {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+  }
+
+  .page-hint {
+    display: inline-block;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--canvas);
+    border: 1px solid var(--rule-strong);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .frame-col {
+    width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .frame-label {
+    padding: 0 4px;
+  }
+
+  .frame-step {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+
+  .frame-caption {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: #181713;
+    border-radius: 44px;
+    padding: 11px;
+    border: 1px solid #33312B;
+    position: relative;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--canvas);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    height: 42px;
+    padding: 14px 26px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+    background: var(--canvas);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .scroll-area::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-indicator-wrap {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: inherit;
+    flex-shrink: 0;
+  }
+
+  .home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--ink);
+    opacity: 0.85;
+  }
+
+  .lib-header {
+    padding: 8px 20px 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .display-title {
+    font-size: 31px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .micro {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .search-box {
+    margin: 0 20px 10px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-faint);
+    font-size: 15px;
+  }
+
+  .facets {
+    padding: 0 20px 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .chip {
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .chip.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+
+  .chip.toned {
+    background: var(--surface-2);
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .theme-banner {
+    margin: 0 20px 14px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .theme-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .theme-banner-action {
+    font-size: 13px;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .card-list {
+    padding: 0 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .story-card {
+    background: var(--canvas);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 13px 14px;
+  }
+
+  .story-card.featured {
+    border-color: var(--rule-strong);
+    background: var(--surface);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cefr {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--cefr-ink);
+    line-height: 1.3;
+  }
+
+  .cefr.a1 { background: var(--a1-bg); }
+  .cefr.a2 { background: var(--a2-bg); }
+  .cefr.b1 { background: var(--b1-bg); }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    margin-bottom: 3px;
+  }
+
+  .card-sub {
+    font-size: 14.5px;
+    font-style: italic;
+    color: var(--ink-muted);
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .thermo {
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .thermo-bar {
+    height: 4px;
+    width: 100%;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .thermo-known {
+    background: var(--ink-muted);
+    height: 100%;
+  }
+
+  .thermo-new {
+    background: var(--rule-strong);
+    height: 100%;
+  }
+
+  .thermo-text {
+    font-size: 13px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .thermo-text strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .tab-bar {
+    border-top: 1px solid var(--rule);
+    background: var(--canvas);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px 2px;
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-bottom: 5px;
+    position: relative;
+  }
+
+  .tab-item.active {
+    color: var(--ink);
+  }
+
+  .tab-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 28px;
+    height: 2px;
+    background: var(--yellow);
+  }
+
+  .reader-bar {
+    height: 46px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--canvas);
+    flex-shrink: 0;
+  }
+
+  .reader-back {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .reader-bar-title {
+    font-size: 14px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 118px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .mode-btn {
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--ink-muted);
+  }
+
+  .mode-btn.active {
+    background: var(--canvas);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+
+  .aa-btn {
+    font-size: 15px;
+    color: var(--ink-muted);
+    padding: 4px 6px;
+  }
+
+  .title-leaf {
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .story-h1 {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    margin: 6px 0 5px;
+  }
+
+  .story-lead {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink-muted);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .colophon-stat {
+    font-size: 13.5px;
+    color: var(--ink);
+    padding: 8px 0;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .accordion {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .accordion-trigger {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .accordion-body {
+    padding: 2px 11px 10px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .accordion.collapsed .accordion-body {
+    display: none;
+  }
+
+  .accordion.collapsed .acc-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .vocab-pill {
+    font-size: 13.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--canvas);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .vocab-pill .gloss {
+    display: none;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .vocab-pill.revealed {
+    background: var(--surface-2);
+    border-color: var(--rule-strong);
+  }
+
+  .vocab-pill.revealed .gloss {
+    display: inline;
+  }
+
+  .vocab-more {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    align-self: center;
+    padding-left: 2px;
+  }
+
+  .scene-block {
+    padding: 0 20px 10px;
+  }
+
+  .scene-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--canvas);
+    padding: 10px 0 7px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .seg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .seg {
+    padding: 7px 9px;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .seg.active {
+    background: var(--surface-2);
+    border-left-color: var(--ink);
+  }
+
+  .seg-row {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+
+  .ts-pill {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seg.active .ts-pill {
+    background: var(--rule);
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .seg-text {
+    font-size: 19px;
+    line-height: 31px;
+    color: var(--ink);
+  }
+
+  .seg-tr {
+    display: none;
+    margin-top: 4px;
+    padding-left: 43px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+
+  .show-tr .seg.active .seg-tr {
+    display: block;
+  }
+
+  .prose-mode .seg-list {
+    display: block;
+  }
+
+  .prose-mode .seg {
+    display: inline;
+    padding: 2px 0;
+    border-left: none;
+    border-radius: 3px;
+  }
+
+  .prose-mode .seg.active {
+    background: var(--surface-2);
+  }
+
+  .prose-mode .seg-row {
+    display: inline;
+  }
+
+  .prose-mode .ts-pill {
+    display: none;
+  }
+
+  .prose-mode .seg-text {
+    display: inline;
+  }
+
+  .prose-mode .seg-tr {
+    padding-left: 0;
+    margin: 4px 0 8px;
+  }
+
+  .saved-word {
+    border-bottom: 2px dotted var(--ink-faint);
+  }
+
+  .grifo-word {
+    background: var(--yellow-soft);
+    border-bottom: 2px solid var(--yellow-line);
+    padding: 0 2px;
+  }
+
+  .reader-dock {
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .dock-progress-track {
+    height: 2px;
+    width: 100%;
+    background: var(--rule);
+  }
+
+  .dock-progress-fill {
+    height: 2px;
+    background: var(--yellow);
+    width: 24%;
+    transition: width 0.18s ease;
+  }
+
+  .dock-meta {
+    padding: 8px 16px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-toggle {
+    font-size: 12.5px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dock-controls {
+    padding: 2px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dock-sec-btn {
+    font-size: 13.5px;
+    color: var(--ink);
+    padding: 7px 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--canvas);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 14px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .end-excerpt {
+    padding: 14px 20px 12px;
+    font-size: 18.5px;
+    line-height: 30px;
+    color: var(--ink-muted);
+  }
+
+  .end-mark {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  .post-box {
+    margin: 4px 20px 16px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .post-box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .post-box-title {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 15px;
+  }
+
+  .word-row:last-of-type {
+    border-bottom: none;
+  }
+
+  .word-it {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .word-pt {
+    color: var(--ink-muted);
+    font-style: italic;
+    font-size: 14px;
+    margin-left: 6px;
+  }
+
+  .save-btn {
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--canvas);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .save-btn.saved {
+    background: var(--surface-2);
+    border-color: var(--ink-muted);
+    color: var(--ink);
+  }
+
+  .post-more {
+    margin-top: 6px;
+    padding-top: 7px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-muted);
+    width: 100%;
+    text-align: left;
+  }
+
+  .next-section {
+    padding: 0 20px 18px;
+  }
+
+  .next-heading {
+    margin-bottom: 4px;
+  }
+
+  .next-sub {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .overlap-pill {
+    display: inline-block;
+    margin: 5px 0 10px;
+    padding: 4px 8px;
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    color: var(--ink);
+  }
+
+  .next-card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .done-dock-row {
+    padding: 10px 18px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .tradeoffs {
+    margin-top: 40px;
+    padding: 22px 26px;
+    background: var(--canvas);
+    border: 1px solid var(--rule-strong);
+    border-radius: 12px;
+    max-width: 980px;
+  }
+
+  .tradeoffs-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .tradeoffs-list {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .tradeoffs-list strong {
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <header class="page-header">
+    <div class="eyebrow">Postilla · Proposta de leitura extensiva · Direção A · a-editorial-inline</div>
+    <h1 class="page-title">Coluna editorial contínua</h1>
+    <p class="page-thesis">Tudo na própria coluna editorial de leitura: termômetro pessoal no card e no colofão, lista de vocabulário sanfona antes e depois do texto, chave Prosa | Frases com minutagem clicável e cenas coladas no topo, e próxima história puxada pelo mesmo tema.</p>
+    <span class="page-hint">Interativo nos quadros 2 e 3: alterne Prosa | Frases, clique nas minutagens, abra a sanfona de vocabulário, revele glosas e salve palavras.</span>
+  </header>
+
+  <main class="stage">
+    <section class="frame-col">
+      <div class="frame-label">
+        <div class="frame-step">Quadro 1 · Biblioteca</div>
+        <div class="frame-caption">Escolha pelo ponto ideal de vocabulário conhecido e recorte rápido no mesmo tema.</div>
+      </div>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9.5v1.5M5 7v4M9 4.5v6.5M13 2v9"/></svg>
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 4.5a9 9 0 0 1 12 0M4 7.2a5.5 5.5 0 0 1 7 0M7.5 10h.01"/></svg>
+              <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="17" height="8" rx="2"/><path d="M20 4.5v3"/><rect x="3" y="4" width="11" height="4" fill="currentColor" stroke="none"/></svg>
+            </div>
+          </div>
+
+          <div class="scroll-area">
+            <div class="lib-header">
+              <h2 class="display-title">Biblioteca</h2>
+              <span class="micro">312 palavras lidas</span>
+            </div>
+
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+              <span>Buscar histórias, temas ou palavras</span>
+            </div>
+
+            <div class="facets">
+              <span class="chip toned">Nível: A1–B1</span>
+              <span class="chip">Gênero</span>
+              <span class="chip selected">Tema: Viagem ×</span>
+            </div>
+
+            <div class="theme-banner">
+              <div class="theme-banner-left">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>
+                <span>Ficar no tema Viagem (4 histórias)</span>
+              </div>
+              <span class="theme-banner-action">Limpar</span>
+            </div>
+
+            <div class="card-list">
+              <article class="story-card featured">
+                <div class="card-meta">
+                  <span class="cefr a2">A2</span>
+                  <span>Viagem · Trem · Bolonha</span>
+                  <span>· 2 min · 2:14</span>
+                </div>
+                <h3 class="card-title">Il treno per Bologna</h3>
+                <p class="card-sub">Marta va a trovare la nonna dopo due anni.</p>
+                <div class="thermo">
+                  <div class="thermo-bar">
+                    <div class="thermo-known" style="width: 84%"></div>
+                    <div class="thermo-new" style="width: 16%"></div>
+                  </div>
+                  <div class="thermo-text">
+                    <span><strong>16% novas para você</strong> (18 palavras)</span>
+                    <span><strong>ponto ideal</strong></span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="story-card">
+                <div class="card-meta">
+                  <span class="cefr a1">A1</span>
+                  <span>Viagem · Café · Estação</span>
+                  <span>· 2 min · 1:48</span>
+                </div>
+                <h3 class="card-title">Un caffè prima di partire</h3>
+                <p class="card-sub">Cinque minuti al bar centrale con due valigie.</p>
+                <div class="thermo">
+                  <div class="thermo-bar">
+                    <div class="thermo-known" style="width: 96%"></div>
+                    <div class="thermo-new" style="width: 4%"></div>
+                  </div>
+                  <div class="thermo-text">
+                    <span>4% novas (4 palavras)</span>
+                    <span>leitura leve</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="story-card">
+                <div class="card-meta">
+                  <span class="cefr b1">B1</span>
+                  <span>Viagem · Crônica · Noturno</span>
+                  <span>· 6 min · 5:50</span>
+                </div>
+                <h3 class="card-title">Notturno sull'Appennino</h3>
+                <p class="card-sub">Un vagone silenzioso tra gallerie e pioggia d'autunno.</p>
+                <div class="thermo">
+                  <div class="thermo-bar">
+                    <div class="thermo-known" style="width: 69%"></div>
+                    <div class="thermo-new" style="width: 31%"></div>
+                  </div>
+                  <div class="thermo-text">
+                    <span>31% novas (52 palavras)</span>
+                    <span>desafiadora</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <nav class="tab-bar">
+            <button class="tab-item active">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5h5.5a2 2 0 0 1 2 2v10a1.5 1.5 0 0 0-1.5-1.5H3v-10.5zM17 4.5h-5.5a2 2 0 0 0-2 2v10a1.5 1.5 0 0 1 1.5-1.5H17v-10.5z"/></svg>
+              <span>Biblioteca</span>
+            </button>
+            <button class="tab-item">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7.5 7h5M7.5 10.5h5M7.5 14h3"/></svg>
+              <span>Dicionário</span>
+            </button>
+            <button class="tab-item">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10a6 6 0 1 0 1.8-4.3L4 7.5M4 4v3.5h3.5"/></svg>
+              <span>Revisão</span>
+            </button>
+            <button class="tab-item">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="2.8"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6L15 15M15 5l-1.4 1.4M6.4 13.6L5 15"/></svg>
+              <span>Ajustes</span>
+            </button>
+          </nav>
+          <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame-col">
+      <div class="frame-label">
+        <div class="frame-step">Quadro 2 · Leitor · Folha de rosto e Frases</div>
+        <div class="frame-caption">Colofão com sanfona pré-leitura, cenas fixas no topo e minutagem sincronizada ao áudio.</div>
+      </div>
+
+      <div class="phone">
+        <div class="screen" id="reader-screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9.5v1.5M5 7v4M9 4.5v6.5M13 2v9"/></svg>
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 4.5a9 9 0 0 1 12 0M4 7.2a5.5 5.5 0 0 1 7 0M7.5 10h.01"/></svg>
+              <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="17" height="8" rx="2"/><path d="M20 4.5v3"/><rect x="3" y="4" width="11" height="4" fill="currentColor" stroke="none"/></svg>
+            </div>
+          </div>
+
+          <div class="reader-bar">
+            <button class="reader-back" aria-label="Voltar">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>
+            </button>
+            <span class="reader-bar-title">Il treno per Bologna</span>
+            <div class="mode-switch" role="tablist">
+              <button class="mode-btn" data-mode="prose">Prosa</button>
+              <button class="mode-btn active" data-mode="sentences">Frases</button>
+            </div>
+            <button class="aa-btn">Aa</button>
+          </div>
+
+          <div class="scroll-area" id="reader-body">
+            <div class="title-leaf">
+              <div class="card-meta">
+                <span class="cefr a2">A2</span>
+                <span>Viagem · Trem · Bolonha</span>
+                <span>· 2 min · 2:14</span>
+              </div>
+              <h2 class="story-h1">Il treno per Bologna</h2>
+              <p class="story-lead">Marta va a trovare la nonna dopo due anni.</p>
+              <div class="colophon-stat">
+                <span>Vocabulário: 18 palavras novas para você (16%)</span>
+                <span class="micro">ponto ideal</span>
+              </div>
+
+              <div class="accordion" id="pre-vocab">
+                <button class="accordion-trigger" id="acc-btn">
+                  <span>Passar o olho nas 18 palavras antes de ler</span>
+                  <svg class="acc-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+                </button>
+                <div class="accordion-body">
+                  <button class="vocab-pill revealed" data-word="binario">binario <span class="gloss">· plataforma</span></button>
+                  <button class="vocab-pill" data-word="biglietto">biglietto <span class="gloss">· passagem</span></button>
+                  <button class="vocab-pill revealed" data-word="macchinetta">macchinetta <span class="gloss">· máquina automática</span></button>
+                  <button class="vocab-pill" data-word="finestrino">finestrino <span class="gloss">· janela de trem</span></button>
+                  <button class="vocab-pill" data-word="serranda">serranda <span class="gloss">· porta de aço</span></button>
+                  <button class="vocab-pill" data-word="assaggiare">assaggiare <span class="gloss">· provar</span></button>
+                  <span class="vocab-more">+12 no texto · toque para ver glosa</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="scene-block">
+              <div class="scene-sticky">
+                <span class="micro">Parte 1 · In stazione</span>
+                <span class="micro">0:00–0:23</span>
+              </div>
+              <div class="seg-list">
+                <div class="seg" data-ts="0:00" data-pct="6%" data-scene="Parte 1 · In stazione">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:00</span>
+                    <p class="seg-text" lang="it">Marta arriva in stazione alle sette.</p>
+                  </div>
+                  <p class="seg-tr">Marta chega à estação às sete.</p>
+                </div>
+
+                <div class="seg" data-ts="0:05" data-pct="14%" data-scene="Parte 1 · In stazione">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:05</span>
+                    <p class="seg-text" lang="it">Il <span class="saved-word">binario</span> è quasi vuoto e l'aria sa di caffè.</p>
+                  </div>
+                  <p class="seg-tr">A plataforma está quase vazia e o ar tem cheiro de café.</p>
+                </div>
+
+                <div class="seg active" data-ts="0:12" data-pct="24%" data-scene="Parte 1 · In stazione">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:12</span>
+                    <p class="seg-text" lang="it">Compra un biglietto alla <span class="grifo-word">macchinetta</span> e si siede vicino al <span class="saved-word">finestrino</span>.</p>
+                  </div>
+                  <p class="seg-tr">Compra uma passagem na máquina automática e se senta perto da janela.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="scene-block">
+              <div class="scene-sticky">
+                <span class="micro">Parte 2 · Sul treno</span>
+                <span class="micro">0:24–0:58</span>
+              </div>
+              <div class="seg-list">
+                <div class="seg" data-ts="0:24" data-pct="36%" data-scene="Parte 2 · Sul treno">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:24</span>
+                    <p class="seg-text" lang="it">Il treno parte in orario.</p>
+                  </div>
+                  <p class="seg-tr">O trem parte no horário.</p>
+                </div>
+
+                <div class="seg" data-ts="0:29" data-pct="48%" data-scene="Parte 2 · Sul treno">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:29</span>
+                    <p class="seg-text" lang="it">Fuori, la città si sveglia piano: un ragazzo in bicicletta, una signora con il cane, le <span class="saved-word">serrande</span> dei negozi che si alzano.</p>
+                  </div>
+                  <p class="seg-tr">Lá fora, a cidade acorda devagar: um rapaz de bicicleta, uma senhora com o cão, as portas de aço das lojas subindo.</p>
+                </div>
+
+                <div class="seg" data-ts="0:43" data-pct="62%" data-scene="Parte 2 · Sul treno">
+                  <div class="seg-row">
+                    <span class="ts-pill">0:43</span>
+                    <p class="seg-text" lang="it">Accanto a lei c'è un uomo anziano che legge il giornale.</p>
+                  </div>
+                  <p class="seg-tr">Ao lado dela há um senhor idoso que lê o jornal.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reader-dock">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill" id="dock-fill"></div>
+            </div>
+            <div class="dock-meta">
+              <span id="dock-status">0:12 / 2:14 · Parte 1 · In stazione</span>
+              <button class="tr-toggle" id="tr-btn">Mostrar tradução</button>
+            </div>
+            <div class="dock-controls">
+              <button class="dock-sec-btn" id="prev-seg">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3L5 8l6 5M4 3v10"/></svg>
+                <span>Frase anterior</span>
+              </button>
+              <button class="btn-primary">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>
+                <span>Pausar</span>
+              </button>
+              <button class="dock-sec-btn">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8a4.5 4.5 0 1 1 1.2 3.1L3.5 9.5M3.5 12V9h3"/></svg>
+                <span>Ouvir de novo</span>
+              </button>
+            </div>
+            <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame-col">
+      <div class="frame-label">
+        <div class="frame-step">Quadro 3 · Leitor · Fim da história</div>
+        <div class="frame-caption">Pós-leitura sem quiz: palavras consultadas e ponte imediata para textos do mesmo tema.</div>
+      </div>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9.5v1.5M5 7v4M9 4.5v6.5M13 2v9"/></svg>
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 4.5a9 9 0 0 1 12 0M4 7.2a5.5 5.5 0 0 1 7 0M7.5 10h.01"/></svg>
+              <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="17" height="8" rx="2"/><path d="M20 4.5v3"/><rect x="3" y="4" width="11" height="4" fill="currentColor" stroke="none"/></svg>
+            </div>
+          </div>
+
+          <div class="reader-bar">
+            <button class="reader-back" aria-label="Voltar">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>
+            </button>
+            <span class="reader-bar-title">Il treno per Bologna</span>
+            <span class="micro">Fim do texto</span>
+            <button class="aa-btn">Aa</button>
+          </div>
+
+          <div class="scroll-area">
+            <div class="end-excerpt">
+              <p lang="it">…scende sul marciapiede di Bologna. La nonna la aspetta vicino all'uscita con una sciarpa rossa e una torta calda da <span class="saved-word">assaggiare</span> insieme.</p>
+              <div class="end-mark">
+                <span>Fim da história · 312 palavras lidas</span>
+                <span>— · —</span>
+              </div>
+            </div>
+
+            <section class="post-box">
+              <div class="post-box-head">
+                <h3 class="post-box-title">Palavras desta história</h3>
+                <span class="micro" id="saved-counter">6 consultadas · 3 salvas</span>
+              </div>
+
+              <div class="word-row">
+                <div><span class="word-it" lang="it">finestrino</span><span class="word-pt">janela de trem</span></div>
+                <button class="save-btn saved">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8v10l-4-2.6L3 12V2z"/></svg>
+                  <span>Salva</span>
+                </button>
+              </div>
+
+              <div class="word-row">
+                <div><span class="word-it" lang="it">macchinetta</span><span class="word-pt">máquina automática</span></div>
+                <button class="save-btn saved">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8v10l-4-2.6L3 12V2z"/></svg>
+                  <span>Salva</span>
+                </button>
+              </div>
+
+              <div class="word-row">
+                <div><span class="word-it" lang="it">serranda</span><span class="word-pt">porta de aço</span></div>
+                <button class="save-btn saved">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8v10l-4-2.6L3 12V2z"/></svg>
+                  <span>Salva</span>
+                </button>
+              </div>
+
+              <div class="word-row">
+                <div><span class="word-it" lang="it">binario</span><span class="word-pt">plataforma</span></div>
+                <button class="save-btn">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8v10l-4-2.6L3 12V2z"/></svg>
+                  <span>Salvar</span>
+                </button>
+              </div>
+
+              <div class="word-row">
+                <div><span class="word-it" lang="it">assaggiare</span><span class="word-pt">provar</span></div>
+                <button class="save-btn">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8v10l-4-2.6L3 12V2z"/></svg>
+                  <span>Salvar</span>
+                </button>
+              </div>
+
+              <button class="post-more">Ver também biglietto e outras 12 palavras novas da história</button>
+            </section>
+
+            <section class="next-section">
+              <div class="micro next-heading">Continuar no mesmo tema · Viagem e trens</div>
+              <p class="next-sub">Reencontrar as mesmas palavras em outro contexto fixa o sentido sem interromper o ritmo de leitura.</p>
+
+              <div class="next-card-stack">
+                <article class="story-card featured">
+                  <div class="card-meta">
+                    <span class="cefr a2">A2</span>
+                    <span>Viagem · Trem</span>
+                    <span>· 4 min</span>
+                  </div>
+                  <h4 class="card-title">Biglietto per Firenze</h4>
+                  <div class="overlap-pill">Repete 11 palavras desta história (binario, biglietto, stazione…)</div>
+                  <div>
+                    <button class="btn-primary">Ler próxima história</button>
+                  </div>
+                </article>
+
+                <article class="story-card">
+                  <div class="card-meta">
+                    <span class="cefr a2">A2</span>
+                    <span>Ensaio · Trem</span>
+                    <span>· 5 min</span>
+                  </div>
+                  <h4 class="card-title">Storia delle ferrovie italiane</h4>
+                  <div class="thermo">
+                    <div class="thermo-text">
+                      <span>Não-ficção · <strong>17% palavras novas</strong></span>
+                      <span><strong>ponto ideal</strong></span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <div class="reader-dock">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill" style="width: 100%"></div>
+            </div>
+            <div class="done-dock-row">
+              <span>2:14 / 2:14 · Narração concluída</span>
+              <button class="tr-toggle">Voltar à Biblioteca</button>
+            </div>
+            <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="tradeoffs">
+    <h2 class="tradeoffs-title">Compromissos desta direção · A · Editorial inline</h2>
+    <ul class="tradeoffs-list">
+      <li><strong>Ganha continuidade sem camadas sobrepostas:</strong> pré-leitura opcional, divisão por cenas com minutagem, revisão das palavras consultadas e próxima leitura temática moram na própria coluna editorial, sem gavetas modais nem abas extras.</li>
+      <li><strong>Ganha aquisição lexical natural (narrow reading):</strong> o termômetro pessoal no card e no colofão combina-se ao convite de continuar no mesmo tema repetindo palavras recém-vistas, evitando qualquer sensação de prova ou quiz escolar ao fim do conto.</li>
+      <li><strong>Sacrifica compacidade vertical no topo do leitor:</strong> quando a sanfona de vocabulário pré-leitura está aberta ou a chave está em Frases, o texto ocupa mais altura de rolagem e mostra menos linhas simultâneas do que uma página de prosa enxuta com apoios recolhidos em painel.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  const readerBody = document.getElementById('reader-body');
+  const segs = Array.from(document.querySelectorAll('.seg'));
+  const dockFill = document.getElementById('dock-fill');
+  const dockStatus = document.getElementById('dock-status');
+  const trBtn = document.getElementById('tr-btn');
+
+  function activateSeg(seg) {
+    segs.forEach(s => s.classList.toggle('active', s === seg));
+    dockFill.style.width = seg.dataset.pct;
+    dockStatus.textContent = seg.dataset.ts + ' / 2:14 · ' + seg.dataset.scene;
+  }
+
+  segs.forEach(seg => seg.addEventListener('click', () => activateSeg(seg)));
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      readerBody.classList.toggle('prose-mode', btn.dataset.mode === 'prose');
+    });
+  });
+
+  document.getElementById('acc-btn').addEventListener('click', () => {
+    document.getElementById('pre-vocab').classList.toggle('collapsed');
+  });
+
+  document.querySelectorAll('.vocab-pill').forEach(pill => {
+    pill.addEventListener('click', () => pill.classList.toggle('revealed'));
+  });
+
+  trBtn.addEventListener('click', () => {
+    const on = readerBody.classList.toggle('show-tr');
+    trBtn.textContent = on ? 'Ocultar tradução' : 'Mostrar tradução';
+  });
+
+  document.getElementById('prev-seg').addEventListener('click', () => {
+    const idx = segs.findIndex(s => s.classList.contains('active'));
+    activateSeg(segs[idx > 0 ? idx - 1 : 0]);
+  });
+
+  document.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const saved = btn.classList.toggle('saved');
+      btn.querySelector('span').textContent = saved ? 'Salva' : 'Salvar';
+      btn.querySelector('svg').setAttribute('fill', saved ? 'currentColor' : 'none');
+      const total = document.querySelectorAll('.save-btn.saved').length;
+      document.getElementById('saved-counter').textContent = '6 consultadas · ' + total + ' salvas';
+    });
+  });
+</script>
+</body>
+</html>

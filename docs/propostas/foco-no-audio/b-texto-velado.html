@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · b-texto-velado — Postilla</title>
+<style>
+  :root {
+    --page-bg: #F0EFEA;
+    --bg: #FDFDFC;
+    --surface: #F6F6F3;
+    --surface-2: #EDECE8;
+    --ink: #181713;
+    --ink-muted: #5C5B55;
+    --ink-faint: #878681;
+    --rule: #DDDCD8;
+    --rule-strong: #C8C7C2;
+    --on-ink: #FDFDFC;
+    --accent: #F2C200;
+    --sentence-bg: #DDDCD8;
+    --chip-a2-bg: #C6EBDC;
+    --chip-a2-ink: #0E3629;
+    --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --font-body: 'Literata', 'Iowan Old Style', Charter, Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    min-height: 100vh;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .proposal-header {
+    width: 100%;
+    max-width: 840px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .proposal-kicker {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 8px;
+  }
+
+  .proposal-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+
+  .proposal-thesis {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .frames-stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 36px;
+    width: 100%;
+  }
+
+  .frame-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 390px;
+  }
+
+  .frame-label {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .frame-label-title {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 2px;
+  }
+
+  .frame-label-sub {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 48px;
+    background: var(--bg);
+    box-shadow:
+      0 24px 60px rgba(24, 23, 19, 0.12),
+      0 2px 8px rgba(24, 23, 19, 0.06),
+      0 0 0 1px rgba(24, 23, 19, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    height: 47px;
+    flex-shrink: 0;
+    padding: 14px 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    position: relative;
+  }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 30px;
+    border-radius: 999px;
+    background: #181713;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .app-bar {
+    height: 56px;
+    flex-shrink: 0;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface);
+  }
+
+  .icon-btn.listen-toggle {
+    position: relative;
+  }
+
+  .icon-btn.listen-toggle[aria-pressed="true"] {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .app-bar-title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 2px;
+  }
+
+  .app-bar-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .reader-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    scrollbar-width: none;
+  }
+
+  .reader-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .story-header {
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .story-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-faint);
+  }
+
+  .level-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--chip-a2-bg);
+    color: var(--chip-a2-ink);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .story-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .paragraph {
+    position: relative;
+    margin: 0 0 20px;
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 34px;
+    color: var(--ink);
+  }
+
+  .paragraph:last-of-type {
+    margin-bottom: 10px;
+  }
+
+  .marked-rail {
+    position: absolute;
+    left: -10px;
+    width: 2px;
+    background: var(--rule-strong);
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: top 180ms ease, height 180ms ease, opacity 160ms ease;
+  }
+
+  .marked-rail.visible {
+    opacity: 1;
+  }
+
+  .sentence {
+    position: relative;
+    border-radius: 4px;
+    padding: 2px 3px;
+    margin: 0 1px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .sentence[data-marked="true"] {
+    background: linear-gradient(
+      to bottom,
+      transparent 4px,
+      var(--sentence-bg) 4px,
+      var(--sentence-bg) 30px,
+      transparent 30px
+    );
+  }
+
+  .reader.listening-on .sentence[data-revealed="false"] {
+    color: transparent;
+    user-select: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 6px,
+      var(--surface-2) 6px,
+      var(--surface-2) 28px,
+      transparent 28px
+    );
+  }
+
+  .reader.listening-on .sentence[data-revealed="false"]:hover {
+    background: linear-gradient(
+      to bottom,
+      transparent 6px,
+      #E4E3DE 6px,
+      #E4E3DE 28px,
+      transparent 28px
+    );
+  }
+
+  .reader.listening-on .sentence[data-marked="true"][data-revealed="false"] {
+    color: transparent;
+    background: linear-gradient(
+      to bottom,
+      transparent 5px,
+      var(--sentence-bg) 5px,
+      var(--sentence-bg) 29px,
+      transparent 29px
+    );
+  }
+
+  .reader.listening-on .sentence[data-revealed="false"] .saved-word {
+    text-decoration: none;
+  }
+
+  .saved-word {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--ink-faint);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .inline-cue-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+  }
+
+  .cue-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-left: -10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+
+  .cue-btn:hover {
+    color: var(--ink-muted);
+    background: var(--surface);
+  }
+
+  .revealed-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .inline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .inline-pill:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .inline-pill[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+
+  .translation-card {
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border-left: 2px solid var(--rule-strong);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink-muted);
+  }
+
+  .translation-label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+
+  .dock-wrap {
+    flex-shrink: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 2px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 38%;
+    transition: width 260ms ease;
+  }
+
+  .dock-controls {
+    padding: 8px 12px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .play-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    background: var(--ink);
+    color: var(--on-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+
+  .play-btn:active {
+    transform: scale(0.96);
+  }
+
+  .dock-listen-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .dock-pill {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .dock-pill:hover {
+    background: var(--surface);
+  }
+
+  .dock-pill[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+
+  .dock-text-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .dock-text-btn:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .dock-text-btn[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .dock-normal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 8px;
+    padding-left: 6px;
+  }
+
+  .read-progress-label {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .home-indicator-bar {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 10px;
+  }
+
+  .home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: 0.9;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .pros-cons {
+    width: 100%;
+    max-width: 840px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .pros-cons-title {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 12px;
+  }
+
+  .pros-cons-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--ink-muted);
+  }
+
+  .pros-cons-list strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @keyframes pulseReplay {
+    0% { opacity: 1; }
+    45% { opacity: 0.45; }
+    100% { opacity: 1; }
+  }
+
+  .replaying {
+    animation: pulseReplay 420ms ease;
+  }
+</style>
+</head>
+<body>
+  <main class="canvas">
+    <header class="proposal-header">
+      <p class="proposal-kicker">Proposta de UI/UX · Modo foco no áudio</p>
+      <h1 class="proposal-title">B · b-texto-velado</h1>
+      <p class="proposal-thesis">Mantém a página do Leitor intacta com as frases veladas por barras editoriais; tocar numa frase desvela só ela no lugar, e um controle revela o texto todo.</p>
+    </header>
+
+    <section class="frames-stage" aria-label="Protótipos interativos em frames de celular">
+      <div class="frame-column">
+        <div class="frame-label">
+          <p class="frame-label-title">1 · História velada</p>
+          <p class="frame-label-sub">Parágrafos §1–§3 como silhuetas silenciosas; §3 F2 marcada pela narração em curso.</p>
+        </div>
+        <div class="phone" data-frame="0"></div>
+      </div>
+
+      <div class="frame-column">
+        <div class="frame-label">
+          <p class="frame-label-title">2 · Frase atual desvelada in-place</p>
+          <p class="frame-label-sub">Só §3 F2 legível em italiano no lugar exato, com opção discreta de tradução PT ou texto inteiro.</p>
+        </div>
+        <div class="phone" data-frame="1"></div>
+      </div>
+    </section>
+
+    <section class="pros-cons" aria-label="Prós e trocas">
+      <h2 class="pros-cons-title">Prós e trocas</h2>
+      <ul class="pros-cons-list">
+        <li><strong>Orientação espacial preservada:</strong> a silhueta dos parágrafos §1–§3 permanece na página, deixando visível em que ponto da história a escuta está sem trocar de tela.</li>
+        <li><strong>Conferência cirúrgica in-place:</strong> tocar na frase marcada (ou em qualquer faixa) desvela apenas aquele trecho no exato lugar dentro do parágrafo, mantendo o resto silencioso.</li>
+        <li><strong>Troca de densidade:</strong> mesmo veladas, as faixas ocupam a coluna de leitura (menos vazia que um player dedicado) e revelam que há tradução ou texto completo a um toque na doca.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const PARAGRAPHS = [
+    {
+      id: 'p1',
+      sentences: [
+        {
+          id: 'p1s1',
+          html: 'Marta arriva in stazione alle sette.',
+          pt: 'Marta chega à estação às sete.',
+          pct: 10
+        },
+        {
+          id: 'p1s2',
+          html: 'Il <span class="saved-word">binario</span> è quasi vuoto e l\'aria sa di caffè.',
+          pt: 'A plataforma está quase vazia e o ar tem cheiro de café.',
+          pct: 17
+        },
+        {
+          id: 'p1s3',
+          html: 'Compra un <span class="saved-word">biglietto</span> alla macchinetta e si siede vicino al finestrino.',
+          pt: 'Compra um bilhete na máquina e se senta perto da janela.',
+          pct: 24
+        }
+      ]
+    },
+    {
+      id: 'p2',
+      sentences: [
+        {
+          id: 'p2s1',
+          html: 'Il treno parte in orario.',
+          pt: 'O trem parte no horário.',
+          pct: 28
+        },
+        {
+          id: 'p2s2',
+          html: 'Fuori, la città si sveglia piano: un ragazzo in bicicletta, una signora con il cane, le <span class="saved-word">serrande</span> dei negozi che si alzano.',
+          pt: 'Lá fora, a cidade acorda devagar: um rapaz de bicicleta, uma senhora com o cachorro, as portas das lojas que se levantam.',
+          pct: 33
+        }
+      ]
+    },
+    {
+      id: 'p3',
+      sentences: [
+        {
+          id: 'p3s1',
+          html: 'Accanto a lei c\'è un uomo anziano che legge il giornale.',
+          pt: 'Ao lado dela há um senhor idoso lendo o jornal.',
+          pct: 35
+        },
+        {
+          id: 'p3s2',
+          html: 'A un certo punto la guarda e chiede: «Va anche lei a Bologna?»',
+          pt: 'Em certo momento, ele olha para ela e pergunta: «A senhora também vai para Bolonha?»',
+          pct: 38
+        },
+        {
+          id: 'p3s3',
+          html: 'Marta sorride e risponde di sì.',
+          pt: 'Marta sorri e responde que sim.',
+          pct: 44
+        },
+        {
+          id: 'p3s4',
+          html: 'Va a trovare sua nonna, che non vede da due anni.',
+          pt: 'Vai visitar a avó, que não vê há dois anos.',
+          pct: 50
+        }
+      ]
+    }
+  ];
+
+  const P3_IDS = ['p3s1', 'p3s2', 'p3s3', 'p3s4'];
+
+  const ICONS = {
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    more: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+    eyeOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+    eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    headphones: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+    prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>',
+    play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 19 12 7 20 7 4"/></svg>',
+    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>',
+    replay: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    signal: '<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="10" x2="2" y2="8"/><line x1="6" y1="10" x2="6" y2="6"/><line x1="10" y1="10" x2="10" y2="4"/><line x1="14" y1="10" x2="14" y2="2"/></svg>',
+    battery: '<svg width="22" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1.5" width="18" height="9" rx="2.5"/><path d="M21 4.5v3"/><rect x="3" y="3.5" width="13" height="5" rx="1" fill="currentColor" stroke="none"/></svg>'
+  };
+
+  function findSentence(id) {
+    for (const p of PARAGRAPHS) {
+      for (const s of p.sentences) {
+        if (s.id === id) return s;
+      }
+    }
+    return PARAGRAPHS[2].sentences[1];
+  }
+
+  function createPhoneState(initialRevealed) {
+    return {
+      listeningMode: true,
+      playing: true,
+      markedId: 'p3s2',
+      revealedIds: new Set(initialRevealed),
+      showPt: false,
+      timer: null
+    };
+  }
+
+  const states = [
+    createPhoneState([]),
+    createPhoneState(['p3s2'])
+  ];
+
+  function buildPhoneMarkup(frameIdx) {
+    const paragraphsHtml = PARAGRAPHS.map((p) => {
+      const sentencesHtml = p.sentences
+        .map((s) => `<span class="sentence" data-id="${s.id}" data-marked="false" data-revealed="false">${s.html}</span>`)
+        .join(' ');
+      const rail = p.id === 'p3' ? '<span class="marked-rail" aria-hidden="true"></span>' : '';
+      return `<p class="paragraph" data-pid="${p.id}">${rail}${sentencesHtml}</p>`;
+    }).join('');
+
+    return `
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="dynamic-island" aria-hidden="true"></div>
+        <div class="status-icons" aria-hidden="true">
+          ${ICONS.signal}
+          ${ICONS.battery}
+        </div>
+      </div>
+
+      <header class="app-bar">
+        <button class="icon-btn" type="button" aria-label="Voltar">${ICONS.back}</button>
+        <div class="app-bar-title">Il treno per Bologna</div>
+        <div class="app-bar-actions">
+          <button class="icon-btn listen-toggle" type="button" data-action="toggle-listen" aria-pressed="true" title="Modo escuta" aria-label="Alternar modo escuta">${ICONS.eyeOff}</button>
+          <button class="icon-btn" type="button" aria-label="Tipografia">Aa</button>
+          <button class="icon-btn" type="button" aria-label="Mais opções">${ICONS.more}</button>
+        </div>
+      </header>
+
+      <div class="reader-scroll reader listening-on" data-reader>
+        <div class="story-header">
+          <div class="story-meta">
+            <span class="level-chip">A2</span>
+            <span>Viagem · 2 min · narração de 4:12</span>
+          </div>
+          <h2 class="story-title">Il treno per Bologna</h2>
+        </div>
+
+        ${paragraphsHtml}
+
+        <div class="inline-cue-row" data-cue-row></div>
+        <div class="translation-card hidden" data-pt-card>
+          <span class="translation-label">Tradução (PT)</span>
+          <span data-pt-text></span>
+        </div>
+      </div>
+
+      <footer class="dock-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" data-progress-fill></div>
+        </div>
+        <div class="dock-controls">
+          <div class="transport">
+            <button class="icon-btn" type="button" data-action="prev" aria-label="Frase anterior" title="Frase anterior">${ICONS.prev}</button>
+            <button class="play-btn" type="button" data-action="play" aria-label="Pausar narração" title="Reproduzir ou pausar">${ICONS.pause}</button>
+            <button class="icon-btn" type="button" data-action="replay" aria-label="Ouvir de novo" title="Ouvir de novo">${ICONS.replay}</button>
+          </div>
+
+          <div class="dock-listen-actions" data-dock-listen>
+            <button class="dock-pill" type="button" data-action="toggle-current"></button>
+            <button class="dock-text-btn" type="button" data-action="toggle-all"></button>
+          </div>
+
+          <div class="dock-normal-actions hidden" data-dock-normal>
+            <span class="read-progress-label" data-read-pct>38% lido</span>
+            <button class="dock-pill" type="button" data-action="toggle-pt-normal">Mostrar tradução</button>
+          </div>
+        </div>
+        <div class="home-indicator-bar" aria-hidden="true">
+          <div class="home-indicator"></div>
+        </div>
+      </footer>
+    `;
+  }
+
+  function renderFrame(phoneEl, state) {
+    const reader = phoneEl.querySelector('[data-reader]');
+    const listenBtn = phoneEl.querySelector('[data-action="toggle-listen"]');
+    const playBtn = phoneEl.querySelector('[data-action="play"]');
+    const progressFill = phoneEl.querySelector('[data-progress-fill]');
+    const dockListen = phoneEl.querySelector('[data-dock-listen]');
+    const dockNormal = phoneEl.querySelector('[data-dock-normal]');
+    const toggleCurrentBtn = phoneEl.querySelector('[data-action="toggle-current"]');
+    const toggleAllBtn = phoneEl.querySelector('[data-action="toggle-all"]');
+    const togglePtNormalBtn = phoneEl.querySelector('[data-action="toggle-pt-normal"]');
+    const readPct = phoneEl.querySelector('[data-read-pct]');
+    const cueRow = phoneEl.querySelector('[data-cue-row]');
+    const ptCard = phoneEl.querySelector('[data-pt-card]');
+    const ptText = phoneEl.querySelector('[data-pt-text]');
+
+    reader.classList.toggle('listening-on', state.listeningMode);
+    listenBtn.setAttribute('aria-pressed', String(state.listeningMode));
+    listenBtn.innerHTML = state.listeningMode ? ICONS.eyeOff : ICONS.headphones;
+
+    playBtn.innerHTML = state.playing ? ICONS.pause : ICONS.play;
+    playBtn.setAttribute('aria-label', state.playing ? 'Pausar narração' : 'Reproduzir narração');
+
+    const markedSentence = findSentence(state.markedId);
+    progressFill.style.width = `${markedSentence.pct}%`;
+    readPct.textContent = `${markedSentence.pct}% lido`;
+
+    const allIds = PARAGRAPHS.flatMap((p) => p.sentences.map((s) => s.id));
+    const allRevealed = allIds.every((id) => state.revealedIds.has(id));
+    const currentRevealed = state.revealedIds.has(state.markedId);
+
+    phoneEl.querySelectorAll('.sentence').forEach((el) => {
+      const id = el.dataset.id;
+      el.dataset.marked = String(id === state.markedId);
+      el.dataset.revealed = String(!state.listeningMode || state.revealedIds.has(id));
+    });
+
+    dockListen.classList.toggle('hidden', !state.listeningMode);
+    dockNormal.classList.toggle('hidden', state.listeningMode);
+
+    if (state.listeningMode) {
+      toggleCurrentBtn.textContent = currentRevealed ? 'Ocultar frase' : 'Mostrar frase';
+      toggleCurrentBtn.setAttribute('aria-pressed', String(currentRevealed));
+      toggleAllBtn.textContent = allRevealed ? 'Ocultar texto' : 'Texto todo';
+      toggleAllBtn.setAttribute('aria-pressed', String(allRevealed));
+    } else {
+      togglePtNormalBtn.textContent = state.showPt ? 'Ocultar tradução' : 'Mostrar tradução';
+      togglePtNormalBtn.setAttribute('aria-pressed', String(state.showPt));
+    }
+
+    if (state.listeningMode) {
+      if (!currentRevealed) {
+        cueRow.innerHTML = `<button class="cue-btn" type="button" data-action="toggle-current">${ICONS.eye}<span>Toque na frase para revelar</span></button>`;
+        ptCard.classList.add('hidden');
+      } else {
+        cueRow.innerHTML = `
+          <div class="revealed-tools">
+            <button class="inline-pill" type="button" data-action="toggle-pt" aria-pressed="${state.showPt}">${state.showPt ? 'Ocultar tradução PT' : 'Ver tradução PT'}</button>
+            ${!allRevealed ? '<button class="inline-pill" type="button" data-action="toggle-all">Revelar texto todo</button>' : ''}
+          </div>
+        `;
+        if (state.showPt) {
+          ptText.textContent = markedSentence.pt;
+          ptCard.classList.remove('hidden');
+        } else {
+          ptCard.classList.add('hidden');
+        }
+      }
+    } else {
+      cueRow.innerHTML = '';
+      if (state.showPt) {
+        ptText.textContent = markedSentence.pt;
+        ptCard.classList.remove('hidden');
+      } else {
+        ptCard.classList.add('hidden');
+      }
+    }
+
+    requestAnimationFrame(() => updateMarkedRail(phoneEl, state));
+  }
+
+  function updateMarkedRail(phoneEl, state) {
+    const p3 = phoneEl.querySelector('.paragraph[data-pid="p3"]');
+    const rail = p3 && p3.querySelector('.marked-rail');
+    const markedEl = p3 && p3.querySelector(`.sentence[data-id="${state.markedId}"]`);
+    if (!rail || !markedEl) return;
+
+    const top = markedEl.offsetTop + 4;
+    const height = Math.max(24, markedEl.offsetHeight - 8);
+    rail.style.top = `${top}px`;
+    rail.style.height = `${height}px`;
+    rail.classList.add('visible');
+  }
+
+  function advanceP3(phoneEl, state, dir) {
+    const idx = P3_IDS.indexOf(state.markedId);
+    const currentIdx = idx === -1 ? 1 : idx;
+    const nextIdx = (currentIdx + dir + P3_IDS.length) % P3_IDS.length;
+    const wasRevealed = state.revealedIds.has(state.markedId);
+    const oldId = state.markedId;
+    state.markedId = P3_IDS[nextIdx];
+    if (wasRevealed && state.revealedIds.size === 1 && state.revealedIds.has(oldId)) {
+      state.revealedIds.delete(oldId);
+      state.revealedIds.add(state.markedId);
+    }
+    renderFrame(phoneEl, state);
+  }
+
+  function syncTimer(phoneEl, state) {
+    if (state.timer) {
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+    if (state.playing) {
+      state.timer = setInterval(() => {
+        advanceP3(phoneEl, state, 1);
+      }, 3600);
+    }
+  }
+
+  function toggleSentenceReveal(state, id) {
+    if (state.revealedIds.has(id)) {
+      state.revealedIds.delete(id);
+      if (id === state.markedId) state.showPt = false;
+    } else {
+      state.revealedIds.add(id);
+    }
+  }
+
+  function toggleAllReveal(state) {
+    const allIds = PARAGRAPHS.flatMap((p) => p.sentences.map((s) => s.id));
+    const allRevealed = allIds.every((id) => state.revealedIds.has(id));
+    if (allRevealed) {
+      state.revealedIds.clear();
+      state.showPt = false;
+    } else {
+      allIds.forEach((id) => state.revealedIds.add(id));
+    }
+  }
+
+  document.querySelectorAll('.phone').forEach((phoneEl) => {
+    const frameIdx = Number(phoneEl.dataset.frame);
+    const state = states[frameIdx];
+    phoneEl.innerHTML = buildPhoneMarkup(frameIdx);
+
+    phoneEl.addEventListener('click', (event) => {
+      const actionEl = event.target.closest('[data-action]');
+      if (actionEl) {
+        const action = actionEl.dataset.action;
+        if (action === 'toggle-listen') {
+          state.listeningMode = !state.listeningMode;
+          renderFrame(phoneEl, state);
+          return;
+        }
+        if (action === 'toggle-current') {
+          toggleSentenceReveal(state, state.markedId);
+          renderFrame(phoneEl, state);
+          return;
+        }
+        if (action === 'toggle-all') {
+          toggleAllReveal(state);
+          renderFrame(phoneEl, state);
+          return;
+        }
+        if (action === 'toggle-pt' || action === 'toggle-pt-normal') {
+          state.showPt = !state.showPt;
+          renderFrame(phoneEl, state);
+          return;
+        }
+        if (action === 'play') {
+          state.playing = !state.playing;
+          syncTimer(phoneEl, state);
+          renderFrame(phoneEl, state);
+          return;
+        }
+        if (action === 'prev') {
+          advanceP3(phoneEl, state, -1);
+          if (state.playing) syncTimer(phoneEl, state);
+          return;
+        }
+        if (action === 'replay') {
+          const markedEl = phoneEl.querySelector(`.sentence[data-id="${state.markedId}"]`);
+          const fill = phoneEl.querySelector('[data-progress-fill]');
+          if (markedEl) {
+            markedEl.classList.remove('replaying');
+            void markedEl.offsetWidth;
+            markedEl.classList.add('replaying');
+          }
+          if (fill) {
+            const targetPct = findSentence(state.markedId).pct;
+            fill.style.width = `${Math.max(4, targetPct - 5)}%`;
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                fill.style.width = `${targetPct}%`;
+              });
+            });
+          }
+          if (!state.playing) {
+            state.playing = true;
+            syncTimer(phoneEl, state);
+            renderFrame(phoneEl, state);
+          }
+          return;
+        }
+      }
+
+      const sentenceEl = event.target.closest('.sentence');
+      if (sentenceEl && state.listeningMode) {
+        toggleSentenceReveal(state, sentenceEl.dataset.id);
+        renderFrame(phoneEl, state);
+      }
+    });
+
+    renderFrame(phoneEl, state);
+    syncTimer(phoneEl, state);
+  });
+})();
+</script>
+</body>
+</html>

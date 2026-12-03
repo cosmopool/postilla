@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B · b-fluxo-completo — Narração em segundo plano (Postilla)</title>
+<style>
+  :root {
+    --color-bg: #FDFDFC;
+    --color-surface: #F6F6F3;
+    --color-surface-2: #EDECE8;
+    --color-ink: #181713;
+    --color-ink-muted: #5C5B55;
+    --color-ink-faint: #878681;
+    --color-rule: #DDDCD8;
+    --color-rule-strong: #C8C7C2;
+    --color-on-ink: #FDFDFC;
+    --color-accent: #F2C200;
+    --color-accent-soft: #FFEB99;
+    --color-word-selected-line: #C99A00;
+    --color-sentence-bg: #DDDCD8;
+    --color-level-a1-bg: #DEF7EC;
+    --color-level-a1-ink: #0E3629;
+
+    --color-lock-bg: #161512;
+    --color-lock-card: rgba(38, 36, 31, 0.88);
+    --color-lock-card-android: #24231E;
+    --color-lock-ink: #FDFDFC;
+    --color-lock-muted: rgba(253, 253, 252, 0.68);
+    --color-lock-subtle: rgba(253, 253, 252, 0.14);
+    --color-scrim: rgb(24 23 19 / 0.40);
+
+    --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --font-text: 'Literata', 'Iowan Old Style', Charter, Georgia, serif;
+    --font-os: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, system-ui, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #F0EFEA;
+    color: var(--color-ink);
+    font-family: var(--font-os);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 24px 64px;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    max-width: 820px;
+    margin: 0 auto 36px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-rule-strong);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    margin-bottom: 12px;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--color-ink);
+    margin-bottom: 10px;
+  }
+
+  .page-thesis {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 32px;
+    margin-bottom: 44px;
+  }
+
+  .frame-col {
+    width: 390px;
+    flex: 0 0 390px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .frame-caption {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 0 6px;
+  }
+
+  .frame-caption-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .frame-caption-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 46px;
+    background: var(--color-bg);
+    border: 8px solid #1E1D19;
+    box-shadow:
+      0 24px 54px -18px rgba(24, 23, 19, 0.24),
+      0 4px 14px -2px rgba(24, 23, 19, 0.10),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone--lock {
+    background:
+      radial-gradient(120% 80% at 20% 10%, rgba(242, 194, 0, 0.14) 0%, transparent 55%),
+      radial-gradient(90% 70% at 85% 90%, rgba(14, 54, 41, 0.22) 0%, transparent 60%),
+      linear-gradient(180deg, #1F1E1A 0%, #12110E 100%);
+    color: var(--color-lock-ink);
+  }
+
+  .status-bar {
+    height: 46px;
+    padding: 14px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .status-bar--light {
+    color: var(--color-ink);
+  }
+
+  .status-bar--dark {
+    color: var(--color-lock-ink);
+  }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    width: 104px;
+    height: 26px;
+    border-radius: 999px;
+    background: #0D0C0A;
+  }
+
+  .android-camera {
+    position: absolute;
+    left: 50%;
+    top: 13px;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0D0C0A;
+    box-shadow: inset 0 0 0 2px #262521;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Reader App Layout (Frames 1 & 3) */
+  .reader-topbar {
+    height: 52px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-bg);
+    flex-shrink: 0;
+  }
+
+  .reader-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+
+  .reader-meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-level-a1-bg);
+    color: var(--color-level-a1-ink);
+    letter-spacing: 0.03em;
+  }
+
+  .progress-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reader-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 24px 28px;
+    scroll-behavior: smooth;
+  }
+
+  .reader-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .reader-scroll::-webkit-scrollbar-thumb {
+    background: var(--color-rule-strong);
+    border-radius: 999px;
+  }
+
+  .story-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-faint);
+    margin-bottom: 6px;
+  }
+
+  .story-title {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin-bottom: 4px;
+  }
+
+  .story-author {
+    font-family: var(--font-text);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--color-ink-muted);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .story-body {
+    font-family: var(--font-text);
+    font-size: 18px;
+    line-height: 1.72;
+    color: var(--color-ink);
+  }
+
+  .story-body p + p {
+    margin-top: 16px;
+  }
+
+  .sentence {
+    border-radius: 5px;
+    padding: 2px 3px;
+    margin: 0 -3px;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+    cursor: pointer;
+  }
+
+  .sentence:hover {
+    background: var(--color-surface-2);
+  }
+
+  .sentence.is-active {
+    background: var(--color-sentence-bg);
+    box-shadow: inset 0 -2px 0 var(--color-word-selected-line);
+  }
+
+  .sync-strip {
+    margin: 0 18px 10px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--color-ink-muted);
+    flex-shrink: 0;
+  }
+
+  .sync-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .sync-dot.is-paused {
+    background: var(--color-ink-faint);
+  }
+
+  .sync-strip-right {
+    font-weight: 600;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .reader-dock {
+    position: relative;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-rule);
+    padding: 12px 18px 26px;
+    flex-shrink: 0;
+  }
+
+  .dock-progress-track {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-rule);
+  }
+
+  .dock-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--color-accent);
+    transition: width 120ms linear;
+  }
+
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dock-info {
+    min-width: 0;
+  }
+
+  .dock-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dock-time {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dock-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dock-btn {
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--color-rule-strong);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-os);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 80ms ease;
+  }
+
+  .dock-btn:hover {
+    background: var(--color-surface-2);
+  }
+
+  .dock-btn:active {
+    transform: scale(0.97);
+  }
+
+  .dock-btn--play {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+
+  .dock-btn--play:hover {
+    background: #2C2A24;
+  }
+
+  .dock-btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  /* Frame 1 Android 13+ Permission Dialog Overlay */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--color-scrim);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 10;
+    transition: opacity 180ms ease;
+  }
+
+  .scrim.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .android-dialog {
+    width: 100%;
+    max-width: 318px;
+    background: var(--color-bg);
+    border-radius: 26px;
+    padding: 24px 22px 18px;
+    box-shadow: 0 22px 44px -10px rgba(24, 23, 19, 0.35);
+    border: 1px solid var(--color-rule);
+    text-align: center;
+  }
+
+  .android-dialog-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .android-dialog-title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+    margin-bottom: 8px;
+  }
+
+  .android-dialog-sub {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+    margin-bottom: 18px;
+  }
+
+  .android-dialog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dialog-btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 999px;
+    border: none;
+    font-family: var(--font-os);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 80ms ease, filter 120ms ease;
+  }
+
+  .dialog-btn:active {
+    transform: scale(0.985);
+  }
+
+  .dialog-btn--allow {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+
+  .dialog-btn--allow:hover {
+    filter: brightness(1.15);
+  }
+
+  .dialog-btn--deny {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+  }
+
+  .dialog-btn--deny:hover {
+    background: var(--color-rule);
+  }
+
+  .frame-subbar {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--color-ink-muted);
+  }
+
+  .frame-subbar-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .status-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--color-accent);
+  }
+
+  .status-badge-dot.is-granted {
+    background: #1C7C54;
+  }
+
+  .status-badge-dot.is-denied {
+    background: var(--color-ink-faint);
+  }
+
+  .mini-pill-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--color-rule-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-os);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .mini-pill-btn:hover {
+    background: var(--color-surface-2);
+  }
+
+  /* Frame 2: Lock Screen */
+  .lock-switcher-wrap {
+    padding: 6px 18px 4px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 3;
+  }
+
+  .os-segmented {
+    display: inline-flex;
+    background: rgba(253, 253, 252, 0.10);
+    border: 1px solid rgba(253, 253, 252, 0.14);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .os-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-lock-muted);
+    font-family: var(--font-os);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .os-seg-btn.is-active {
+    background: var(--color-lock-ink);
+    color: var(--color-ink);
+  }
+
+  .lock-clock-area {
+    text-align: center;
+    padding: 26px 24px 20px;
+  }
+
+  .lock-padlock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-lock-muted);
+    margin-bottom: 6px;
+  }
+
+  .lock-date {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-lock-muted);
+    margin-bottom: 2px;
+  }
+
+  .lock-time {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-lock-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lock-content {
+    flex: 1;
+    padding: 12px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  /* Media Card shared */
+  .media-card {
+    border-radius: 24px;
+    padding: 16px;
+    color: var(--color-lock-ink);
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .media-card--ios {
+    background: var(--color-lock-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(253, 253, 252, 0.14);
+    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.45);
+  }
+
+  .media-card--android {
+    background: var(--color-lock-card-android);
+    border: 1px solid rgba(253, 253, 252, 0.10);
+    border-radius: 28px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .media-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .media-art {
+    width: 50px;
+    height: 50px;
+    border-radius: 11px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(253, 253, 252, 0.12);
+  }
+
+  .media-art svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .media-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .media-app-badge {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+
+  .media-card--android .media-app-badge {
+    display: block;
+  }
+
+  .media-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-lock-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .media-subtitle {
+    font-size: 13px;
+    color: var(--color-lock-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .media-eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 18px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+
+  .eq-bar {
+    width: 2.5px;
+    border-radius: 99px;
+    background: var(--color-accent);
+    transition: height 160ms ease, opacity 160ms ease;
+  }
+
+  .media-eq.is-playing .eq-bar:nth-child(1) { height: 10px; animation: eq1 0.9s infinite ease-in-out; }
+  .media-eq.is-playing .eq-bar:nth-child(2) { height: 16px; animation: eq2 0.7s infinite ease-in-out; }
+  .media-eq.is-playing .eq-bar:nth-child(3) { height: 8px;  animation: eq3 1.05s infinite ease-in-out; }
+  .media-eq.is-playing .eq-bar:nth-child(4) { height: 14px; animation: eq2 0.8s infinite ease-in-out; }
+
+  .media-eq:not(.is-playing) .eq-bar {
+    height: 4px !important;
+    opacity: 0.45;
+  }
+
+  @keyframes eq1 { 0%,100% { height: 6px; } 50% { height: 15px; } }
+  @keyframes eq2 { 0%,100% { height: 15px; } 50% { height: 7px; } }
+  @keyframes eq3 { 0%,100% { height: 9px; } 50% { height: 16px; } }
+
+  /* Interactive Scrubber */
+  .scrubber-wrap {
+    margin-bottom: 12px;
+  }
+
+  .scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    --pct: 40.47%;
+  }
+
+  .scrubber:focus {
+    outline: none;
+  }
+
+  .scrubber::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--track-fill, #FDFDFC) 0%,
+      var(--track-fill, #FDFDFC) var(--pct),
+      rgba(253, 253, 252, 0.22) var(--pct),
+      rgba(253, 253, 252, 0.22) 100%
+    );
+  }
+
+  .media-card--android .scrubber::-webkit-slider-runnable-track {
+    --track-fill: var(--color-accent);
+    height: 4px;
+  }
+
+  .scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FDFDFC;
+    margin-top: -4.5px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    transition: transform 100ms ease;
+  }
+
+  .media-card--android .scrubber::-webkit-slider-thumb {
+    background: var(--color-accent);
+    width: 15px;
+    height: 15px;
+    margin-top: -5.5px;
+  }
+
+  .scrubber:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+  }
+
+  .scrubber::-moz-range-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(253, 253, 252, 0.22);
+  }
+
+  .scrubber::-moz-range-progress {
+    height: 5px;
+    border-radius: 999px;
+    background: #FDFDFC;
+  }
+
+  .media-card--android .scrubber::-moz-range-progress {
+    background: var(--color-accent);
+  }
+
+  .scrubber::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #FDFDFC;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .media-card--android .scrubber::-moz-range-thumb {
+    background: var(--color-accent);
+  }
+
+  .scrubber-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-lock-muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: -2px;
+  }
+
+  /* Transport controls on Lock Screen */
+  .media-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding-top: 2px;
+  }
+
+  .media-card--android .media-controls {
+    justify-content: space-between;
+    padding: 4px 12px 0;
+  }
+
+  .media-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-lock-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 80ms ease, background-color 140ms ease;
+    position: relative;
+  }
+
+  .media-btn--skip {
+    width: 44px;
+    height: 44px;
+  }
+
+  .media-btn--skip:hover {
+    background: rgba(253, 253, 252, 0.10);
+  }
+
+  .media-btn--skip:active {
+    transform: scale(0.92);
+  }
+
+  .media-btn--play {
+    width: 52px;
+    height: 52px;
+  }
+
+  .media-card--ios .media-btn--play:hover {
+    background: rgba(253, 253, 252, 0.10);
+  }
+
+  .media-card--android .media-btn--play {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .media-card--android .media-btn--play:hover {
+    filter: brightness(1.06);
+  }
+
+  .media-btn--play:active {
+    transform: scale(0.93);
+  }
+
+  /* Lock screen empty / denied / ended cards */
+  .lock-notice {
+    border-radius: 22px;
+    padding: 18px;
+    background: rgba(253, 253, 252, 0.08);
+    border: 1px dashed rgba(253, 253, 252, 0.22);
+    color: var(--color-lock-ink);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lock-notice.is-visible {
+    display: flex;
+  }
+
+  .lock-notice-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-lock-ink);
+  }
+
+  .lock-notice-desc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--color-lock-muted);
+  }
+
+  .lock-notice-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .lock-notice-btn {
+    border: 1px solid rgba(253, 253, 252, 0.24);
+    background: rgba(253, 253, 252, 0.12);
+    color: var(--color-lock-ink);
+    font-family: var(--font-os);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lock-notice-btn--accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+    border-color: var(--color-accent);
+  }
+
+  .lock-live-state {
+    margin-top: auto;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(253, 253, 252, 0.06);
+    border: 1px solid rgba(253, 253, 252, 0.10);
+    font-size: 12px;
+    color: var(--color-lock-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .lock-live-state strong {
+    color: var(--color-lock-ink);
+    font-weight: 600;
+  }
+
+  .lock-bottom-bar {
+    padding: 8px 26px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lock-shortcut {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(253, 253, 252, 0.11);
+    color: var(--color-lock-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.25;
+    margin: 0 auto 8px;
+    flex-shrink: 0;
+  }
+
+  .home-indicator--dark {
+    color: var(--color-lock-ink);
+    opacity: 0.45;
+  }
+
+  /* Trade-offs section */
+  .tradeoffs {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: 20px;
+    padding: 24px 28px;
+  }
+
+  .tradeoffs-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 12px;
+  }
+
+  .tradeoffs-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .tradeoffs-list li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .tradeoffs-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .tradeoffs-list strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Proposta de interação · Narração em segundo plano (v1)
+      </div>
+      <h1 class="page-title">B · b-fluxo-completo</h1>
+      <p class="page-thesis">
+        Jornada interativa ponta a ponta em 3 quadros — tela bloqueada com alternância iOS/Android e controles reais (scrubber arrastável, ±10 s, Play/Pause em JS), diálogo Android 13+ no primeiro Play, e retorno ao Leitor sincronizado.
+      </p>
+    </header>
+
+    <section class="stage" aria-label="Fluxo completo em 3 telas">
+      <!-- QUADRO 1: PRIMEIRO PLAY (ANDROID 13+) -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">1. Primeiro Play (Android 13+)</span>
+          <span class="frame-caption-tag">POST_NOTIFICATIONS</span>
+        </div>
+
+        <div class="phone" aria-label="Quadro 1: Diálogo Android 13+ no primeiro Play">
+          <div class="status-bar status-bar--light">
+            <span>10:42</span>
+            <div class="android-camera"></div>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 2.2C9.8 2.2 11.9 3.1 13.4 4.5L14.5 3.4C12.7 1.7 10.2 0.7 7.5 0.7C4.8 0.7 2.3 1.7 0.5 3.4L1.6 4.5C3.1 3.1 5.2 2.2 7.5 2.2ZM7.5 5.2C9 5.2 10.3 5.8 11.3 6.7L12.4 5.6C11.1 4.4 9.4 3.7 7.5 3.7C5.6 3.7 3.9 4.4 2.6 5.6L3.7 6.7C4.7 5.8 6 5.2 7.5 5.2ZM7.5 8.2C8.2 8.2 8.9 8.5 9.4 9L7.5 10.9L5.6 9C6.1 8.5 6.8 8.2 7.5 8.2Z" fill="currentColor"/></svg>
+              <svg width="20" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.75" y="0.75" width="16.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="12" height="5" rx="1" fill="currentColor"/><path d="M18.5 3.5V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="reader-topbar">
+            <span class="reader-back">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Biblioteca
+            </span>
+            <div class="reader-meta-pills">
+              <span class="level-pill">A1</span>
+              <span class="progress-pill">0% lido</span>
+            </div>
+          </div>
+
+          <div class="reader-scroll">
+            <div class="story-kicker">Leitura guiada</div>
+            <h2 class="story-title">Pinocchio, capitolo primo</h2>
+            <div class="story-author">Carlo Collodi</div>
+            <div class="story-body">
+              <p>
+                <span class="sentence is-active">«C’era una volta… — Un re! — diranno subito i miei piccoli lettori.»</span>
+                <span class="sentence">«No, ragazzi, avete sbagliato.»</span>
+                <span class="sentence">«C’era una volta un pezzo di legno.»</span>
+                <span class="sentence">«Non era un legno di lusso, ma un semplice pezzo da catasta, di quelli che d’inverno si mettono nelle stufe e nei caminetti per accendere il fuoco e per riscaldare le stanze.»</span>
+                <span class="sentence">«Non so come andasse, ma il fatto gli è che un bel giorno questo pezzo di legno capitò nella bottega di un vecchio falegname.»</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="reader-dock">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill" style="width: 1%;"></div>
+            </div>
+            <div class="dock-row">
+              <div class="dock-info">
+                <div class="dock-label">Narração</div>
+                <div class="dock-time">0:00 / 4:12</div>
+              </div>
+              <div class="dock-controls">
+                <button class="dock-btn" type="button" disabled>‹ Frase</button>
+                <button class="dock-btn dock-btn--play" type="button" id="f1PlayBtn" aria-label="Reproduzir">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8L13 8L4.5 13.2V2.8Z"/></svg>
+                </button>
+                <button class="dock-btn" type="button">Frase ›</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diálogo de sistema Android 13+ -->
+          <div class="scrim" id="permScrim" role="dialog" aria-modal="true" aria-labelledby="permTitle">
+            <div class="android-dialog">
+              <div class="android-dialog-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <h3 class="android-dialog-title" id="permTitle">Permitir que Postilla envie notificações?</h3>
+              <p class="android-dialog-sub">
+                Exibe controles de narração na tela bloqueada ao sair do Leitor (solicitado uma vez no primeiro Play).
+              </p>
+              <div class="android-dialog-actions">
+                <button type="button" class="dialog-btn dialog-btn--allow" id="btnAllowPerm">Permitir</button>
+                <button type="button" class="dialog-btn dialog-btn--deny" id="btnDenyPerm">Não permitir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="frame-subbar">
+          <div class="frame-subbar-status">
+            <span class="status-badge-dot" id="permDot"></span>
+            <span id="permStatusText">Diálogo exibido no 1º Play (escolha para testar)</span>
+          </div>
+          <button type="button" class="mini-pill-btn" id="btnReopenDialog">Reabrir</button>
+        </div>
+      </div>
+
+      <!-- QUADRO 2: TELA BLOQUEADA (INTERATIVA: iOS <-> ANDROID) -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">2. Tela bloqueada (Interativa)</span>
+          <span class="frame-caption-tag" id="f2CaptionTag">iOS Now Playing</span>
+        </div>
+
+        <div class="phone phone--lock" aria-label="Quadro 2: Tela bloqueada interativa">
+          <div class="status-bar status-bar--dark">
+            <span>Postilla</span>
+            <div class="dynamic-island" id="lockCutout"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0.5" y="7" width="2.5" height="3.5" rx="0.8" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="5.5" rx="0.8" fill="currentColor"/><rect x="8.5" y="3" width="2.5" height="7.5" rx="0.8" fill="currentColor"/><rect x="12.5" y="1" width="2.5" height="9.5" rx="0.8" fill="currentColor" opacity="0.4"/></svg>
+              <svg width="20" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.75" y="0.75" width="16.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="12" height="5" rx="1" fill="currentColor"/><path d="M18.5 3.5V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="lock-switcher-wrap">
+            <div class="os-segmented" role="tablist" aria-label="Alternar plataforma da tela bloqueada">
+              <button type="button" class="os-seg-btn is-active" id="btnOsIos" role="tab" aria-selected="true">iOS Now Playing</button>
+              <button type="button" class="os-seg-btn" id="btnOsAndroid" role="tab" aria-selected="false">Android Media3</button>
+            </div>
+          </div>
+
+          <div class="lock-clock-area">
+            <div class="lock-padlock">
+              <svg width="14" height="16" viewBox="0 0 14 16" fill="none"><rect x="2" y="7" width="10" height="7.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4.2 7V5C4.2 3.45 5.45 2.2 7 2.2C8.55 2.2 9.8 3.45 9.8 5V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="lock-date">Terça-feira, 24 de março</div>
+            <div class="lock-time">10:42</div>
+          </div>
+
+          <div class="lock-content">
+            <!-- Card de Mídia Nativo -->
+            <div class="media-card media-card--ios" id="mediaCard">
+              <div class="media-top">
+                <div class="media-art" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#181713"/><path d="M566.4 346.16V792.92L624.43 806.55V819.2H402.08V806.55L461.1 792.65V445.9Q446.88 435.36 425.67 419.8Q413.65 410.92 399.75 400.6V391.18L562.54 346.16Z" fill="#FDFDFC"/><circle cx="512" cy="272.07" r="67.27" fill="#F2C94C"/></svg>
+                </div>
+                <div class="media-meta">
+                  <div class="media-app-badge">Postilla · Narração</div>
+                  <div class="media-title">Pinocchio, capitolo primo</div>
+                  <div class="media-subtitle">Carlo Collodi</div>
+                </div>
+                <div class="media-eq is-playing" id="mediaEq" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+              </div>
+
+              <div class="scrubber-wrap">
+                <input
+                  type="range"
+                  class="scrubber"
+                  id="lockScrubber"
+                  min="0"
+                  max="252"
+                  value="102"
+                  step="1"
+                  aria-label="Posição da narração"
+                >
+                <div class="scrubber-times">
+                  <span id="lockElapsed">1:42</span>
+                  <span id="lockRemaining">-2:30</span>
+                </div>
+              </div>
+
+              <div class="media-controls">
+                <button type="button" class="media-btn media-btn--skip" id="btnBack10" aria-label="Voltar 10 segundos" title="Voltar 10 s">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <path d="M7.6 10.1A8 8 0 1 1 6.2 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M6.8 6.4L7.2 10.6L11.4 9.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="14" y="17.2" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                  </svg>
+                </button>
+
+                <button type="button" class="media-btn media-btn--play" id="btnLockPlay" aria-label="Pausar">
+                  <!-- Icon toggled by JS -->
+                </button>
+
+                <button type="button" class="media-btn media-btn--skip" id="btnFwd10" aria-label="Avançar 10 segundos" title="Avançar 10 s">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <path d="M20.4 10.1A8 8 0 1 0 21.8 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M21.2 6.4L20.8 10.6L16.6 9.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="14" y="17.2" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Estado Android sem notificação -->
+            <div class="lock-notice" id="androidDeniedNotice">
+              <div class="lock-notice-title">Sem card de mídia (notificação negada)</div>
+              <div class="lock-notice-desc">
+                Como <strong>POST_NOTIFICATIONS</strong> foi negada no Android 13+, o áudio segue tocando silenciosamente em segundo plano sem exibir notificação.
+              </div>
+              <div class="lock-notice-actions">
+                <button type="button" class="lock-notice-btn lock-notice-btn--accent" id="btnGrantFromLock">Permitir notificação</button>
+                <button type="button" class="lock-notice-btn" id="btnSwitchIosFromLock">Ver iOS</button>
+              </div>
+            </div>
+
+            <!-- Estado Fim da narração -->
+            <div class="lock-notice" id="endedNotice">
+              <div class="lock-notice-title">Fim da narração (4:12)</div>
+              <div class="lock-notice-desc">
+                Ao concluir a história, o card nativo desaparece da tela bloqueada e o progresso é salvo em 100%.
+              </div>
+              <div class="lock-notice-actions">
+                <button type="button" class="lock-notice-btn lock-notice-btn--accent" id="btnRestartFromEnd">Voltar para 1:42</button>
+              </div>
+            </div>
+
+            <div class="lock-live-state">
+              <div><strong>Estado ativo:</strong> <span id="lockLiveStatus">Reproduzindo · 1:42 (Frase 3)</span></div>
+              <div>Controles do sistema limitados a ±10 s e Play/Pause; transporte por frase fica só no Leitor.</div>
+            </div>
+          </div>
+
+          <div class="lock-bottom-bar">
+            <div class="lock-shortcut" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.5 2H10.5L11.5 5.5L9.5 7.5V14H6.5V7.5L4.5 5.5L5.5 2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="lock-shortcut" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8.5" r="2.2" stroke="currentColor" stroke-width="1.3"/></svg>
+            </div>
+          </div>
+          <div class="home-indicator home-indicator--dark"></div>
+        </div>
+
+        <div class="frame-subbar">
+          <div class="frame-subbar-status">
+            <span class="status-badge-dot"></span>
+            <span>Arraste o scrubber ou use ±10 s mantendo Play/Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUADRO 3: RETORNO AO LEITOR (SINCRONIZADO) -->
+      <div class="frame-col">
+        <div class="frame-caption">
+          <span class="frame-caption-title">3. Retorno ao Leitor (Sincronizado)</span>
+          <span class="frame-caption-tag" id="f3SyncTag">Frase 3 · 40% lido</span>
+        </div>
+
+        <div class="phone" aria-label="Quadro 3: Leitor sincronizado com o estado da tela bloqueada">
+          <div class="status-bar status-bar--light">
+            <span>10:44</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0.5" y="7" width="2.5" height="3.5" rx="0.8" fill="currentColor"/><rect x="4.5" y="5" width="2.5" height="5.5" rx="0.8" fill="currentColor"/><rect x="8.5" y="3" width="2.5" height="7.5" rx="0.8" fill="currentColor"/><rect x="12.5" y="1" width="2.5" height="9.5" rx="0.8" fill="currentColor" opacity="0.4"/></svg>
+              <svg width="20" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.75" y="0.75" width="16.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="12" height="5" rx="1" fill="currentColor"/><path d="M18.5 3.5V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="reader-topbar">
+            <span class="reader-back">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Biblioteca
+            </span>
+            <div class="reader-meta-pills">
+              <span class="level-pill">A1</span>
+              <span class="progress-pill" id="f3PercentBadge">40% lido</span>
+            </div>
+          </div>
+
+          <div class="reader-scroll" id="f3Scroll">
+            <div class="story-kicker">Leitura guiada</div>
+            <h2 class="story-title">Pinocchio, capitolo primo</h2>
+            <div class="story-author">Carlo Collodi</div>
+            <div class="story-body" id="f3StoryBody">
+              <p>
+                <span class="sentence" data-index="0">«C’era una volta… — Un re! — diranno subito i miei piccoli lettori.»</span>
+                <span class="sentence" data-index="1">«No, ragazzi, avete sbagliato.»</span>
+                <span class="sentence is-active" data-index="2">«C’era una volta un pezzo di legno.»</span>
+              </p>
+              <p>
+                <span class="sentence" data-index="3">«Non era un legno di lusso, ma un semplice pezzo da catasta, di quelli che d’inverno si mettono nelle stufe e nei caminetti per accendere il fuoco e per riscaldare le stanze.»</span>
+              </p>
+              <p>
+                <span class="sentence" data-index="4">«Non so come andasse, ma il fatto gli è che un bel giorno questo pezzo di legno capitò nella bottega di un vecchio falegname.»</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="sync-strip">
+            <div class="sync-strip-left">
+              <span class="sync-dot" id="f3SyncDot"></span>
+              <span id="f3SyncLabel">Sincronizado · Frase 3 (68–108 s)</span>
+            </div>
+            <span class="sync-strip-right" id="f3StateWord">Tocando</span>
+          </div>
+
+          <div class="reader-dock">
+            <div class="dock-progress-track">
+              <div class="dock-progress-fill" id="f3ProgressFill" style="width: 40.47%;"></div>
+            </div>
+            <div class="dock-row">
+              <div class="dock-info">
+                <div class="dock-label">Dock do Leitor</div>
+                <div class="dock-time" id="f3DockTime">1:42 / 4:12</div>
+              </div>
+              <div class="dock-controls">
+                <button class="dock-btn" type="button" id="btnPrevSentence" title="Frase anterior">‹ Frase</button>
+                <button class="dock-btn dock-btn--play" type="button" id="btnReaderPlay" aria-label="Pausar">
+                  <!-- Icon toggled by JS -->
+                </button>
+                <button class="dock-btn" type="button" id="btnNextSentence" title="Próxima frase">Frase ›</button>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="frame-subbar">
+          <div class="frame-subbar-status">
+            <span class="status-badge-dot is-granted"></span>
+            <span>Clique em uma frase ou no dock para sincronizar de volta</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tradeoffs" aria-label="Trade-offs desta direção">
+      <h2 class="tradeoffs-title">Trade-offs desta proposta</h2>
+      <ul class="tradeoffs-list">
+        <li>
+          <strong>Validação fiel do scrubber e preservação de estado:</strong> permite testar o comportamento exato do arraste contínuo (sem <em>snap</em> para frases) e confirmar que <code>±10 s</code> ou <em>scrub</em> mantêm o estado atual (<code>Tocando</code> ou <code>Pausado</code>).
+        </li>
+        <li>
+          <strong>Degradação explícita no Android 13+:</strong> evidencia a solicitação única de <code>POST_NOTIFICATIONS</code> no primeiro Play e torna visível que, se negada, o áudio segue em segundo plano sem exibir card de notificação.
+        </li>
+        <li>
+          <strong>Fronteira clara entre controles:</strong> mantém <code>±10 s</code> exclusivo da tela bloqueada/sistema e o transporte por frase (<code>‹ Frase</code> / <code>Frase ›</code>) exclusivo do dock do Leitor, evitando botões redundantes no card nativo.
+        </li>
+        <li>
+          <strong>Custo de sincronia bidirecional:</strong> exige manter uma fonte única de verdade (timestamp <code>T</code>, estado <code>Play/Pause</code> e progresso salvo em troca de parágrafo, pausa ou fim) sempre alinhada entre o player nativo e o Leitor ao retornar.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const DURATION = 252; // 4:12
+      const SENTENCES = [
+        { id: 1, start: 0,   end: 32,  label: 'Frase 1 (0–32 s)' },
+        { id: 2, start: 32,  end: 68,  label: 'Frase 2 (32–68 s)' },
+        { id: 3, start: 68,  end: 108, label: 'Frase 3 (68–108 s)' },
+        { id: 4, start: 108, end: 178, label: 'Frase 4 (108–178 s)' },
+        { id: 5, start: 178, end: 252, label: 'Frase 5 (178–252 s)' }
+      ];
+
+      const ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 3.2L14.5 9L5 14.8V3.2Z"/></svg>';
+      const ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="4.5" y="3.5" width="3.2" height="11" rx="1"/><rect x="10.3" y="3.5" width="3.2" height="11" rx="1"/></svg>';
+      const ICON_LOCK_PLAY = '<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor"><path d="M7.8 4.8L21.2 13L7.8 21.2V4.8Z"/></svg>';
+      const ICON_LOCK_PAUSE = '<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor"><rect x="6.8" y="5.2" width="4.4" height="15.6" rx="1.4"/><rect x="14.8" y="5.2" width="4.4" height="15.6" rx="1.4"/></svg>';
+
+      const state = {
+        time: 102,        // 1:42 -> Frase 3
+        isPlaying: true,
+        os: 'ios',        // 'ios' | 'android'
+        perm: 'pending'   // 'pending' | 'granted' | 'denied'
+      };
+
+      // Elements
+      const permScrim = document.getElementById('permScrim');
+      const btnAllowPerm = document.getElementById('btnAllowPerm');
+      const btnDenyPerm = document.getElementById('btnDenyPerm');
+      const btnReopenDialog = document.getElementById('btnReopenDialog');
+      const permDot = document.getElementById('permDot');
+      const permStatusText = document.getElementById('permStatusText');
+
+      const btnOsIos = document.getElementById('btnOsIos');
+      const btnOsAndroid = document.getElementById('btnOsAndroid');
+      const lockCutout = document.getElementById('lockCutout');
+      const f2CaptionTag = document.getElementById('f2CaptionTag');
+      const mediaCard = document.getElementById('mediaCard');
+      const mediaEq = document.getElementById('mediaEq');
+      const lockScrubber = document.getElementById('lockScrubber');
+      const lockElapsed = document.getElementById('lockElapsed');
+      const lockRemaining = document.getElementById('lockRemaining');
+      const btnBack10 = document.getElementById('btnBack10');
+      const btnFwd10 = document.getElementById('btnFwd10');
+      const btnLockPlay = document.getElementById('btnLockPlay');
+      const androidDeniedNotice = document.getElementById('androidDeniedNotice');
+      const endedNotice = document.getElementById('endedNotice');
+      const btnGrantFromLock = document.getElementById('btnGrantFromLock');
+      const btnSwitchIosFromLock = document.getElementById('btnSwitchIosFromLock');
+      const btnRestartFromEnd = document.getElementById('btnRestartFromEnd');
+      const lockLiveStatus = document.getElementById('lockLiveStatus');
+
+      const f3CaptionTag = document.getElementById('f3SyncTag');
+      const f3PercentBadge = document.getElementById('f3PercentBadge');
+      const f3Scroll = document.getElementById('f3Scroll');
+      const sentenceEls = Array.from(document.querySelectorAll('#f3StoryBody .sentence'));
+      const f3SyncDot = document.getElementById('f3SyncDot');
+      const f3SyncLabel = document.getElementById('f3SyncLabel');
+      const f3StateWord = document.getElementById('f3StateWord');
+      const f3ProgressFill = document.getElementById('f3ProgressFill');
+      const f3DockTime = document.getElementById('f3DockTime');
+      const btnPrevSentence = document.getElementById('btnPrevSentence');
+      const btnNextSentence = document.getElementById('btnNextSentence');
+      const btnReaderPlay = document.getElementById('btnReaderPlay');
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.min(DURATION, Math.round(sec)));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function getSentenceIndex(t) {
+        for (let i = 0; i < SENTENCES.length; i++) {
+          const s = SENTENCES[i];
+          if (t < s.end || i === SENTENCES.length - 1) {
+            return i;
+          }
+        }
+        return 0;
+      }
+
+      function clampTime(t) {
+        return Math.max(0, Math.min(DURATION, Math.round(t)));
+      }
+
+      function setTime(nextTime, preservePlaying = true) {
+        state.time = clampTime(nextTime);
+        if (state.time >= DURATION) {
+          state.isPlaying = false;
+        } else if (!preservePlaying) {
+          state.isPlaying = true;
+        }
+        render(true);
+      }
+
+      function renderPermission() {
+        permScrim.classList.toggle('is-hidden', state.perm !== 'pending');
+        permDot.className = 'status-badge-dot';
+        if (state.perm === 'granted') {
+          permDot.classList.add('is-granted');
+          permStatusText.textContent = 'Permitido — card de mídia visível na tela bloqueada';
+        } else if (state.perm === 'denied') {
+          permDot.classList.add('is-denied');
+          permStatusText.textContent = 'Negado — áudio segue em 2º plano sem notificação';
+        } else {
+          permStatusText.textContent = 'Diálogo exibido no 1º Play (escolha para testar)';
+        }
+      }
+
+      function renderLockScreen() {
+        const isIos = state.os === 'ios';
+        const isEnded = state.time >= DURATION;
+        const isAndroidDenied = !isIos && state.perm === 'denied';
+
+        btnOsIos.classList.toggle('is-active', isIos);
+        btnOsIos.setAttribute('aria-selected', String(isIos));
+        btnOsAndroid.classList.toggle('is-active', !isIos);
+        btnOsAndroid.setAttribute('aria-selected', String(!isIos));
+
+        f2CaptionTag.textContent = isIos ? 'iOS Now Playing' : 'Android Media3';
+        lockCutout.className = isIos ? 'dynamic-island' : 'android-camera';
+
+        mediaCard.classList.toggle('media-card--ios', isIos);
+        mediaCard.classList.toggle('media-card--android', !isIos);
+
+        // Card visibility based on lifecycle rules
+        const showMediaCard = !isEnded && !isAndroidDenied;
+        mediaCard.style.display = showMediaCard ? 'block' : 'none';
+        androidDeniedNotice.classList.toggle('is-visible', isAndroidDenied && !isEnded);
+        endedNotice.classList.toggle('is-visible', isEnded);
+
+        // Scrubber & timestamps
+        const pct = (state.time / DURATION) * 100;
+        lockScrubber.value = String(state.time);
+        lockScrubber.style.setProperty('--pct', pct.toFixed(2) + '%');
+        lockElapsed.textContent = formatTime(state.time);
+
+        if (isIos) {
+          lockRemaining.textContent = '-' + formatTime(DURATION - state.time);
+        } else {
+          lockRemaining.textContent = formatTime(DURATION);
+        }
+
+        // Play / Pause state
+        btnLockPlay.innerHTML = state.isPlaying ? ICON_LOCK_PAUSE : ICON_LOCK_PLAY;
+        btnLockPlay.setAttribute('aria-label', state.isPlaying ? 'Pausar' : 'Reproduzir');
+        mediaEq.classList.toggle('is-playing', state.isPlaying);
+
+        const sIdx = getSentenceIndex(state.time);
+        const stateText = isEnded
+          ? 'Concluído · card removido'
+          : (state.isPlaying ? 'Reproduzindo' : 'Pausado') + ' · ' + formatTime(state.time) + ' (Frase ' + (sIdx + 1) + ')';
+        lockLiveStatus.textContent = stateText;
+      }
+
+      function renderReader(scrollIntoView) {
+        const sIdx = getSentenceIndex(state.time);
+        const sObj = SENTENCES[sIdx];
+        const pct = Math.round((state.time / DURATION) * 100);
+        const exactPct = (state.time / DURATION) * 100;
+        const isEnded = state.time >= DURATION;
+
+        f3CaptionTag.textContent = 'Frase ' + sObj.id + ' · ' + pct + '% lido';
+        f3PercentBadge.textContent = pct + '% lido';
+        f3ProgressFill.style.width = exactPct.toFixed(2) + '%';
+        f3DockTime.textContent = formatTime(state.time) + ' / ' + formatTime(DURATION);
+
+        f3SyncDot.classList.toggle('is-paused', !state.isPlaying);
+        f3SyncLabel.textContent = 'Sincronizado · ' + sObj.label;
+        f3StateWord.textContent = isEnded ? 'Concluído' : (state.isPlaying ? 'Tocando' : 'Pausado');
+
+        btnReaderPlay.innerHTML = state.isPlaying ? ICON_PAUSE : ICON_PLAY;
+        btnReaderPlay.setAttribute('aria-label', state.isPlaying ? 'Pausar' : 'Reproduzir');
+
+        btnPrevSentence.disabled = sIdx === 0;
+        btnNextSentence.disabled = sIdx === SENTENCES.length - 1;
+
+        sentenceEls.forEach((el, idx) => {
+          const active = idx === sIdx;
+          el.classList.toggle('is-active', active);
+          if (active && scrollIntoView) {
+            const top = el.offsetTop - f3Scroll.clientHeight * 0.36;
+            f3Scroll.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          }
+        });
+      }
+
+      function render(scrollReader = false) {
+        renderPermission();
+        renderLockScreen();
+        renderReader(scrollReader);
+      }
+
+      // Frame 1 events
+      btnAllowPerm.addEventListener('click', () => {
+        state.perm = 'granted';
+        render(false);
+      });
+
+      btnDenyPerm.addEventListener('click', () => {
+        state.perm = 'denied';
+        state.os = 'android';
+        render(false);
+      });
+
+      btnReopenDialog.addEventListener('click', () => {
+        state.perm = 'pending';
+        render(false);
+      });
+
+      // Frame 2 OS switcher
+      btnOsIos.addEventListener('click', () => {
+        state.os = 'ios';
+        render(false);
+      });
+
+      btnOsAndroid.addEventListener('click', () => {
+        state.os = 'android';
+        render(false);
+      });
+
+      // Frame 2 interactive media controls (preserve playing/paused state on scrub or ±10 s)
+      lockScrubber.addEventListener('input', (e) => {
+        setTime(Number(e.target.value), true);
+      });
+
+      btnBack10.addEventListener('click', () => {
+        setTime(state.time - 10, true);
+      });
+
+      btnFwd10.addEventListener('click', () => {
+        setTime(state.time + 10, true);
+      });
+
+      btnLockPlay.addEventListener('click', () => {
+        if (state.time >= DURATION) {
+          state.time = 0;
+          state.isPlaying = true;
+        } else {
+          state.isPlaying = !state.isPlaying;
+        }
+        render(false);
+      });
+
+      btnGrantFromLock.addEventListener('click', () => {
+        state.perm = 'granted';
+        render(false);
+      });
+
+      btnSwitchIosFromLock.addEventListener('click', () => {
+        state.os = 'ios';
+        render(false);
+      });
+
+      btnRestartFromEnd.addEventListener('click', () => {
+        state.time = 102;
+        state.isPlaying = true;
+        render(true);
+      });
+
+      // Frame 3 Reader dock & sentence click sync
+      btnReaderPlay.addEventListener('click', () => {
+        if (state.time >= DURATION) {
+          state.time = 0;
+          state.isPlaying = true;
+        } else {
+          state.isPlaying = !state.isPlaying;
+        }
+        render(false);
+      });
+
+      btnPrevSentence.addEventListener('click', () => {
+        const sIdx = getSentenceIndex(state.time);
+        if (sIdx > 0) {
+          setTime(SENTENCES[sIdx - 1].start, true);
+        }
+      });
+
+      btnNextSentence.addEventListener('click', () => {
+        const sIdx = getSentenceIndex(state.time);
+        if (sIdx < SENTENCES.length - 1) {
+          setTime(SENTENCES[sIdx + 1].start, true);
+        }
+      });
+
+      sentenceEls.forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.index);
+          setTime(SENTENCES[idx].start, true);
+        });
+      });
+
+      // Initial render (1:42 = 102 s, Frase 3 marked)
+      render(true);
+    })();
+  </script>
+</body>
+</html>

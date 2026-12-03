@@ -9,14 +9,6 @@ import 'package:postilla/ui/icons.dart';
 
 import 'content.dart';
 
-Future<void> settle(WidgetTester t) async {
-  for (var i = 0; i < 20; i++) {
-    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
-    await t.pump(const Duration(milliseconds: 50));
-  }
-  await t.pumpAndSettle();
-}
-
 const _langs = [
   Language(LangId('en'), 'English'),
   Language(LangId('it'), 'Italiano', target: true),

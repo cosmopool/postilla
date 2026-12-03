@@ -17,14 +17,6 @@ import 'package:postilla/ui/widgets.dart';
 
 import 'content.dart';
 
-Future<void> settle(WidgetTester t) async {
-  for (var i = 0; i < 20; i++) {
-    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
-    await t.pump(const Duration(milliseconds: 50));
-  }
-  await t.pumpAndSettle();
-}
-
 const lists = Lists(
   genres: {
     GenreId('viaggio'): {LangId('pt-BR'): 'Viagem', LangId('it'): 'Viaggio'},

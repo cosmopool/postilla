@@ -10,7 +10,6 @@ import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
 
-import 'app_test.dart' show settle;
 import 'content.dart';
 
 /// The built paragraphs of one half (only those near the screen are), top to bottom: each one's

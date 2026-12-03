@@ -19,15 +19,6 @@ import 'package:postilla/ui/widgets.dart';
 
 import 'content.dart';
 
-/// Espera o isolate do banco responder entre os quadros.
-Future<void> settle(WidgetTester t) async {
-  for (var i = 0; i < 20; i++) {
-    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
-    await t.pump(const Duration(milliseconds: 50));
-  }
-  await t.pumpAndSettle();
-}
-
 void main() {
   setUpAll(() async {
     await openTestDbs();

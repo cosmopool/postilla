@@ -21,7 +21,6 @@ import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
 import 'package:postilla/ui/widgets.dart' show ListRow;
 
-import 'app_test.dart' show settle;
 import 'content.dart';
 
 const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';

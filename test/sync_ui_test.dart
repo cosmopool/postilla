@@ -14,7 +14,6 @@ import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
 
-import 'app_test.dart' show settle;
 import 'content.dart';
 import 'fake_server.dart';
 

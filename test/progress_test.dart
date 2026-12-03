@@ -13,7 +13,6 @@ import 'package:postilla/settings/settings.dart';
 import 'package:postilla/ui/icons.dart';
 import 'package:postilla/ui/widgets.dart' show ListRow, SectionHeader;
 
-import 'app_test.dart' show settle;
 import 'content.dart';
 import 'narration_test.dart' show FakePlayer, label, marked, treno;
 

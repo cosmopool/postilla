@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
 
 const _seed = 'assets/seed/prod';
@@ -63,4 +64,17 @@ Future<Directory> openTestDbs({
   await applyTestSeed();
   await dbLoadIndexFixture(File('test/fixtures/index_fixture.json').readAsStringSync());
   return run;
+}
+
+Future<void> settle(WidgetTester t) async {
+  for (var i = 0; i < 20; i++) {
+    await t.runAsync(_dbCaughtUp);
+    await t.pump(const Duration(milliseconds: 50));
+  }
+  await t.pumpAndSettle();
+}
+
+Future<void> _dbCaughtUp() async {
+  await Future<void>.delayed(const Duration(milliseconds: 20));
+  await dbIndexState();
 }

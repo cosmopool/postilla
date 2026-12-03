@@ -217,7 +217,7 @@ void main() {
     server.answer.remove('/api/stories');
     server.hits.clear();
     expect(await dbSync(), isFalse);
-    expect(server.hits, isEmpty);
+    expect(server.hits, ['/files/dict/latest']);
   });
 
   test('an answer that stalls is given up after the timeout, and the next sync runs (OFF-05, ARQ-20)', () async {

@@ -167,6 +167,21 @@ void main() {
     expect((await dbContentInfo()).dictVersion, '1.1.0');
   });
 
+  test('a feed that fails (backend down, 429) still checks the dictionary in the bucket (OFF-27, ARQ-10)', () async {
+    publish(server, build('1.1.0'));
+    server.answer['/api/stories'] = () => null;
+    await dbSync();
+    expect((await dbContentInfo()).dictVersion, '1.1.0');
+
+    server.answer['/api/stories'] = () => (status: 429, body: 'slow down\n'.codeUnits, headers: const {'Retry-After': '60'});
+    await dbSync();
+    publish(server, build('1.2.0'));
+    server.hits.clear();
+    await dbSync();
+    expect(server.hits.where((h) => h.startsWith('/api/')), isEmpty);
+    expect((await dbContentInfo()).dictVersion, '1.2.0');
+  });
+
   test('a build of a major this app does not read is not used, and sets the unknown-format flag (ARQ-13)', () async {
     publish(server, build('2.0.0'));
     await dbSync();

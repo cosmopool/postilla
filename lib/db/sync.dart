@@ -404,9 +404,9 @@ Future<bool> _sync(Dbs d) async {
   }
 
   final got = await _get(d, '${d.api}/stories?since=${st.cursor}&lang=${st.target.v},${st.native.v}');
-  if (got.status != 200) return false;
-  final (format, recs) = _parseFeed(got.body);
+  final (format, recs) = got.status == 200 ? _parseFeed(got.body) : (_Format.broken, const <_Rec>[]);
   if (format == _Format.unknown) _setState(d.index, _stUnknownFormat, 1);
+  if (format == _Format.broken && await _updateDict(d) == _Format.unknown) _setState(d.index, _stUnknownFormat, 1);
   if (format != _Format.ok) return false;
 
   final byStory = <String, List<_Rec>>{};

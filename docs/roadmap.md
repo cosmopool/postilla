@@ -334,7 +334,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - With the translation closed, marking a sentence announces its Portuguese translation. A story with no translation announces nothing (ACE-03, ACE-05; code). Open #70.
       - Done 2026-12-03. "Próxima história" opened without the BIB-12 wait for files not yet on the device: it took the index state the Reader opened with and no file presence (code). It now reads the stories and the index state as it opens, as the Library does, so the story waits for its files (`test/narration_test.dart`, after a switch to English with no sync).
     - Library, Settings and navigation:
-      - Android back follows the tab whose Navigator changed last, not the tab on screen. On a tab root it can do nothing, and it can leave the app while an entry is open (NAV-04; code).
+      - Done 2026-12-03. Android back followed the tab whose Navigator changed last, not the tab on screen. On a tab root it could do nothing, and it could leave the app while an entry was open (NAV-04; code). Each tab now has its own `NavigatorPopHandler`, enabled only while the tab is on screen: back closes the page open in that tab, and on its root it leaves the app (`test/app_test.dart`).
       - iOS Reduce Motion is ignored: `Motion.of` and `PushRoute` read only `disableAnimations`, which iOS never sets. Keep the back swipe when fixing it (ACE-01; code).
       - The Gênero and Tema sheets reach under the status bar, because inside the sheet `padding.top` is 0 (simulator).
       - Ajustes › Sobre keeps the story count and the sync cursor from boot until a dictionary update or a restart (AJU-04, OFF-13; code).

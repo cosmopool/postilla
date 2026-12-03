@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
 import 'package:postilla/dictionary/dictionary.dart';
@@ -13,6 +14,7 @@ import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
+import 'package:postilla/ui/widgets.dart';
 
 import 'content.dart';
 
@@ -111,6 +113,44 @@ void main() {
     expect(find.byType(EntryPage), findsOneWidget);
     expect(find.text('serranda'), findsWidgets);
     expect(find.text('Na história'.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('Android back follows the tab on screen: on a tab root it leaves the app, with an entry open it closes it (NAV-04)', (t) async {
+    var left = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.pop') left++;
+      return null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settle(t);
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'finestrino');
+    await settle(t);
+    await t.tap(find.descendant(of: find.byType(ListRow), matching: find.text('finestrino')).first);
+    await settle(t);
+    expect(find.byType(EntryPage), findsOneWidget);
+
+    await t.tap(find.text('Biblioteca'));
+    await settle(t);
+    expect(await t.binding.handlePopRoute(), isFalse);
+    expect(left, 1);
+
+    await t.tap(find.text('Ajustes').last);
+    await settle(t);
+    await t.tap(find.text('Aprendo'));
+    await settle(t);
+    expect(await t.binding.handlePopRoute(), isTrue);
+    await settle(t);
+    expect(find.text('IDIOMAS'), findsOneWidget);
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    expect(find.byType(EntryPage), findsOneWidget);
+    expect(await t.binding.handlePopRoute(), isTrue);
+    await settle(t);
+    expect(find.byType(EntryPage), findsNothing);
+    expect(left, 1);
   });
 
   testWidgets('an unknown genre is "Altro" with Navigation in Italian: card, Gênero, search and "Próxima história" (BIB-06, BIB-11)', (t) async {

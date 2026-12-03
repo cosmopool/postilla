@@ -163,28 +163,29 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final t = context.tk;
-    Widget tabNav(AppTab tab, Widget root) => Navigator(
-          key: _navs[tab],
-          onGenerateRoute: (_) => PageRouteBuilder(pageBuilder: (_, _, _) => root, transitionDuration: Duration.zero),
-        );
-    return NavigatorPopHandler(
-      onPopWithResult: (_) => _navs[_tab]!.currentState?.maybePop(),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: t.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: IndexedStack(
-              index: _tab.index,
-              children: [
-                tabNav(AppTab.library, const LibraryPage()),
-                tabNav(AppTab.dictionary, const DictionaryRoot()),
-                tabNav(AppTab.settings, const SettingsRoot()),
-              ],
-            ),
+    Widget tabNav(AppTab tab, Widget root) => NavigatorPopHandler(
+          enabled: tab == _tab,
+          onPopWithResult: tab == _tab ? (_) => _navs[tab]!.currentState?.maybePop() : null,
+          child: Navigator(
+            key: _navs[tab],
+            onGenerateRoute: (_) => PageRouteBuilder(pageBuilder: (_, _, _) => root, transitionDuration: Duration.zero),
           ),
-          bottomNavigationBar: _TabBar(selected: _tab, onSelect: _select),
+        );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: t.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: _tab.index,
+            children: [
+              tabNav(AppTab.library, const LibraryPage()),
+              tabNav(AppTab.dictionary, const DictionaryRoot()),
+              tabNav(AppTab.settings, const SettingsRoot()),
+            ],
+          ),
         ),
+        bottomNavigationBar: _TabBar(selected: _tab, onSelect: _select),
       ),
     );
   }

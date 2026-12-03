@@ -165,6 +165,33 @@ void main() {
       ));
     }
 
+    testWidgets('under the status bar, the Gênero and Tema sheets stop 20 below it', (t) async {
+      for (final f in [Facet.genre, Facet.tag]) {
+        await t.pumpWidget(MediaQuery(
+          data: MediaQueryData.fromView(t.view).copyWith(
+            padding: const EdgeInsets.only(top: 47),
+            viewPadding: const EdgeInsets.only(top: 47),
+          ),
+          child: MaterialApp(
+            theme: buildTheme(Tokens.light),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => openFacetSheet(context, index: index(), query: q(), facet: f, onChanged: () {}),
+                    child: const Text('abrir'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ));
+        await t.tap(find.text('abrir'));
+        await t.pumpAndSettle();
+        expect(t.getTopLeft(find.byType(FacetSheet)).dy, 47 + 20, reason: '$f');
+      }
+    });
+
     testWidgets('nothing checked: no group label; checking filters live', (t) async {
       final sel = q();
       var changes = 0;

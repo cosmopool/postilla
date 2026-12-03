@@ -718,13 +718,7 @@ class PushRoute<R> extends CupertinoPageRoute<R> {
   PushRoute(Widget page, {super.settings}) : super(builder: (_) => page);
 
   @override
-  Duration get transitionDuration => Motion.base;
-
-  @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return super.buildTransitions(context, animation, secondaryAnimation, child);
-  }
+  Duration get transitionDuration => Motion.of(navigator!.context, Motion.base);
 }
 
 /// Copies text to the clipboard and notifies.

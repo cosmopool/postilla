@@ -12,6 +12,7 @@ import 'package:postilla/library/card.dart';
 import 'package:postilla/main.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
+import 'package:postilla/settings/languages.dart';
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
 import 'package:postilla/ui/widgets.dart';
@@ -152,6 +153,35 @@ void main() {
     expect(find.byType(EntryPage), findsNothing);
     expect(left, 1);
   });
+
+  for (final (name, features) in [
+    ('iOS Reduce Motion', const FakeAccessibilityFeatures(reduceMotion: true)),
+    ('Android "Remove animations"', const FakeAccessibilityFeatures(disableAnimations: true)),
+  ]) {
+    testWidgets('with $name a pushed page is in place at once, and the edge swipe still takes it back (ACE-01, NAV-04)', (t) async {
+      t.platformDispatcher.accessibilityFeaturesTestValue = features;
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await t.pumpWidget(const PostillaApp(home: Shell()));
+      await settle(t);
+      await t.tap(find.text('Ajustes').last);
+      await settle(t);
+
+      await t.tap(find.text('Aprendo'));
+      await t.pump();
+      expect(t.getTopLeft(find.byType(LanguagePicker)).dx, 0);
+
+      final width = t.getSize(find.byType(LanguagePicker)).width;
+      final swipe = await t.startGesture(const Offset(4, 400));
+      for (var i = 0; i < 10; i++) {
+        await swipe.moveBy(Offset(width / 15, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await swipe.up();
+      await t.pump();
+      expect(find.byType(LanguagePicker), findsNothing);
+      expect(find.text('IDIOMAS'), findsOneWidget);
+    });
+  }
 
   testWidgets('an unknown genre is "Altro" with Navigation in Italian: card, Gênero, search and "Próxima história" (BIB-06, BIB-11)', (t) async {
     t.view.physicalSize = const Size(402 * 3, 874 * 3);

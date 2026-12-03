@@ -14,6 +14,7 @@ final class NarrationPlayer {
   private let node = AVAudioPlayerNode()
   private var file: AVAudioFile?
   private var start: AVAudioFramePosition = 0 // the first frame of the scheduled segment
+  private var played: AVAudioFramePosition = 0
   private var generation = 0 // a completion from a segment stopped since is stale
   private(set) var playing = false
   private(set) var ended = false
@@ -53,11 +54,12 @@ final class NarrationPlayer {
 
   var sampleRate: Double { file?.processingFormat.sampleRate ?? 48000 }
 
-  /// The frame being played: the segment's first frame plus what the node played of it.
+  /// The frame being played: the segment's first frame plus what the node played of it, as last
+  /// seen while the engine ran.
   var frame: AVAudioFramePosition {
     guard let f = file else { return 0 }
-    var played: AVAudioFramePosition = 0
-    if playing, let t = node.lastRenderTime, let p = node.playerTime(forNodeTime: t), p.sampleTime > 0 {
+    guard playing else { return start }
+    if let t = node.lastRenderTime, let p = node.playerTime(forNodeTime: t), p.sampleTime > 0 {
       played = p.sampleTime
     }
     return min(start + played, f.length)
@@ -121,6 +123,7 @@ final class NarrationPlayer {
     let count = AVAudioFrameCount(f.length - frame)
     guard count > 0 else { return }
     generation += 1
+    played = 0
     let g = generation
     node.scheduleSegment(f, startingFrame: frame, frameCount: count, at: nil, completionCallbackType: .dataRendered) { [weak self] _ in
       DispatchQueue.main.async {

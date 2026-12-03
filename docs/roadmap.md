@@ -314,7 +314,7 @@ In order. A slice moves its ids to `in progress` when it starts.
         - The player is idle, and `play()` doesn't call `prepare()`.
         - The foreground service that `play()` starts never calls `startForeground`.
       - Android: swiping the app away from Recents while it plays leaves a player that nothing controls (LEI-15; device). No progress is saved, and reopening the app shows Play while the audio keeps playing.
-      - iOS: a route change (headphones, AirPods) or an interruption moves the position back to the last Play or seek, and that sentence is saved. `pause()` reads `node.lastRenderTime`, which is nil once the engine has stopped (LEI-15; device).
+      - Done 2026-12-02. iOS: a route change (headphones, AirPods) or an interruption moved the position back to the last Play or seek, and that sentence was saved; `pause()` read `node.lastRenderTime`, which is nil once the engine has stopped (LEI-15; device). The position is now the last one read while the engine ran, at most 100 ms old, so the pause keeps the sentence being read (code, and on macOS with the engine rendering offline; device still to confirm).
       - iOS: navigation prompts pause the narration for good instead of ducking it (LEI-15; device).
         - Apps that use `.interruptSpokenAudioAndMixWithOthers` interrupt `.spokenAudio` sessions.
         - The app ignores the end of the interruption.

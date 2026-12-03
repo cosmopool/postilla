@@ -162,7 +162,7 @@ Added in v0.4 (used by the chosen mocks): `play` and `pause` (narration disc, gl
 ```
 
 - The title page is the top of the reading column (single and split view) and scrolls away with the text. Meta line = level + genre · tags (in the Navigation language); title in `--type-title-lg`, subtitle in italic `--type-lead`, both always Italian.
-- Colophon rows appear only when they apply (LEI-13): "Texto" only for a license other than `LicenseRef-Postilla`, "narração de m:ss" only once the audio is on the device, "Vocabulário" only with band data, "Tradução" only without a translation. `<small>` is the muted second line. The license name is plain text, never a link.
+- Colophon rows appear only when they apply (LEI-13): "Texto" only for a license other than `LicenseRef-Postilla`, "narração de m:ss" only once the audio is on the device (until then a narrated story's row keeps that line's room, unseen, so the title page keeps its height), "Vocabulário" only with band data, "Tradução" only without a translation. `<small>` is the muted second line. The license name is plain text, never a link.
 - Ajustes › Sobre reuses `.ui-colophon` as is ("App", "Dicionário" + dump date, "Histórias" + "Sincronização 42"), inside a book-local surface card with the wordmark and the credits.
 - Wait (BIB-12) replaces the colophon and the text, inside the title page:
 

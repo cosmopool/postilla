@@ -162,8 +162,9 @@ void main() {
     expect(inCard(find.text('${percent(paras, 10, 0)}%'), trieste), findsOneWidget);
   });
 
-  testWidgets('the narration length joins the reading time on its line, so a story reopened at its saved paragraph stays there when its narration loads', (t) async {
-    await app(t, width: 600);
+  testWidgets('a story reopened at its saved paragraph stays there when its narration loads, also where the reading row wraps', (t) async {
+    final sem = t.ensureSemantics();
+    await app(t);
     final paras = await open(t);
     final story = t.widget<ReaderPage>(find.byType(ReaderPage)).story;
     await back(t);
@@ -171,13 +172,14 @@ void main() {
     player.prepared = Completer<void>();
     await t.tap(find.text(title));
     await settle(t);
-    expect(find.textContaining('narração de', skipOffstage: false), findsNothing);
+    expect(label('Ouvir narração a partir daqui'), findsNothing);
     final para = find.byWidgetPredicate((w) => w is ParagraphText && w.text == paras[3].it);
     final top = t.getTopLeft(para).dy;
     player.prepared!.complete();
     await settle(t);
-    expect(find.textContaining('narração de', skipOffstage: false), findsOneWidget);
+    expect(label('Ouvir narração a partir daqui'), findsOneWidget);
     expect(t.getTopLeft(para).dy, top);
+    sem.dispose();
   });
 
   testWidgets('"Marcar como lida" from the title page reaches the end when paragraph lengths vary', (t) async {

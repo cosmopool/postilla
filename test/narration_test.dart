@@ -399,7 +399,8 @@ void main() {
     await openTreno(t);
     expect(player.calls, isNot(contains('load')));
     expect(label('Ouvir narração a partir daqui'), findsNothing);
-    expect(find.textContaining('narração de'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('narração', caseSensitive: false)), findsNothing);
+    expect(find.text('2 min'), findsOneWidget);
     s.dispose();
   });
   // One Reader after another (LEI-10, LEI-15): the one that leaves must not stop the next one's

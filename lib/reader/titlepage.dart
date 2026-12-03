@@ -102,11 +102,13 @@ class Colophon extends StatelessWidget {
     final author = lists.author(s.author);
     final credit = [if (author.isNotEmpty) author, if (s.adapted) ui.adapted].join(' · ');
     final cover = coveragePercent(s.bandWords, s.words);
-    final rows = <(String, String, String)>[
-      if (s.license != 'LicenseRef-Postilla') (ui.colText, credit, ui.license(licenseName(s.license))),
-      (ui.colReading, [ui.minutes(s.minutes), if (narrated) ui.narrationLength(clock(s.audioMs))].join(' · '), ''),
-      if (cover >= 0) (ui.colVocabulary, ui.coverage(cover), ui.nvdbSource),
-      if (!s.hasNative) (ui.colTranslation, ui.noNativeYet, ui.noNativeWhy),
+    final reading = ui.minutes(s.minutes);
+    final withNarration = '$reading · ${ui.narrationLength(clock(s.audioMs))}';
+    final rows = <(String, String, String, String)>[
+      if (s.license != 'LicenseRef-Postilla') (ui.colText, credit, ui.license(licenseName(s.license)), ''),
+      (ui.colReading, narrated ? withNarration : reading, '', s.audioMs > 0 && !narrated ? withNarration : ''),
+      if (cover >= 0) (ui.colVocabulary, ui.coverage(cover), ui.nvdbSource, ''),
+      if (!s.hasNative) (ui.colTranslation, ui.noNativeYet, ui.noNativeWhy, ''),
     ];
     final t = context.tk;
     return Container(
@@ -117,7 +119,7 @@ class Colophon extends StatelessWidget {
         defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          for (final (i, (label, main, small)) in rows.indexed)
+          for (final (i, (label, main, small, room)) in rows.indexed)
             TableRow(
               children: [
                 Padding(
@@ -129,7 +131,13 @@ class Colophon extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (main.isNotEmpty) Text(main, style: T.small.copyWith(color: t.ink)),
+                      if (main.isNotEmpty)
+                        Stack(
+                          children: [
+                            if (room.isNotEmpty) Opacity(opacity: 0, child: Text(room, style: T.small)),
+                            Text(main, style: T.small.copyWith(color: t.ink)),
+                          ],
+                        ),
                       if (small.isNotEmpty) Text(small, style: T.meta.copyWith(color: t.inkMuted)),
                     ],
                   ),

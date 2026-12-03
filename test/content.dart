@@ -45,6 +45,7 @@ Future<Directory> openTestDbs({
   String files = 'http://127.0.0.1:9/files',
   bool fixture = true,
   Directory? dir,
+  Duration timeout = const Duration(seconds: 15),
 }) async {
   final cache = Directory('${Directory.systemTemp.path}/postilla-test-content')..createSync(recursive: true);
   final run = dir ?? Directory.systemTemp.createTempSync('postilla-run');
@@ -56,6 +57,7 @@ Future<Directory> openTestDbs({
     filesPath: run.path,
     apiUrl: api,
     filesUrl: files,
+    timeout: timeout,
   );
   if (!fixture) return run;
   await applyTestSeed();

@@ -1,5 +1,6 @@
 // Sync (OFF-20..27, ARQ-20..23, ARQ-26, ARQ-29): the feed and the files staging publishes,
 // served by a fake backend and bucket, applied to an empty index.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -217,6 +218,15 @@ void main() {
     server.hits.clear();
     expect(await dbSync(), isFalse);
     expect(server.hits, isEmpty);
+  });
+
+  test('an answer that stalls is given up after the timeout, and the next sync runs (OFF-05, ARQ-20)', () async {
+    await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir, timeout: const Duration(milliseconds: 300));
+    server.answer['/api/stories'] = () => Completer<Answer?>().future;
+    expect(await dbSync().timeout(const Duration(seconds: 5)), isFalse);
+    server.answer.remove('/api/stories');
+    expect(await dbSync().timeout(const Duration(seconds: 5)), isTrue);
+    expect((await dbStories()).length, 8);
   });
 
   test('a trigger while a sync runs is dropped (ARQ-20)', () async {

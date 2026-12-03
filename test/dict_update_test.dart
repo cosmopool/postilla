@@ -154,6 +154,19 @@ void main() {
     expect((await dbContentInfo()).dictVersion, '1.1.0');
   });
 
+  test('a download that stalls is given up after the timeout, and the next sync resumes it', () async {
+    await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir, timeout: const Duration(milliseconds: 300));
+    final gz = build('1.1.0');
+    final h = publish(server, gz);
+    server.stall['/files/dict/$h.db.gz'] = gz.length ~/ 2;
+    await dbSync().timeout(const Duration(seconds: 5));
+    expect((await dbContentInfo()).dictVersion, '1.0.0');
+
+    await dbSync().timeout(const Duration(seconds: 5));
+    expect(server.ranges['/files/dict/$h.db.gz'], ['bytes=${gz.length ~/ 2}-']);
+    expect((await dbContentInfo()).dictVersion, '1.1.0');
+  });
+
   test('a build of a major this app does not read is not used, and sets the unknown-format flag (ARQ-13)', () async {
     publish(server, build('2.0.0'));
     await dbSync();

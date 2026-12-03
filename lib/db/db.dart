@@ -319,7 +319,8 @@ class ContentInfo {
 
 /// What lives on the database isolate.
 class Dbs {
-  Dbs(this.user, this.dict, this.dictSha, this.bundledDict, this.index, this.files, this.api, this.bucket, this.events);
+  Dbs(this.user, this.dict, this.dictSha, this.bundledDict, this.index, this.files, this.api, this.bucket, this.events, this.timeout)
+      : http = HttpClient()..connectionTimeout = timeout;
   final Database user;
   Database dict; // swapped live for a newer build (ARQ-24)
   String dictSha; // sha256 of the `.gz` the open `dict` came from
@@ -329,7 +330,8 @@ class Dbs {
   final String api; // backend base URL, no trailing slash (ARQ-06)
   final String bucket; // public bucket base URL (ARQ-06)
   final SendPort events; // to `indexChanged` on the UI isolate
-  final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final Duration timeout;
+  final HttpClient http;
   DateTime retryAfter = DateTime(0); // a 429's Retry-After: no backend call before it (ARQ-29)
   bool syncing = false; // one sync at a time (ARQ-20)
   final fetching = <String>{}; // narrations downloading (ARQ-28)
@@ -359,9 +361,10 @@ ReceivePort? _events;
 /// What the database isolate starts with (`dbOpen`).
 class _Open {
   const _Open(this.ready, this.events, this.userPath, this.dictPath, this.dictSha, this.indexPath, this.filesPath, this.apiUrl,
-      this.filesUrl);
+      this.filesUrl, this.timeout);
   final SendPort ready, events;
   final String userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl;
+  final Duration timeout;
 }
 
 /// The sha256 that names a downloaded build: `<files>/dict/<sha256>.db`, the only `.db` there.
@@ -410,6 +413,7 @@ Future<bool> dbOpen({
   required String filesPath,
   required String apiUrl,
   required String filesUrl,
+  Duration timeout = const Duration(seconds: 15),
 }) async {
   final ready = ReceivePort();
   _events?.close();
@@ -422,7 +426,7 @@ Future<bool> dbOpen({
       if (msg == 'dict') dictChanged.value++;
       indexChanged.value++;
     });
-  await Isolate.spawn(_main, _Open(ready.sendPort, events.sendPort, userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl),
+  await Isolate.spawn(_main, _Open(ready.sendPort, events.sendPort, userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl, timeout),
       debugName: 'db', onExit: ready.sendPort);
   final port = await ready.first;
   _port = port is SendPort ? port : null;
@@ -439,7 +443,7 @@ void _main(_Open o) {
   final downloaded = _downloadedDict(o.filesPath);
   final dict = _openDict(downloaded.isEmpty ? o.dictPath : '${o.filesPath}/dict/$downloaded.db');
   final dbs = Dbs(user, dict, downloaded.isEmpty ? o.dictSha : downloaded, o.dictPath, index, o.filesPath, o.apiUrl, o.filesUrl,
-      o.events);
+      o.events, o.timeout);
   _setState(index, _stDict, dbs.dictSha);
   _sweep(dbs);
   final requests = ReceivePort();

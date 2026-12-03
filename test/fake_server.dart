@@ -28,7 +28,12 @@ class FakeServer {
     return s;
   }
 
-  Future<void> close() => _server.close(force: true);
+  Future<void> close() {
+    for (final s in _stalled) {
+      s.destroy();
+    }
+    return _server.close(force: true);
+  }
 
   static Answer ok(List<int> body) => (status: 200, body: body, headers: const {});
 
@@ -50,6 +55,8 @@ class FakeServer {
   /// One-time cuts by path: the next answer sends this many bytes of its body, under a
   /// content-length for all of it, then drops the connection.
   final cut = <String, int>{};
+  final stall = <String, int>{};
+  final _stalled = <Socket>[];
 
   /// The `Range` header of every request that had one, by path.
   final ranges = <String, List<String>>{};
@@ -111,13 +118,14 @@ class FakeServer {
     }
     req.response.statusCode = a.status;
     a.headers.forEach(req.response.headers.set);
-    final n = cut.remove(path);
+    final stalls = stall.containsKey(path);
+    final n = cut.remove(path) ?? stall.remove(path);
     if (n != null && n < a.body.length) {
       req.response.contentLength = a.body.length;
       final socket = await req.response.detachSocket(); // writes the head, content-length for all of it
       socket.add(a.body.sublist(0, n));
       await socket.flush();
-      socket.destroy();
+      stalls ? _stalled.add(socket) : socket.destroy();
       return;
     }
     req.response.add(a.body);

@@ -18,9 +18,11 @@ Future<_Got> _get(Dbs d, String url, {bool backend = true}) async {
     appLog('sync: $url skipped until ${d.retryAfter} (429)');
     return _Got.none;
   }
+  HttpClientRequest? req;
   try {
-    final res = await (await d.http.getUrl(Uri.parse(url))).close();
-    final body = await res.fold(BytesBuilder(copy: false), (b, x) => b..add(x));
+    req = await d.http.getUrl(Uri.parse(url));
+    final res = await req.close().timeout(d.timeout);
+    final body = await res.timeout(d.timeout).fold(BytesBuilder(copy: false), (b, x) => b..add(x));
     final got = _Got(res.statusCode, body.takeBytes());
     if (got.status == 429 && backend) {
       final h = res.headers.value('retry-after') ?? '';
@@ -39,6 +41,7 @@ Future<_Got> _get(Dbs d, String url, {bool backend = true}) async {
     }
     return got;
   } catch (e) {
+    req?.abort();
     appLog('sync: $url: $e');
     return _Got.none;
   }
@@ -464,21 +467,23 @@ const _dictMajor = 1;
 /// its end.
 Future<bool> _download(Dbs d, String url, File part) async {
   final have = part.existsSync() ? part.lengthSync() : 0;
+  HttpClientRequest? req;
   IOSink? out;
   try {
-    final req = await d.http.getUrl(Uri.parse(url));
+    req = await d.http.getUrl(Uri.parse(url));
     if (have > 0) req.headers.set('range', 'bytes=$have-');
-    final res = await req.close();
+    final res = await req.close().timeout(d.timeout);
     if (res.statusCode != 200 && res.statusCode != 206) {
-      await res.drain<void>();
+      await res.timeout(d.timeout).drain<void>();
       appLog('sync: $url → ${res.statusCode}');
       return false;
     }
     // A 200 to a Range request is the whole file again.
     out = part.openWrite(mode: res.statusCode == 206 ? FileMode.append : FileMode.write);
-    await out.addStream(res);
+    await out.addStream(res.timeout(d.timeout));
     return true;
   } catch (e) {
+    req?.abort();
     appLog('sync: $url: $e');
     return false;
   } finally {

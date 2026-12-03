@@ -110,7 +110,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-02 | done | |
 | OFF-03 | done | |
 | OFF-04 | done | Reading progress is written on each signal (slice 17). |
-| OFF-05 | done | Holds only because there is no network code yet. |
+| OFF-05 | done | A request that fails, is refused or stalls (15 s with no byte) goes to the log, and the next sync tries again; nothing shows on screen (sync slice, slice 19). |
 | OFF-10 | done | Each flavor ships its seed: dictionary, every published story in `it` and `pt-BR` with its narration, the lists and the cursor (seed slice). |
 | OFF-11 | done | First launch unpacks the dictionary while "Preparando o dicionário" shows, then applies the seed; the first sync starts from its cursor (seed slice). |
 | OFF-12 | done | |
@@ -321,7 +321,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - The replaced Reader's `dispose` checks ownership before an await. It can then stop the next Reader's freshly loaded player (code; narrow window).
     - Data and sync:
       - Done 2026-12-03. An error while writing a downloaded narration (a full disk, for example) killed the db isolate, so every later query waited forever: progress stopped saving and the Dictionary stayed blank until a restart (OFF-04, OFF-05). A database that couldn't be opened at startup killed it too, and "Preparando o dicionário" spun forever (OFF-12). A narration that can't be written now goes to the log and downloads again on the next open (LEI-14); databases that can't be opened end startup on "Não foi possível preparar o dicionário." with "Tentar de novo" (`test/sync_test.dart`, `test/seed_test.dart`; the startup screen: code).
-      - There is no read timeout. A stalled response keeps `syncing` set, so no sync runs again until a restart (OFF-05, OFF-20; code).
+      - Done 2026-12-03. There was no read timeout: a stalled response kept `syncing` set, so no sync ran again until a restart (OFF-05, OFF-20). A request that gets no byte for 15 s, waiting for the answer or mid-body, now fails like a dropped connection and the next sync runs; a stalled dictionary download resumes from what arrived (`test/sync_test.dart`, `test/dict_update_test.dart`).
       - The seed moves the cursor past removals it doesn't carry. `main.dart` applies the seed whenever the stored cursor is below the seed's (code), so:
         - a device updated past a removal keeps the removed story (OFF-25);
         - a language switch that is cold-started before its resync jumps back to the seed's cursor (AJU-08).

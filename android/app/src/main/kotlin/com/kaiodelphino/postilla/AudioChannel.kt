@@ -203,6 +203,7 @@ class AudioChannel(
         val p = player ?: return
         if (!requestFocus()) return
         p.volume = 1.0f
+        if (p.playbackState == Player.STATE_IDLE) p.prepare()
         if (p.playbackState == Player.STATE_ENDED) p.seekTo(0L)
         p.play()
         NarrationService.start(context, p)

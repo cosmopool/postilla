@@ -1488,10 +1488,14 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     );
   }
 
-  void _goTo(Story next) {
+  Future<void> _goTo(Story next) async {
+    final stories = await dbStories();
+    final state = await dbIndexState();
+    if (!mounted) return;
+    final story = stories.firstWhere((s) => s.id == next.id, orElse: () => next);
     Navigator.of(context).pushReplacement(
       PushRoute(
-        ReaderPage(story: next, catalog: widget.catalog, lists: widget.lists, state: widget.state),
+        ReaderPage(story: story, catalog: stories, lists: widget.lists, state: state, targetFile: story.targetFile, nativeFile: story.nativeFile),
         settings: const RouteSettings(name: 'reader'),
       ),
     );

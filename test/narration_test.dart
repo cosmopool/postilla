@@ -528,6 +528,22 @@ void main() {
     s.dispose();
   });
 
+  testWidgets('while a language switch brings the files, the story "Próxima história" opens waits for them as from the Library (BIB-12)', (t) async {
+    await seedOnly(t);
+    await t.runAsync(() => dbSetLanguages(const LangId('it'), const LangId('en')));
+    await openTreno(t);
+    expect(find.text('O português ainda está chegando'), findsOneWidget);
+    await t.tap(find.text('Ler sem tradução'));
+    await settle(t);
+    await t.scrollUntilVisible(find.text('Começar a ler'), 300, scrollable: find.byType(Scrollable).first);
+    await settle(t);
+    await t.tap(find.text('Começar a ler').last);
+    await settle(t);
+    expect(t.widget<ReaderPage>(find.byType(ReaderPage)).story.id, isNot(const StoryId(treno)));
+    expect(find.text('O português ainda está chegando'), findsOneWidget);
+    expect(find.byType(ParagraphText), findsNothing);
+  });
+
   testWidgets('back to the Library while it plays, another story opens fresh and plays its own narration', (t) async {
     final s = t.ensureSemantics();
     await seedOnly(t);

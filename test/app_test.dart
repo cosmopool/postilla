@@ -123,6 +123,7 @@ void main() {
       return null;
     });
     addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(() => currentTab.value = AppTab.library);
     await t.pumpWidget(const PostillaApp(home: Shell()));
     await settle(t);
     await t.tap(find.text('Dicionário'));
@@ -161,6 +162,7 @@ void main() {
     testWidgets('with $name a pushed page is in place at once, and the edge swipe still takes it back (ACE-01, NAV-04)', (t) async {
       t.platformDispatcher.accessibilityFeaturesTestValue = features;
       addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      addTearDown(() => currentTab.value = AppTab.library);
       await t.pumpWidget(const PostillaApp(home: Shell()));
       await settle(t);
       await t.tap(find.text('Ajustes').last);

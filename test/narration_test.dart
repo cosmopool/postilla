@@ -1,6 +1,7 @@
 // Narration playback (LEI-14, LEI-15, ARQ-28) in the real Reader on a seeded story, whose
 // narration the seed installed. The `audio` platform channel is the system boundary: a fake
 // records the calls and sends positions back, as ExoPlayer and AVAudioPlayer would.
+import 'dart:async';
 import 'dart:io';
 
 import 'dart:ui' show Tristate;
@@ -27,10 +28,11 @@ const treno = 'd0159518-99cc-46f0-bef2-b5b6f6f9a76d';
 
 /// The fake player: the calls it got, and the sink positions go back through. Like the native
 /// side (AudioChannel.kt, AudioChannel.swift) it is one player for the whole app with one event
-/// sink: `load` replaces what it holds, `stop` unloads it (`play` does nothing until the next
-/// `load`), and a cancelled event stream drops the sink. It keeps a position like the real
-/// ones: `seek` sets it, `play` and `pause` start and stop it, `position` reports it, and
-/// `advance` moves it while playing, sending the events ExoPlayer and AVAudioEngine send.
+/// sink: `load` replaces what it holds and, like ExoPlayer, sends its position 0 at once and
+/// answers once the file is `prepared`, `stop` unloads it (`play` does nothing until the next
+/// `load`), and a cancelled event stream drops the sink. It keeps a position like the real ones:
+/// `seek` sets it, `play` and `pause` start and stop it, `position` reports it, and `advance`
+/// moves it while playing, sending the events ExoPlayer and AVAudioEngine send.
 class FakePlayer {
   final calls = <String>[];
   MockStreamHandlerEventSink? sink;
@@ -41,6 +43,7 @@ class FakePlayer {
   String loadedSubtitle = '';
   bool notificationGranted = true;
   bool requestPermissionResult = true;
+  Completer<void>? prepared;
 
   void install() {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -55,6 +58,8 @@ class FakePlayer {
           loadedSubtitle = (args['subtitle'] as String?) ?? '';
           pos = 0;
           playing = false;
+          _send();
+          await prepared?.future;
           return 41924;
         case 'seek':
           pos = ms as int;
@@ -498,6 +503,28 @@ void main() {
     await settle(t);
     expect(find.byWidgetPredicate((w) => w is EntryPage || w is ChoicePage), findsOneWidget, reason: 'the entry opens');
     expect(player.playing, isFalse, reason: 'opening a word pauses the narration');
+    s.dispose();
+  });
+
+  testWidgets('the story "Próxima história" leaves keeps the sentence its narration marked while the next one loads', (t) async {
+    final s = t.ensureSemantics();
+    await seedOnly(t);
+    final paras = await openTreno(t);
+    final (order, _) = sentencesOf(paras);
+    await playInto(t, player, paras, 3);
+    await t.scrollUntilVisible(find.text('Começar a ler'), 300, scrollable: find.byType(Scrollable).first);
+    await settle(t);
+    player.prepared = Completer<void>();
+    await t.tap(find.text('Começar a ler').last);
+    for (var i = 0; i < 200 && player.calls.where((c) => c == 'load').length < 2; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await t.pump();
+    }
+    await heard(t);
+    player.prepared!.complete();
+    await settle(t);
+    final saved = (await t.runAsync(dbProgress))![const StoryId(treno)]!;
+    expect((saved.paragraph, saved.sentence, saved.marked), (order[3].$1, order[3].$2, true));
     s.dispose();
   });
 

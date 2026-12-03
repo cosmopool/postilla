@@ -16,8 +16,9 @@ import '../ui/widgets.dart';
 /// The platform has one player for the whole app: the `Narration` that loaded last owns it. A
 /// Reader replaced by "Próxima história" is disposed after the next one loaded, so only the
 /// owner may stop it. The event channel has one listener too (cancelling a stream removes it, the
-/// newer stream's included), so there is one subscription, the owner's: the next owner's `listen`
-/// cancels it before opening its own.
+/// newer stream's included), so there is one subscription, and only the owner hears it: the next
+/// story's `load` already sends events to the old one, which the next owner's `listen` cancels
+/// before opening its own.
 class Narration {
   static const _methods = MethodChannel('postilla/audio');
   static const _events = EventChannel('postilla/audio/events');
@@ -87,6 +88,7 @@ class Narration {
   Future<void> listen(void Function(int ms, bool playing, bool ended) on) async {
     await _sub?.cancel();
     _sub = _events.receiveBroadcastStream().listen((e) {
+      if (_owner != this) return;
       final m = (e as Map).cast<String, Object?>();
       on((m['position'] as num? ?? 0).toInt(), m['playing'] == true, m['ended'] == true);
     });

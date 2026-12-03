@@ -77,6 +77,25 @@ void main() {
     expect(server.sinces, [0, 16]);
   });
 
+  testWidgets('Ajustes › Sobre, already open, follows a sync: the story count and the cursor (AJU-04, OFF-13)', (t) async {
+    t.view.physicalSize = const Size(402 * 3, 1400 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    addTearDown(() => currentTab.value = AppTab.library);
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    await t.tap(find.text('Ajustes').last);
+    await settle(t);
+    expect(find.text('8 no aparelho'), findsOneWidget);
+    expect(find.text('Sincronização 16'), findsOneWidget);
+
+    server.feed.addAll([FakeServer.record(treno, 'it', 2, '', 17), FakeServer.record(treno, 'pt-BR', 2, '', 18)]);
+    await t.runAsync(dbSync);
+    await settleSync(t, server);
+    expect(find.text('7 no aparelho'), findsOneWidget);
+    expect(find.text('Sincronização 18'), findsOneWidget);
+  });
+
   testWidgets('back in the foreground on the Library: a republished story changes its card live (OFF-23)', (t) async {
     await t.pumpWidget(const PostillaApp(home: Shell()));
     await settleSync(t, server);

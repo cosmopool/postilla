@@ -309,13 +309,13 @@ class _SettingsRootState extends State<SettingsRoot> {
   @override
   void initState() {
     super.initState();
-    dictChanged.addListener(_load);
+    indexChanged.addListener(_load);
     _load();
   }
 
   @override
   void dispose() {
-    dictChanged.removeListener(_load);
+    indexChanged.removeListener(_load);
     super.dispose();
   }
 

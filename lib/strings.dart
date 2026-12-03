@@ -144,6 +144,7 @@ abstract class UiStrings {
   String get didYouMean;
   String get inTheStory;
   String paragraphN(int n);
+  String sentenceIn(int paragraph, int sentence);
   String get presets;
   String get beginner;
   String get intermediate;
@@ -422,6 +423,8 @@ class UiPortuguese implements UiStrings {
   String get inTheStory => 'nella storia';
   @override
   String paragraphN(int n) => 'Parágrafo $n';
+  @override
+  String sentenceIn(int paragraph, int sentence) => 'Parágrafo $paragraph, frase $sentence';
   @override
   String get presets => 'Predefinições';
   @override
@@ -815,6 +818,8 @@ class UiItalian implements UiStrings {
   String get inTheStory => 'nella storia';
   @override
   String paragraphN(int n) => 'Paragrafo $n';
+  @override
+  String sentenceIn(int paragraph, int sentence) => 'Paragrafo $paragraph, frase $sentence';
   @override
   String get presets => 'Preimpostazioni';
   @override

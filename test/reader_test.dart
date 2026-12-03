@@ -170,11 +170,11 @@ void main() {
     await openPage(t, story);
     await tall(t);
 
-    expect(await marking(t, sentenceWord(t, p, 1)), '${ui.paragraphN(1)}, 2. ${it(1)}');
+    expect(await marking(t, sentenceWord(t, p, 1)), 'Parágrafo 1, frase 2. ${it(1)}');
 
     await t.tap(find.text('Mostrar tradução'));
     await settle(t);
-    expect(await marking(t, sentenceWord(t, p, 0)), '${ui.paragraphN(1)}, 1. ${pt(0)}');
+    expect(await marking(t, sentenceWord(t, p, 0)), 'Parágrafo 1, frase 1. ${pt(0)}');
   });
 
   testWidgets('in a story with no translation, marking a sentence announces it in Italian (ACE-03, ACE-05, TRA-10)', (t) async {
@@ -183,7 +183,7 @@ void main() {
     await openPage(t, story);
     await tall(t);
 
-    expect(await marking(t, sentenceWord(t, p, 1)), '${ui.paragraphN(1)}, 2. ${p.it.substring(p.itSents[1].start, p.itSents[1].end)}');
+    expect(await marking(t, sentenceWord(t, p, 1)), 'Parágrafo 1, frase 2. ${p.it.substring(p.itSents[1].start, p.itSents[1].end)}');
   });
 
   testWidgets('a story with no text shows the local error (LEI-16)', (t) async {

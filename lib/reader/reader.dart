@@ -646,7 +646,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     final sents = it ? para.itSents : para.ptSents;
     if (s >= sents.length) return;
     final text = (it ? para.it : para.pt).substring(sents[s].start, sents[s].end);
-    SemanticsService.sendAnnouncement(View.of(context), '${ui.paragraphN(p + 1)}, ${s + 1}. $text', TextDirection.ltr);
+    SemanticsService.sendAnnouncement(View.of(context), '${ui.sentenceIn(p + 1, s + 1)}. $text', TextDirection.ltr);
   }
 
   /// Scrolls a half the minimum to show sentence `s` of paragraph `p`. A paragraph not built yet

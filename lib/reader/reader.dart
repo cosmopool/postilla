@@ -71,6 +71,15 @@ class _Measure {
   static const none = _Measure(Object(), [], [], []);
 }
 
+class _Paragraphs extends SliverChildBuilderDelegate {
+  _Paragraphs(super.builder, {required super.childCount, required this.extent})
+    : super(addRepaintBoundaries: false); // each paragraph is its own layer
+  final double extent;
+
+  @override
+  double estimateMaxScrollOffset(int firstIndex, int lastIndex, double leadingScrollOffset, double trailingScrollOffset) => extent;
+}
+
 class ReaderPage extends StatefulWidget {
   const ReaderPage({
     super.key,
@@ -1230,10 +1239,10 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   Widget _paraList(GlobalKey key, _Measure m, Widget Function(int) para) => SliverVariedExtentList(
     key: key,
     itemExtentBuilder: (i, _) => i < m.heights.length ? m.heights[i] + _paraGap : null,
-    delegate: SliverChildBuilderDelegate(
+    delegate: _Paragraphs(
       (_, i) => para(i),
       childCount: m.heights.length,
-      addRepaintBoundaries: false, // each paragraph is its own layer
+      extent: m.tops.isEmpty ? 0 : m.tops.last + m.heights.last + _paraGap,
     ),
   );
 

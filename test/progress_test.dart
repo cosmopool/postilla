@@ -19,6 +19,7 @@ import 'narration_test.dart' show FakePlayer, label, marked, treno;
 const title = 'Il treno per Bologna';
 const caffe = 'Un caffè al banco';
 const chiave = 'La chiave sotto il vaso';
+const trieste = 'Lettera da Trieste';
 const end = 'FIM DA HISTÓRIA';
 
 void main() {
@@ -144,6 +145,29 @@ void main() {
     await t.tap(find.text(title));
     await settle(t);
     expect(atLine(t, paras), p);
+  });
+
+  testWidgets('a story whose paragraphs vary in length reopens at its saved paragraph, and a scroll there saves it', (t) async {
+    await app(t);
+    final paras = await open(t, trieste);
+    final story = t.widget<ReaderPage>(find.byType(ReaderPage)).story;
+    await back(t);
+    await t.runAsync(() => dbProgressSet(story.id, const Progress(paragraph: 10, openedAt: 1)));
+    await t.tap(find.text(trieste));
+    await settle(t);
+    expect(atLine(t, paras), 10);
+    await scroll(t, -20);
+    await back(t);
+    expect(inCard(find.text('${percent(paras, 10, 0)}%'), trieste), findsOneWidget);
+  });
+
+  testWidgets('"Marcar como lida" from the title page reaches the end when paragraph lengths vary', (t) async {
+    final sem = t.ensureSemantics();
+    await app(t);
+    await open(t, trieste);
+    await more(t, 'Marcar como lida');
+    expect(find.text(end), findsOneWidget);
+    sem.dispose();
   });
 
   testWidgets('leaving the Reader while the text still moves keeps the paragraph it reached', (t) async {

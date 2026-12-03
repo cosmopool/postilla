@@ -31,7 +31,13 @@ A run of **frases** of a **história**.
 The smallest aligned unit of a **história**: sentence *s* of paragraph *p* is the same sentence in every **tradução**.
 
 **Nível** · *Level*:
-A **história**'s CEFR difficulty, A1 to C2.
+A **história**'s CEFR difficulty, A1 to C2, named by what a reader at that level reads without struggling:
+- **A1**: short, isolated sentences with very common words and names, about the concrete and the immediate, reread as needed.
+- **A2**: short, simple texts on everyday matters, in the most frequent vocabulary.
+- **B1**: straightforward texts on familiar matters, with a linear narrative.
+- **B2**: contemporary literary prose and long texts, read with a good deal of independence; uncommon expressions still trip the reader.
+- **C1**: long, complex texts, literary ones included, with an ear for differences of style; the dictionary is still opened often.
+- **C2**: virtually any written text, including literature in archaic, regional or ornate language.
 
 ## Reading
 

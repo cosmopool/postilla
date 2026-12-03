@@ -663,9 +663,16 @@ Future<void> _fetchNarration(Dbs d, String url, String sha, int size, File to) a
     appLog('narration: $url: size or sha256 mismatch');
     return;
   }
-  final tmp = File('${d.files}/tmp/$sha.opus')..parent.createSync(recursive: true);
-  tmp.writeAsBytesSync(got.body);
-  to.parent.createSync(recursive: true);
-  tmp.renameSync(to.path);
+  final tmp = File('${d.files}/tmp/$sha.opus');
+  try {
+    tmp.parent.createSync(recursive: true);
+    tmp.writeAsBytesSync(got.body);
+    to.parent.createSync(recursive: true);
+    tmp.renameSync(to.path);
+  } catch (e) {
+    appLog('narration: $url: $e');
+    _deleteQuietly(tmp);
+    return;
+  }
   d.events.send('narration');
 }

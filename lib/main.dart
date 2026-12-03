@@ -81,7 +81,7 @@ class _BootState extends State<_Boot> {
         return;
       }
     }
-    await dbOpen(
+    final opened = await dbOpen(
       userPath: '${support.path}/user.db',
       dictPath: state.dictPath,
       dictSha: seed.dictGzSha,
@@ -90,6 +90,10 @@ class _BootState extends State<_Boot> {
       apiUrl: dev ? 'https://staging-api.postilla.kaiodelphino.com' : 'https://api.postilla.kaiodelphino.com',
       filesUrl: dev ? 'https://staging-content.postilla.kaiodelphino.com' : 'https://content.postilla.kaiodelphino.com',
     );
+    if (!opened) {
+      setState(() => _state = const ContentState(failed: true));
+      return;
+    }
     // First launch, or an app update whose seed is newer: the seed goes in like a sync page
     // (OFF-11, ARQ-25); the first sync starts from its cursor.
     if ((await dbIndexState()).cursor < seed.cursor) await dbApplySeed(seed.json, await seedFiles(rootBundle, seed));

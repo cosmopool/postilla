@@ -402,7 +402,7 @@ void dropDownloadedDict(String filesPath) {
 /// `<filesPath>/dict/` when there is one, else the already-decompressed package `dictPath`, whose
 /// `.gz` has the sha256 `dictSha` (ARQ-24). Story files are read under `filesPath`; sync talks to
 /// `apiUrl` and downloads from `filesUrl` (ARQ-06).
-Future<void> dbOpen({
+Future<bool> dbOpen({
   required String userPath,
   required String dictPath,
   required String dictSha,
@@ -423,8 +423,10 @@ Future<void> dbOpen({
       indexChanged.value++;
     });
   await Isolate.spawn(_main, _Open(ready.sendPort, events.sendPort, userPath, dictPath, dictSha, indexPath, filesPath, apiUrl, filesUrl),
-      debugName: 'db');
-  _port = await ready.first as SendPort;
+      debugName: 'db', onExit: ready.sendPort);
+  final port = await ready.first;
+  _port = port is SendPort ? port : null;
+  return _port != null;
 }
 
 Database _openDict(String path) => sqlite3.open('file:$path?mode=ro&immutable=1', uri: true, mode: OpenMode.readOnly);

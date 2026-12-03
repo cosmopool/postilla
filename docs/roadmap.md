@@ -320,10 +320,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - iOS: connecting headphones or AirPods while the narration plays can pause it (LEI-15; code). When the new route's format differs, the engine stops itself, and `NarrationPlayer` takes every configuration change for a pause; LEI-15 names only a disconnection.
       - The replaced Reader's `dispose` checks ownership before an await. It can then stop the next Reader's freshly loaded player (code; narrow window).
     - Data and sync:
-      - An error while writing a narration (a full disk, for example) kills the db isolate (OFF-04, OFF-05; code, isolate repro).
-        - The unawaited `_fetchNarration` throws, and the isolate's errors are fatal.
-        - Every later `_run` then waits forever: progress stops saving, and the Dictionary stays blank until a restart.
-        - The same failure at startup leaves "Preparando" spinning (OFF-12).
+      - Done 2026-12-03. An error while writing a downloaded narration (a full disk, for example) killed the db isolate, so every later query waited forever: progress stopped saving and the Dictionary stayed blank until a restart (OFF-04, OFF-05). A database that couldn't be opened at startup killed it too, and "Preparando o dicionário" spun forever (OFF-12). A narration that can't be written now goes to the log and downloads again on the next open (LEI-14); databases that can't be opened end startup on "Não foi possível preparar o dicionário." with "Tentar de novo" (`test/sync_test.dart`, `test/seed_test.dart`; the startup screen: code).
       - There is no read timeout. A stalled response keeps `syncing` set, so no sync runs again until a restart (OFF-05, OFF-20; code).
       - The seed moves the cursor past removals it doesn't carry. `main.dart` applies the seed whenever the stored cursor is below the seed's (code), so:
         - a device updated past a removal keeps the removed story (OFF-25);

@@ -238,6 +238,29 @@ void main() {
     expect(await dbStories(), isEmpty);
   });
 
+  test('a narration that can\'t be written leaves the databases answering, and the next open downloads it again (OFF-04, LEI-14)', () async {
+    await dbSync();
+    final opus = Directory('assets/seed/prod/audio').listSync().whereType<File>().firstWhere((f) => f.uri.pathSegments.last.startsWith('$treno.it.'));
+    final key = '/files/stories/$treno/it/${opus.uri.pathSegments.last.split('.')[2]}.opus';
+    server.objects[key] = opus.readAsBytesSync();
+    final fileWhereAudioFolderGoes = File('${dir.path}/audio')..writeAsStringSync('');
+    expect(await dbNarration(const StoryId(treno)), '');
+    while (!server.hits.contains(key)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect((await dbStories().timeout(const Duration(seconds: 5))).length, 8);
+    expect(await dbProgressSet(const StoryId(treno), const Progress(paragraph: 1, openedAt: 1)).timeout(const Duration(seconds: 5)), isTrue);
+
+    fileWhereAudioFolderGoes.deleteSync();
+    final ready = narrationReady.value;
+    expect(await dbNarration(const StoryId(treno)), '');
+    for (var i = 0; i < 300 && narrationReady.value == ready; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(File(await dbNarration(const StoryId(treno))).lengthSync(), opus.lengthSync());
+  });
+
   test('at start, story files the index doesn\'t name are deleted (ARQ-23)', () async {
     await dbSync();
     final stray = File('${dir.path}/stories/$treno/it/${'0' * 64}.tilla')..writeAsStringSync('left by a crash');

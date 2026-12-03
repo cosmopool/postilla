@@ -88,6 +88,22 @@ void main() {
     expect(filesUnder(dir, 'audio').length, f.keys.where((k) => k.startsWith('audio/')).length - 1);
   });
 
+  test('databases that can\'t be opened end startup with a failure, not a wait (OFF-12)', () async {
+    final run = Directory.systemTemp.createTempSync('postilla-run');
+    Directory('${run.path}/user.db').createSync();
+    final opened = await dbOpen(
+      userPath: '${run.path}/user.db',
+      dictPath: '${run.path}/dict.db',
+      dictSha: '',
+      indexPath: '${run.path}/stories-index.db',
+      filesPath: run.path,
+      apiUrl: 'http://127.0.0.1:9/api',
+      filesUrl: 'http://127.0.0.1:9/files',
+    ).timeout(const Duration(seconds: 5));
+    expect(opened, isFalse);
+    expect(await dbStories().timeout(const Duration(seconds: 5)), isEmpty);
+  });
+
   test('a restart keeps what the seed installed: the sweep deletes only files the index does not name', () async {
     await dbApplySeed(jsonEncode(seed()), files());
     final stories = filesUnder(dir, 'stories'), audio = filesUnder(dir, 'audio');

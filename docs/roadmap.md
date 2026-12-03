@@ -309,7 +309,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - In an entry's prose, shortened words such as "po'", "mo'" and "di'" lose their apostrophe and show "Sem verbete": `_wordRe` allows an apostrophe only between letters (DIC-06; data).
     - Narration:
       - Done 2026-12-03. On Android, a tap on a sentence after the narration ended started playback with no audio focus and no notification: ExoPlayer kept `playWhenReady` at the end, and the tap's `seek` left the end state (LEI-05). The player now pauses when it reaches the end, so the tap only moves the mark, and Play starts from it with focus and the media controls (code; device still to confirm).
-      - Android: the media notification shows Previous and Play/Pause instead of −10 s · Play/Pause · +10 s. Previous goes to 0:00, which marks and saves the first sentence (LEI-15, ARQ-73; code, device).
+      - Done 2026-12-03. On Android, the media notification showed Previous and Play/Pause instead of −10 s · Play/Pause · +10 s, and Previous went to 0:00, which marked and saved the first sentence (LEI-15, ARQ-73). The session now gives the notification and the lock screen −10 s · Play/Pause · +10 s, and no controller gets previous or next, so a headphone's previous does nothing, as on iOS (code; device still to confirm).
       - Android: after the paused notification is swiped away, Play plays nothing (LEI-15; device).
         - The player is idle, and `play()` doesn't call `prepare()`.
         - The foreground service that `play()` starts never calls `startForeground`.

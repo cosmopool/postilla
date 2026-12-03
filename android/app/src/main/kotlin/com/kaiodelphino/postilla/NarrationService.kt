@@ -7,6 +7,7 @@ import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -63,6 +64,30 @@ class NarrationService : MediaSessionService() {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val builder = MediaSession.Builder(this, player)
+            .setMediaButtonPreferences(listOf(
+                CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
+                    .setPlayerCommand(Player.COMMAND_SEEK_BACK)
+                    .setDisplayName(getString(androidx.media3.session.R.string.media3_controls_seek_back_description))
+                    .build(),
+                CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_10)
+                    .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
+                    .setDisplayName(getString(androidx.media3.session.R.string.media3_controls_seek_forward_description))
+                    .build(),
+            ))
+            .setCallback(object : MediaSession.Callback {
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                ): MediaSession.ConnectionResult {
+                    val accepted = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller).build()
+                    return MediaSession.ConnectionResult.accept(
+                        accepted.availableSessionCommands,
+                        accepted.availablePlayerCommands.buildUpon()
+                            .removeAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_NEXT)
+                            .build(),
+                    )
+                }
+            })
         if (activityPending != null) builder.setSessionActivity(activityPending)
         val session = builder.build()
         mediaSession = session

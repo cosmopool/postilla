@@ -346,6 +346,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - Ajustes › Sobre keeps the story count and the sync cursor from boot until a dictionary update or a restart (AJU-04, OFF-13; code).
       - An unknown genre's "Outros" comes from two places: from Rótulos e botões in the index, facets and search, and from Navegação on the card. The next-story line also shows " · 12 min" for such a story (BIB-06, BIB-11; code).
       - `dart analyze` reports two issues in `lib/library/library.dart`, both from 2026-11-18: `gName` is never used (`unused_element`), and `TickerMode.getNotifier` is deprecated in favor of `TickerMode.getValuesNotifier` (code).
+20. **Sections with no senses.** Not started. DIC-01; data. Since dict 1.2.0 joins a lemma's Wiktionary sections (#67), a section with no senses adds nothing to the entry: 172 joined lemmas have one, 45 of them in the NVdB bands. For servire, scoppiare, miseria, penetrare and letto (aggettivo), it is the main sense's section, so the entry shows only the others (servire only its transitive senses; miseria only the plant). Find why the kaikki extraction leaves those sections empty, in postilla-content.
 ---
 
 ## v1.1

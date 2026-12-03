@@ -1110,6 +1110,28 @@ class _SearchPill extends StatelessWidget {
 
 final _wordRe = RegExp(r"\p{L}+(?:['’]\p{L}+)?['’]?", unicode: true);
 
+List<TextRange> _wordsOf(String text) {
+  final words = <TextRange>[];
+  var open = 0, prev = 0;
+  for (final m in _wordRe.allMatches(text)) {
+    for (final c in text.substring(prev, m.start).split('')) {
+      if (c == '‘') {
+        open++;
+      } else if ((c == '’' || c == "'") && open > 0) {
+        open--;
+      }
+    }
+    var end = m.end;
+    if (open > 0 && (text[end - 1] == '’' || text[end - 1] == "'")) {
+      end--;
+      open--;
+    }
+    words.add(TextRange(start: m.start, end: end));
+    prev = m.end;
+  }
+  return words;
+}
+
 class _Prose extends StatefulWidget {
   const _Prose({required this.text, required this.style, required this.onOpen, this.lead = const []});
   final String text;
@@ -1123,13 +1145,13 @@ class _Prose extends StatefulWidget {
 
 class _ProseState extends State<_Prose> {
   final _key = GlobalKey();
-  late List<RegExpMatch> _words = _wordRe.allMatches(widget.text).toList();
+  late List<TextRange> _words = _wordsOf(widget.text);
   int _selS = -1, _selE = -1, _anchor = -1, _pressed = -1;
 
   @override
   void didUpdateWidget(_Prose old) {
     super.didUpdateWidget(old);
-    if (old.text != widget.text) _words = _wordRe.allMatches(widget.text).toList();
+    if (old.text != widget.text) _words = _wordsOf(widget.text);
   }
 
   int _wordAt(Offset local) {
@@ -1162,7 +1184,7 @@ class _ProseState extends State<_Prose> {
         : _pressed >= 0
         ? (_words[_pressed].start, _words[_pressed].end, TextStyle(backgroundColor: t.wordHoverBg))
         : (0, 0, null);
-    final unique = {for (final m in _words) m[0]!};
+    final unique = {for (final w in _words) w.textInside(text)};
     return Semantics(
       customSemanticsActions: {
         for (final w in unique) CustomSemanticsAction(label: '${ui.openEntry}: $w'): () => widget.onOpen(w),

@@ -861,6 +861,25 @@ void main() {
     expect(find.text('amministratore'), findsWidgets);
   });
 
+  testWidgets('in an entry, a word in quotes opens itself, not the elided form it looks like, and its press leaves the quote out: ‘da’ in davanti\'s etymology', (t) async {
+    await openFromDictionary(t, 'davanti');
+    final g = await t.startGesture(proseWord(t, '‘da’'));
+    await t.pump(const Duration(milliseconds: 150));
+    final pressed = <String>[];
+    for (final e in find.descendant(of: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Prose'), matching: find.byType(RichText)).evaluate()) {
+      (e.widget as RichText).text.visitChildren((span) {
+        if (span is TextSpan && span.style?.backgroundColor != null && span.text != null) pressed.add(span.text!);
+        return true;
+      });
+    }
+    expect(pressed, ['da']);
+    await g.up();
+    await settle(t);
+    expect(find.text(ui.noEntry), findsNothing);
+    expect(find.descendant(of: find.byType(ListRow), matching: find.text('da')), findsWidgets);
+    expect(find.descendant(of: find.byType(ListRow), matching: find.text("da'")), findsNothing);
+  });
+
   testWidgets('an entry\'s More options has no "Voltar à história"; the bottom button is the way back', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);

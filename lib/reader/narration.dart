@@ -37,26 +37,6 @@ class Narration {
     }
   }
 
-  Future<bool> hasNotificationPermission() async {
-    try {
-      return await _methods.invokeMethod<bool>('notificationPermission') ?? true;
-    } on PlatformException {
-      return true;
-    } on MissingPluginException {
-      return true;
-    }
-  }
-
-  Future<bool> requestNotificationPermission() async {
-    try {
-      return await _methods.invokeMethod<bool>('requestNotificationPermission') ?? true;
-    } on PlatformException {
-      return true;
-    } on MissingPluginException {
-      return true;
-    }
-  }
-
   /// Where the player is now, in ms (what the integration tests compare with the marked
   /// sentence's times); 0 without a player.
   Future<int> position() async {

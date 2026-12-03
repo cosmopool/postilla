@@ -1,8 +1,6 @@
 package com.kaiodelphino.postilla
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.media.AudioAttributes as SystemAudioAttributes
@@ -27,14 +25,12 @@ import java.io.File
 /**
  * The `audio` channel (ARQ-28, ARQ-73): narration playback with ExoPlayer. Methods on
  * `postilla/audio`: `load(path, title, subtitle)` → duration in ms, `play`, `pause`, `seek(ms)`,
- * `stop`, `position` → ms, `notificationPermission`, `requestNotificationPermission`. Events on
- * `postilla/audio/events`, every 100 ms while playing and on every change: a map of `position`
- * (ms), `playing` and `ended`.
+ * `stop` and `position` → ms. Events on `postilla/audio/events`, every 100 ms while playing and
+ * on every change: a map of `position` (ms), `playing` and `ended`.
  */
 class AudioChannel(
     private val context: Context,
     messenger: BinaryMessenger,
-    private val requestPermission: ((Boolean) -> Unit) -> Unit,
 ) {
     private var player: ExoPlayer? = null
     private var sink: EventChannel.EventSink? = null
@@ -96,14 +92,6 @@ class AudioChannel(
                     result.success(null)
                 }
                 "position" -> result.success(player?.currentPosition ?: 0L)
-                "notificationPermission" -> result.success(hasNotificationPermission())
-                "requestNotificationPermission" -> {
-                    if (hasNotificationPermission()) {
-                        result.success(true)
-                    } else {
-                        requestPermission { granted -> result.success(granted) }
-                    }
-                }
                 else -> result.notImplemented()
             }
         }
@@ -111,12 +99,6 @@ class AudioChannel(
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) { sink = events }
             override fun onCancel(arguments: Any?) { sink = null }
         })
-    }
-
-    private fun hasNotificationPermission(): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return true
-        return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
     }
 
     private fun load(path: String, title: String, subtitle: String, result: MethodChannel.Result) {

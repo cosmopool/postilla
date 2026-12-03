@@ -40,8 +40,6 @@ class FakePlayer {
   String loaded = ''; // the file the player holds; '' once stopped
   String loadedTitle = '';
   String loadedSubtitle = '';
-  bool notificationGranted = true;
-  bool requestPermissionResult = true;
   Completer<void>? prepared;
 
   void install() {
@@ -73,11 +71,6 @@ class FakePlayer {
           return null;
         case 'position':
           return pos;
-        case 'notificationPermission':
-          return notificationGranted;
-        case 'requestNotificationPermission':
-          notificationGranted = requestPermissionResult;
-          return notificationGranted;
       }
       _send();
       return null;
@@ -346,49 +339,15 @@ void main() {
     s.dispose();
   });
 
-  testWidgets('Android 13+ notification dialog on first Play asks once and allows silent fallback (LEI-15)', (t) async {
+  testWidgets('the first Play plays at once and asks for no notification permission: the media controls need none (LEI-15)', (t) async {
     final s = t.ensureSemantics();
-    player.notificationGranted = false;
-    player.requestPermissionResult = false;
     await openTreno(t);
 
     await t.tap(label('Ouvir narração a partir daqui'));
     await settle(t);
-    expect(find.text(ui.notificationTitle), findsOneWidget);
-    expect(find.text(ui.notificationBody), findsOneWidget);
-
-    await t.tap(find.text(ui.dontAllow));
-    await settle(t);
-    expect(find.text(ui.notificationTitle), findsNothing);
-    expect(player.calls, isNot(contains('requestNotificationPermission')));
+    expect(ModalRoute.of(t.element(find.byType(ReaderPage)))!.isCurrent, isTrue, reason: 'nothing opens over the Reader');
     expect(player.playing, isTrue);
-
-    await t.tap(label('Pausar narração'));
-    await settle(t);
-    await t.binding.handlePopRoute();
-    await settle(t);
-    await t.tap(find.text('Il treno per Bologna'));
-    await settle(t);
-    await t.tap(label('Continuar narração'));
-    await settle(t);
-    expect(find.text(ui.notificationTitle), findsNothing);
-    expect(player.playing, isTrue);
-    s.dispose();
-  });
-
-  testWidgets('Android 13+ notification dialog Allow requests OS permission and plays (LEI-15)', (t) async {
-    final s = t.ensureSemantics();
-    player.notificationGranted = false;
-    player.requestPermissionResult = true;
-    await openTreno(t);
-
-    await t.tap(label('Ouvir narração a partir daqui'));
-    await settle(t);
-    await t.tap(find.text(ui.allow));
-    await settle(t);
-    expect(player.calls, contains('requestNotificationPermission'));
-    expect(player.notificationGranted, isTrue);
-    expect(player.playing, isTrue);
+    expect(player.calls.where((c) => c.contains('otification')), isEmpty);
     s.dispose();
   });
 

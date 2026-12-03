@@ -25,7 +25,6 @@ class Settings {
     this.hints = const {},
     this.tapWord = false,
     this.longPressMs = 300,
-    this.notificationAsked = false,
     this.libraryBar = true,
     this.libraryPct = true,
     this.readerBar = true,
@@ -40,7 +39,6 @@ class Settings {
   final Set<String> hints; // first-use hints already seen (LEI-11)
   final bool tapWord;
   final int longPressMs;
-  final bool notificationAsked;
   final bool libraryBar, libraryPct, readerBar, readerPct;
 
   static const longPressSteps = [200, 300, 400, 500, 600];
@@ -57,7 +55,6 @@ class Settings {
     Set<String>? hints,
     bool? tapWord,
     int? longPressMs,
-    bool? notificationAsked,
     bool? libraryBar,
     bool? libraryPct,
     bool? readerBar,
@@ -74,7 +71,6 @@ class Settings {
     hints: hints ?? this.hints,
     tapWord: tapWord ?? this.tapWord,
     longPressMs: longPressMs ?? this.longPressMs,
-    notificationAsked: notificationAsked ?? this.notificationAsked,
     libraryBar: libraryBar ?? this.libraryBar,
     libraryPct: libraryPct ?? this.libraryPct,
     readerBar: readerBar ?? this.readerBar,
@@ -101,7 +97,6 @@ class Settings {
       hints: {for (final h in (m['hints'] as List?) ?? const []) h as String},
       tapWord: g['tap'] == 'word',
       longPressMs: longPressSteps.contains(lp) ? lp! : 300,
-      notificationAsked: m['notifAsked'] == true,
       libraryBar: pr['libraryBar'] != false,
       libraryPct: pr['libraryPct'] != false,
       readerBar: pr['readerBar'] != false,
@@ -189,12 +184,6 @@ void markHintSeen(String hint) {
   final s = settings.value.copyWith(hints: {...settings.value.hints, hint});
   applySettings(s);
   dbSettingSet('hints', s.hints.toList());
-}
-
-void markNotificationAsked() {
-  if (settings.value.notificationAsked) return;
-  applySettings(settings.value.copyWith(notificationAsked: true));
-  dbSettingSet('notifAsked', true);
 }
 
 // ---------------------------------------------------------------- reading controls

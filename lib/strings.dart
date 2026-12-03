@@ -115,10 +115,6 @@ abstract class UiStrings {
   String get pauseNarration;
   String get resumeNarration;
   String get listenAgain;
-  String get notificationTitle;
-  String get notificationBody;
-  String get allow;
-  String get dontAllow;
   String get translationOpened;
   String get translationClosed;
   String get italian;
@@ -365,14 +361,6 @@ class UiPortuguese implements UiStrings {
   String get resumeNarration => 'Continuar narração';
   @override
   String get listenAgain => 'Ouvir de novo';
-  @override
-  String get notificationTitle => 'Permitir que Postilla envie notificações?';
-  @override
-  String get notificationBody => 'Exibe controles de narração na tela bloqueada ao sair do Leitor.';
-  @override
-  String get allow => 'Permitir';
-  @override
-  String get dontAllow => 'Não permitir';
   @override
   String get hideTranslation => 'Ocultar tradução';
   @override
@@ -766,14 +754,6 @@ class UiItalian implements UiStrings {
   String get resumeNarration => 'Riprendi la narrazione';
   @override
   String get listenAgain => 'Riascolta';
-  @override
-  String get notificationTitle => 'Consentire a Postilla di inviare notifiche?';
-  @override
-  String get notificationBody => 'Mostra i controlli della narrazione nella schermata di blocco quando esci dal Lettore.';
-  @override
-  String get allow => 'Consenti';
-  @override
-  String get dontAllow => 'Non consentire';
   @override
   String get hideTranslation => 'Nascondi traduzione';
   @override

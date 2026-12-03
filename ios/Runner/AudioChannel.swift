@@ -5,9 +5,8 @@ import UIKit
 
 /// The `audio` channel (ARQ-28, ARQ-73): narration playback with `NarrationPlayer`
 /// (AVAudioEngine). Methods on `postilla/audio`: `load(path, title, subtitle)` → duration in ms,
-/// `play`, `pause`, `seek(ms)`, `stop`, `position` → ms, `notificationPermission`,
-/// `requestNotificationPermission`. Events on `postilla/audio/events`, every 100 ms while
-/// playing and on every change: `position` (ms), `playing` and `ended`.
+/// `play`, `pause`, `seek(ms)`, `stop` and `position` → ms. Events on `postilla/audio/events`,
+/// every 100 ms while playing and on every change: `position` (ms), `playing` and `ended`.
 final class AudioChannel: NSObject, FlutterStreamHandler {
   private let player = NarrationPlayer()
   private var sink: FlutterEventSink?
@@ -106,8 +105,6 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
       result(nil)
     case "position":
       result(player.positionMs)
-    case "notificationPermission", "requestNotificationPermission":
-      result(true)
     default:
       result(FlutterMethodNotImplemented)
     }

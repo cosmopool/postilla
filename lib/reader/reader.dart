@@ -131,7 +131,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   int _cur = -1; // the marked sentence, in reading order; -1 before the first Play
   bool _started = false;
   bool _seekOnPlay = false;
-  bool _askingPermission = false;
   int _lastMs = -1;
   int _durMs = 0;
   final _played = ValueNotifier(0.0);
@@ -323,34 +322,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     if (_split) _reveal(1, p, s);
   }
 
-  Future<void> _ensureNotificationPermission() async {
-    if (_askingPermission || settings.value.notificationAsked) return;
-    _askingPermission = true;
-    try {
-      final granted = await _narration.hasNotificationPermission();
-      if (granted || !mounted) return;
-      final allow = await showPromptDialog(
-        context,
-        glyph: Glyphs.bell,
-        title: ui.notificationTitle,
-        body: ui.notificationBody,
-        allowLabel: ui.allow,
-        denyLabel: ui.dontAllow,
-      );
-      markNotificationAsked();
-      if (allow && mounted) await _narration.requestNotificationPermission();
-    } finally {
-      _askingPermission = false;
-    }
-  }
-
   /// Plays from the start of sentence `g`, following it.
   Future<void> _playFrom(int g) async {
-    if (_askingPermission) return;
-    if (!_started) {
-      await _ensureNotificationPermission();
-      if (!mounted) return;
-    }
     _following = true;
     _seekOnPlay = false;
     _lastMs = _starts[g];
@@ -364,7 +337,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   /// Play ↔ Pause. The first Play starts at the paragraph at the top of the screen; after a
   /// pause, Play resumes there and scrolls back to the mark (§11 #35).
   Future<void> _togglePlay() async {
-    if (_askingPermission) return;
     if (_playing) {
       await _narration.pause();
       return;
@@ -378,11 +350,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       await _playFrom(_cur);
       return;
     }
-    if (!_started) {
-      await _ensureNotificationPermission();
-      if (!mounted) return;
-      setState(() => _started = true);
-    }
+    if (!_started) setState(() => _started = true);
     _following = true;
     _mark(_cur);
     await _narration.play();

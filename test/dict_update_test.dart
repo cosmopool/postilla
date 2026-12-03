@@ -61,16 +61,18 @@ List<String> builds(Directory dir) {
 void main() {
   late FakeServer server;
   late Directory dir;
+  late String bundled; // the seed's build; those made here are 1.99.x, which no release has
   setUp(() async {
     server = await FakeServer.start();
     dir = await openTestDbs(api: server.api, files: server.files);
+    bundled = (await dbContentInfo()).dictVersion;
   });
   tearDown(() => server.close());
 
   test('a new build is downloaded, checked and swapped in live; the next lookup uses it', () async {
     expect(await dbLemmas('nuovissimo'), isEmpty);
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
-    final gz = build('1.1.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
+    final gz = build('1.99.0');
     final h = publish(server, gz);
     final swaps = dictChanged.value;
 
@@ -79,7 +81,7 @@ void main() {
     expect(dictChanged.value, swaps + 1, reason: 'an open Reader rebuilds its lemma batch on it');
     expect(server.hits, contains('/files/dict/$h.db.gz'));
     expect((await dbLemmas('nuovissimo')).single.lemma, 'nuovissimo');
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
     expect(builds(dir), ['$h.db']);
     expect((await dbIndexState()).unknownFormat, isFalse);
 
@@ -102,9 +104,9 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await t.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('Versão 1.0.0'), findsOneWidget);
+    expect(find.text('Versão $bundled'), findsOneWidget);
     await t.runAsync(() async {
-      publish(server, build('1.1.0', buildDate: '2026-12-01'));
+      publish(server, build('1.99.0', buildDate: '2026-12-01'));
       await dbSync();
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
@@ -112,15 +114,15 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await t.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('Versão 1.1.0'), findsOneWidget);
+    expect(find.text('Versão 1.99.0'), findsOneWidget);
     expect(find.text('Compilado em 01/12/2026 · Wikizionario de 01/11/2026'), findsOneWidget);
   });
 
   test('after a restart the downloaded build is the one in use', () async {
-    final h = publish(server, build('1.1.0'));
+    final h = publish(server, build('1.99.0'));
     await dbSync();
     await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir);
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
     expect((await dbLemmas('nuovissimo')).single.lemma, 'nuovissimo');
     server.hits.clear();
     await dbSync();
@@ -128,64 +130,64 @@ void main() {
   });
 
   test('a build that fails its size or sha256 is discarded; the old one stays and the next sync tries again', () async {
-    final gz = build('1.1.0');
+    final gz = build('1.99.0');
     final h = sha(gz);
     // Bytes of another build under this sha256, then a size dict/latest doesn't promise.
-    server.objects['/files/dict/$h.db.gz'] = build('1.1.0', word: 'altro');
+    server.objects['/files/dict/$h.db.gz'] = build('1.99.0', word: 'altro');
     server.objects['/files/dict/latest'] = utf8.encode('$h ${gz.length}\n');
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
     expect(builds(dir), isEmpty);
 
     server.objects['/files/dict/$h.db.gz'] = gz;
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
   });
 
   test('an interrupted download resumes with Range on the next sync', () async {
-    final gz = build('1.1.0');
+    final gz = build('1.99.0');
     final h = publish(server, gz);
     server.cut['/files/dict/$h.db.gz'] = gz.length ~/ 2;
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
 
     await dbSync();
     expect(server.ranges['/files/dict/$h.db.gz'], ['bytes=${gz.length ~/ 2}-']);
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
   });
 
   test('a download that stalls is given up after the timeout, and the next sync resumes it', () async {
     await openTestDbs(api: server.api, files: server.files, fixture: false, dir: dir, timeout: const Duration(milliseconds: 300));
-    final gz = build('1.1.0');
+    final gz = build('1.99.0');
     final h = publish(server, gz);
     server.stall['/files/dict/$h.db.gz'] = gz.length ~/ 2;
     await dbSync().timeout(const Duration(seconds: 5));
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
 
     await dbSync().timeout(const Duration(seconds: 5));
     expect(server.ranges['/files/dict/$h.db.gz'], ['bytes=${gz.length ~/ 2}-']);
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
   });
 
   test('a feed that fails (backend down, 429) still checks the dictionary in the bucket (OFF-27, ARQ-10)', () async {
-    publish(server, build('1.1.0'));
+    publish(server, build('1.99.0'));
     server.answer['/api/stories'] = () => null;
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.1.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.0');
 
     server.answer['/api/stories'] = () => (status: 429, body: 'slow down\n'.codeUnits, headers: const {'Retry-After': '60'});
     await dbSync();
-    publish(server, build('1.2.0'));
+    publish(server, build('1.99.1'));
     server.hits.clear();
     await dbSync();
     expect(server.hits.where((h) => h.startsWith('/api/')), isEmpty);
-    expect((await dbContentInfo()).dictVersion, '1.2.0');
+    expect((await dbContentInfo()).dictVersion, '1.99.1');
   });
 
   test('a build of a major this app does not read is not used, and sets the unknown-format flag (ARQ-13)', () async {
     publish(server, build('2.0.0'));
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
     expect(await dbLemmas('nuovissimo'), isEmpty);
     expect(builds(dir), isEmpty);
     expect((await dbIndexState()).unknownFormat, isTrue);
@@ -213,14 +215,14 @@ void main() {
     for (final bad in ['nonsense\n', '${'a' * 64}\n', '${'A' * 64} 10\n', '${'a' * 64} -1\n']) {
       server.objects['/files/dict/latest'] = utf8.encode(bad);
       await dbSync();
-      expect((await dbContentInfo()).dictVersion, '1.0.0', reason: bad);
+      expect((await dbContentInfo()).dictVersion, bundled, reason: bad);
     }
     expect(server.hits.where((p) => p.endsWith('.db.gz')), isEmpty);
   });
 
   test('with no dict/latest at all (404, or no network), the bundled build keeps working', () async {
     await dbSync();
-    expect((await dbContentInfo()).dictVersion, '1.0.0');
+    expect((await dbContentInfo()).dictVersion, bundled);
     expect((await dbLemmas("l'aria")).first.lemma, 'aria');
   });
 }

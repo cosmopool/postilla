@@ -4,8 +4,8 @@
     "bucket": "https://content.postilla.kaiodelphino.com",
     "cursor": 16,
     "dict": {
-      "gz_sha256": "dfae4ada0ce83474d802e5a55af4d178c3900e488fb28f519c3217483e67cada",
-      "gz_size": 22829235
+      "gz_sha256": "c5e78b7781cc83a99420b6235c5367f546a70364bfa17a68ef8003643b8926ee",
+      "gz_size": 25027816
     },
     "stories": [
       {
@@ -141,10 +141,10 @@
   "dev": {
     "api": "https://staging-api.postilla.kaiodelphino.com",
     "bucket": "https://staging-content.postilla.kaiodelphino.com",
-    "cursor": 16,
+    "cursor": 20,
     "dict": {
-      "gz_sha256": "dfae4ada0ce83474d802e5a55af4d178c3900e488fb28f519c3217483e67cada",
-      "gz_size": 22829235
+      "gz_sha256": "c5e78b7781cc83a99420b6235c5367f546a70364bfa17a68ef8003643b8926ee",
+      "gz_size": 25027816
     },
     "stories": [
       {
@@ -272,6 +272,38 @@
         "lang": "pt-BR",
         "sha256": "918efc8760f12a33652cfd28f5b5576197e4f429923cf7345389ca60babd8cb1",
         "cursor": 16,
+        "opus_sha256": "",
+        "opus_size": 0
+      },
+      {
+        "id": "8576af90-09a6-4a69-b1d9-fc8e105479b5",
+        "lang": "it",
+        "sha256": "0c3e042bd2980b5fe89052e670a2ed7a923a0bdce229eefb172ca24df843ffe2",
+        "cursor": 17,
+        "opus_sha256": "47ee983f166baed090d413f084a647b5a6614e2d0a393688d4c9f55a543be169",
+        "opus_size": 236926
+      },
+      {
+        "id": "8576af90-09a6-4a69-b1d9-fc8e105479b5",
+        "lang": "pt-BR",
+        "sha256": "4ba650a5cce8a388366dbe231667a487b89a4b8c73bac9d26107453547081586",
+        "cursor": 18,
+        "opus_sha256": "",
+        "opus_size": 0
+      },
+      {
+        "id": "90da7539-ef4a-41cb-acfe-78a3b9acd695",
+        "lang": "it",
+        "sha256": "bd56816b34c735777dbc34ac25f54a1942ba1fa33c0a820513160a9877df285a",
+        "cursor": 19,
+        "opus_sha256": "918b7ac45fd9c7ccdae820b3c346d9129b366e427c4e48a17b30a2e17d92aeb2",
+        "opus_size": 334187
+      },
+      {
+        "id": "90da7539-ef4a-41cb-acfe-78a3b9acd695",
+        "lang": "pt-BR",
+        "sha256": "57ab9e79a6c24ab2cf5875d87c10e2998298c8c6db1ac42787434b47585ac6f6",
+        "cursor": 20,
         "opus_sha256": "",
         "opus_size": 0
       }

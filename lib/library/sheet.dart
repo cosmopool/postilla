@@ -177,6 +177,7 @@ Future<void> openFacetSheet(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
+    sheetAnimationStyle: Motion.sheet(context),
     isScrollControlled: true, // the short sheet stays short, but may grow and scroll on a small screen
     builder: (ctx) => FacetSheet(index: index, query: query, facet: facet, onChanged: onChanged, tall: tall),
   );

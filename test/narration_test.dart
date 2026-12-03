@@ -873,6 +873,35 @@ void main() {
     s.dispose();
   });
 
+  testWidgets('with iOS Reduce Motion every sheet is in place at once: Aa, More options, the entry\'s More options and Gênero (ACE-01)', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    Future<void> opensInPlace(Finder button) async {
+      await t.tap(button);
+      await t.pump();
+      final first = t.getTopLeft(find.byType(BottomSheet));
+      await settle(t);
+      expect(t.getTopLeft(find.byType(BottomSheet)), first);
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(find.byType(BottomSheet), findsNothing);
+    }
+
+    await opensInPlace(label(ui.readingSettings));
+    await opensInPlace(label(ui.moreOptions));
+    await t.longPressAt(namedWord(t, paras[0], 'stazione'));
+    await settle(t);
+    await opensInPlace(label(ui.moreOptions));
+    await t.binding.handlePopRoute();
+    await settle(t);
+    await t.binding.handlePopRoute();
+    await settle(t);
+    await opensInPlace(find.text('Gênero'));
+    s.dispose();
+  });
+
   testWidgets('the entry search with no result says so and offers "Você quis dizer"', (t) async {
     final s = t.ensureSemantics();
     final paras = await openTreno(t);

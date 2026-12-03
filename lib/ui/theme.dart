@@ -106,10 +106,12 @@ abstract final class Motion {
   static const emphasized = Cubic(0.3, 0, 0, 1);
   static const exit = Cubic(0.3, 0, 1, 1);
 
-  static Duration of(BuildContext context, Duration d) =>
-      MediaQuery.disableAnimationsOf(context) || View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion
-          ? Duration.zero
-          : d;
+  static bool reduced(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) || View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+
+  static Duration of(BuildContext context, Duration d) => reduced(context) ? Duration.zero : d;
+
+  static AnimationStyle? sheet(BuildContext context) => reduced(context) ? AnimationStyle.noAnimation : null;
 }
 
 /// Text styles per role. Color is up to the caller (`.copyWith(color: …)`).

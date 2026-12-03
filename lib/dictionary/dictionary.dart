@@ -274,6 +274,7 @@ class _EntryPageState extends State<EntryPage> {
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
+      sheetAnimationStyle: Motion.sheet(context),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),

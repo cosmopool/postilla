@@ -18,6 +18,7 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
   private var subtitle = "Postilla"
   private var durationMs = 0
   private var sessionActive = false
+  private var ranOnSpeaker = false
   private lazy var artwork: MPMediaItemArtwork? = Self.loadAppIconArtwork()
 
   init(messenger: FlutterBinaryMessenger) {
@@ -36,6 +37,10 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
       }
       self.send()
     }
+    player.disconnected = { [weak self] in
+      guard let self else { return false }
+      return self.onSpeaker && !self.ranOnSpeaker
+    }
     // A call or Siri takes the session: pause where it is (resuming is the reader's, LEI-15).
     interruption = NotificationCenter.default.addObserver(
       forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
@@ -48,10 +53,12 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
     routeChange = NotificationCenter.default.addObserver(
       forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
     ) { [weak self] note in
-      guard let self,
-            let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
-            AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
-      self.pausePlayback()
+      guard let self else { return }
+      if let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+         AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable {
+        self.pausePlayback()
+      }
+      self.ranOnSpeaker = self.onSpeaker
     }
     setupRemoteCommands()
   }
@@ -110,9 +117,16 @@ final class AudioChannel: NSObject, FlutterStreamHandler {
     try AVAudioSession.sharedInstance().setActive(true)
     try player.play()
     sessionActive = true
+    ranOnSpeaker = onSpeaker
     startTimer()
     updateNowPlaying()
     send()
+  }
+
+  private var onSpeaker: Bool {
+    AVAudioSession.sharedInstance().currentRoute.outputs.contains {
+      $0.portType == .builtInSpeaker || $0.portType == .builtInReceiver
+    }
   }
 
   private func pausePlayback() {

@@ -19,27 +19,30 @@ final class NarrationPlayer {
   private(set) var playing = false
   private(set) var ended = false
   /// Called on the main queue when the file plays to its end, or the engine stops by itself and
-  /// can't start again.
+  /// doesn't start again.
   var changed: (() -> Void)?
+  var disconnected: () -> Bool = { false }
   private var observer: NSObjectProtocol?
 
   init(engine: AVAudioEngine = AVAudioEngine()) {
     self.engine = engine
     engine.attach(node)
     // A route or format change (headphones or AirPods connected) stops the engine: start it
-    // again and play on from the position. A disconnection pauses in AudioChannel (LEI-15).
+    // again and play on from the position, unless it is a disconnection, which pauses (LEI-15).
     observer = NotificationCenter.default.addObserver(
       forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
     ) { [weak self] _ in
       guard let self, self.playing else { return }
-      let ms = self.positionMs
-      do {
-        try self.engine.start()
-        self.seek(ms)
-      } catch {
-        self.pause()
-        self.changed?()
+      if !self.disconnected() {
+        let ms = self.positionMs
+        do {
+          try self.engine.start()
+          self.seek(ms)
+          return
+        } catch {}
       }
+      self.pause()
+      self.changed?()
     }
   }
 

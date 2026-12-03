@@ -849,7 +849,6 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
     setState(() => _dragging = false);
     if (_ratio.value > 0.82) {
       // Releasing with the Italian above 82% closes the translation (TRA-03).
-      _ratio.value = settings.value.split / 100;
       _toggleTranslation();
       return;
     }

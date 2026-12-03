@@ -8,6 +8,7 @@ import 'package:postilla/main.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
 import 'package:postilla/settings/settings.dart';
+import 'package:postilla/strings.dart';
 
 import 'app_test.dart' show settle;
 import 'content.dart';
@@ -112,5 +113,27 @@ void main() {
     await t.dragFrom(viewportOf(t, 'it').center, const Offset(0, 400));
     await settle(t);
     await scrollAndCheck(t, paras);
+  });
+
+  testWidgets('releasing the divider with the Italian above 82% closes the translation from there, and it reopens at the saved ratio (TRA-03)', (t) async {
+    await openSplit(t);
+    final half = viewportOf(t, 'it').height;
+    final g = await t.startGesture(t.getCenter(find.text(ui.portuguese.toUpperCase())));
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(0, 30));
+      await t.pump();
+    }
+    var it = viewportOf(t, 'it').height;
+    await g.up();
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+      expect(viewportOf(t, 'it').height, greaterThanOrEqualTo(it), reason: 'frame $i');
+      it = viewportOf(t, 'it').height;
+    }
+    await settle(t);
+    expect(find.text('Mostrar tradução'), findsOneWidget);
+    await t.tap(find.text('Mostrar tradução'));
+    await settle(t);
+    expect(viewportOf(t, 'it').height, half);
   });
 }

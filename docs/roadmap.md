@@ -330,7 +330,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - Done 2026-12-03. A language switch made while a sync ran was dropped until the Library was entered again: the running sync stopped at the switch without syncing the new pair, and a Library visit during it was dropped, so the Reader's wait never ended (AJU-08, BIB-12). The sync running at the switch now starts again from 0 with the new pair, and the wait ends once the story's files apply (`test/sync_ui_test.dart`, `test/sync_test.dart`).
     - Reader:
       - Done 2026-12-03. A highlighted word stayed highlighted after a tap on another sentence. A long press that the system cancelled left the word highlighted with its handles, which kept a scroll from clearing it (LEI-06; code). The next tap now clears the highlight, on whatever sentence, and a cancelled long press leaves no highlight (`test/narration_test.dart`).
-      - Releasing the divider above 82% first reopens the translation to the saved ratio, then closes it (TRA-03; code).
+      - Done 2026-12-03. Releasing the divider above 82% first reopened the translation to the saved ratio, then closed it (TRA-03; test: on release the Italian half dropped from 647 to 347 px). The translation now closes from where the divider was released, and opens again at the saved ratio (`test/split_test.dart`).
       - With the translation closed, marking a sentence announces its Portuguese translation. A story with no translation announces nothing (ACE-03, ACE-05; code).
       - "Próxima história" opens without the BIB-12 wait for files not yet on the device (code; needs a second translation language).
     - Library, Settings and navigation:

@@ -191,6 +191,24 @@ void main() {
     expect((await dbIndexState()).unknownFormat, isTrue);
   });
 
+  test("the notice a rejected build raised stays while dict/latest can't be read; a 404 is an answer (OFF-26, ARQ-29)", () async {
+    publish(server, build('2.0.0'));
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isTrue);
+
+    server.answer['/files/dict/latest'] = () => null;
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isTrue);
+    server.answer['/files/dict/latest'] = () => (status: 503, body: 'unavailable\n'.codeUnits, headers: const <String, String>{});
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isTrue);
+
+    server.answer.remove('/files/dict/latest');
+    server.objects.remove('/files/dict/latest');
+    await dbSync();
+    expect((await dbIndexState()).unknownFormat, isFalse);
+  });
+
   test('a dict/latest that is not the contract line changes nothing', () async {
     for (final bad in ['nonsense\n', '${'a' * 64}\n', '${'A' * 64} 10\n', '${'a' * 64} -1\n']) {
       server.objects['/files/dict/latest'] = utf8.encode(bad);

@@ -441,12 +441,9 @@ Future<bool> _sync(Dbs d) async {
   }
 
   // Then the dictionary pointer (OFF-20), then the lists.
-  var known = true;
   final dict = await _updateDict(d);
-  if (dict == _Format.unknown) {
-    _setState(d.index, _stUnknownFormat, 1);
-    known = false;
-  }
+  if (dict == _Format.unknown) _setState(d.index, _stUnknownFormat, 1);
+  var known = dict == _Format.ok;
   if (recs.isNotEmpty || st.unknownFormat) {
     final lists = await _refreshLists(d);
     known = known && lists == _Format.ok;
@@ -498,7 +495,8 @@ Future<bool> _download(Dbs d, String url, File part) async {
 /// major this app doesn't read, `broken` when it couldn't finish (the next sync tries again).
 Future<_Format> _updateDict(Dbs d) async {
   final latest = await _get(d, '${d.bucket}/dict/latest', backend: false);
-  if (latest.status != 200) return _Format.ok; // no pointer to follow: the current build stays
+  if (latest.status == 404) return _Format.ok; // no pointer to follow: the current build stays
+  if (latest.status != 200) return _Format.broken;
   final m = RegExp(r'^([0-9a-f]{64}) ([0-9]{1,12})\n?$').firstMatch(latin1.decode(latest.body));
   if (m == null) {
     appLog('sync: dict/latest is not "<sha256> <size>"');

@@ -38,7 +38,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   bool _scrolled = false;
   int _lastCount = -1;
   bool _countShown = false; // the status line showed the new-stories count (BIB-13)
-  ValueListenable<bool>? _visible;
+  ValueListenable<TickerModeData>? _visible;
 
   @override
   void initState() {
@@ -61,8 +61,8 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Off screen (another tab, or the Reader on top), the Library's tickers stop.
-    final v = TickerMode.getNotifier(context);
+    // With the Reader on top, the Library's tickers stop.
+    final v = TickerMode.getValuesNotifier(context);
     if (v != _visible) {
       _visible?.removeListener(_visibilityChanged);
       _visible = v..addListener(_visibilityChanged);
@@ -70,7 +70,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   }
 
   /// On screen: its tab is selected and no route covers it (the Reader mutes its tickers).
-  bool get _onScreen => currentTab.value == AppTab.library && (_visible?.value ?? true);
+  bool get _onScreen => currentTab.value == AppTab.library && (_visible?.value.enabled ?? true);
   bool _wasOnScreen = true;
 
   void _visibilityChanged() {
@@ -183,11 +183,6 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
     ];
     _announce(list.length, filtering);
     if (_state.newCount > 0 && !_state.unknownFormat) _countShown = true;
-
-    String gName(GenreId id) {
-      final n = _lists.genre(id, index.lang);
-      return n.isEmpty ? ui.otherGenre : n;
-    }
 
     final Widget? empty;
     if (list.isNotEmpty || _stories.isEmpty) {

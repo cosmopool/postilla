@@ -63,6 +63,20 @@ void main() {
     expect(find.textContaining('8 histórias'), findsOneWidget);
   });
 
+  testWidgets('back from the Reader, the Library syncs again (OFF-20)', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    await t.dragUntilVisible(find.text('Il treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    await t.tap(find.text('Il treno per Bologna'));
+    await settleSync(t, server);
+    expect(find.byType(ReaderPage), findsOneWidget);
+    expect(server.sinces, [0], reason: 'opening a story does not sync');
+    await t.binding.handlePopRoute();
+    await settleSync(t, server);
+    expect(find.byType(ReaderPage), findsNothing);
+    expect(server.sinces, [0, 16]);
+  });
+
   testWidgets('back in the foreground on the Library: a republished story changes its card live (OFF-23)', (t) async {
     await t.pumpWidget(const PostillaApp(home: Shell()));
     await settleSync(t, server);

@@ -117,4 +117,36 @@ void main() {
     expect(find.byType(ParagraphText), findsWidgets);
     expect((await t.runAsync(dbIndexState))!.resync, isFalse);
   });
+
+  testWidgets('a language switch made while a sync runs is synced by it, and the wait ends by itself (AJU-08, BIB-12)', (t) async {
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    final held = Completer<void>();
+    server.answer['/api/stories'] = () async {
+      await held.future;
+      server.answer.remove('/api/stories');
+      return FakeServer.ok(FakeServer.feedBody(const []));
+    };
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.tap(find.text('Biblioteca'));
+    await settleSync(t, server);
+
+    await t.tap(find.text('Dicionário'));
+    await settle(t);
+    await t.runAsync(() => dbSetLanguages(const LangId('it'), const LangId('en')));
+    await t.tap(find.text('Biblioteca'));
+    await settleSync(t, server);
+    await t.dragUntilVisible(find.text('Il treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    await t.tap(find.text('Il treno per Bologna'));
+    await settle(t);
+    expect(find.text('O português ainda está chegando'), findsOneWidget);
+
+    held.complete();
+    await settleSync(t, server);
+    expect(find.text('O português ainda está chegando'), findsNothing);
+    expect(find.byType(ParagraphText), findsWidgets);
+    expect((await t.runAsync(dbIndexState))!.resync, isFalse);
+    expect(server.sinces, [0, 0]);
+  });
 }

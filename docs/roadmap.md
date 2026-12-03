@@ -187,7 +187,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | AJU-01..04 | done | |
 | AJU-09 | done | Settings › Reading (slice 11). |
 | AJU-10 | done | Settings › Biblioteca and the "Progresso no Leitor" section of Settings › Leitura (slice 17). |
-| AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice). |
+| AJU-08 | done | The picker offers the cached `GET /languages` list (refreshed by sync); a switch stores the pair with cursor 0 and resync, and the next Library visit syncs from the start (sync slice), or the sync already running at the switch does (slice 19). |
 
 #### Accessibility
 
@@ -217,7 +217,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | ARQ-15 | done | |
 | ARQ-20 | done | `dbSync` on the database isolate with `HttpClient`; a second trigger is dropped (sync slice). |
 | ARQ-21 | done | Same sha with its file present downloads nothing; the latest record of a story decides removal (sync slice). |
-| ARQ-22 | done | Cursor rule; a language switch mid-sync stops it before any write for the old pair; a sync that applies every record clears resync (sync slice). |
+| ARQ-22 | done | Cursor rule; a language switch mid-sync stops it before any write for the old pair (sync slice), and the same sync starts again from 0 with the new pair (slice 19); a sync that applies every record clears resync (sync slice). |
 | ARQ-23 | done | Apply and the cold-start sweep (`lib/db/sync.dart`); the dev fixture installs its real stories' files the same way (sync slice). `file` is filled by sync, but the Reader finds files by sha. |
 | ARQ-24 | done | `dict/latest`, a resumable download (`<files>/dict/<sha256>.db.gz.part`, Range), size and sha256, unpack, major check, live swap, the bundled copy deleted (dictionary slice). |
 | ARQ-25 | done | `dbApplySeed` through the sync's apply, no arrivals; a newer seed applies like a feed page; a downloaded `dict.db` stays unless the seed's `meta.version` is higher (seed slice). Only first launch takes the seed's cursor (slice 19). |
@@ -327,7 +327,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - Done 2026-12-02, #68. A sync whose feed was empty cleared the unknown-format notice, although the lists it couldn't read were not checked again (OFF-26 vs ARQ-29; code). While the notice is up, each sync now reads the lists again, and only a sync that reads the feed and the lists and meets no unknown format clears it; a list that doesn't come back keeps it (`test/sync_test.dart`).
       - Done 2026-12-03. A sync that couldn't read `dict/latest` counted the dictionary as known, so it cleared a notice that a rejected dictionary raised, and the next sync that read the pointer raised it again: `_updateDict` returned ok for any answer but 200 (OFF-26, ARQ-29). The notice now clears only when a sync reads the feed, the lists and `dict/latest`; a 404 counts as read (nothing published), while no answer, an error status or a build it couldn't download and check keeps it (`test/dict_update_test.dart`).
       - Done 2026-12-03. Seed narrations were written in place after the cursor had moved, so a failed or killed write left a truncated `.opus` that `dbNarration` kept using, and the seed never ran again to replace it (OFF-21). Each is now written to `tmp/` and moved into place before the first launch stores the cursor, so a launch that fails or is killed midway runs the seed again at the next one (`test/seed_test.dart`; the move into place: code).
-      - A language switch made while a sync runs is dropped until the Library is entered again, and meanwhile the Reader's wait never ends (AJU-08, BIB-12; code; needs a second translation language).
+      - Done 2026-12-03. A language switch made while a sync ran was dropped until the Library was entered again: the running sync stopped at the switch without syncing the new pair, and a Library visit during it was dropped, so the Reader's wait never ended (AJU-08, BIB-12). The sync running at the switch now starts again from 0 with the new pair, and the wait ends once the story's files apply (`test/sync_ui_test.dart`, `test/sync_test.dart`).
     - Reader:
       - A highlighted word stays highlighted after a tap on another sentence. A long press that the system cancels leaves the word highlighted with its handles (LEI-06; code).
       - Releasing the divider above 82% first reopens the translation to the saved ratio, then closes it (TRA-03; code).

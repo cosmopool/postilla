@@ -236,15 +236,16 @@ void main() {
     expect(server.sinces, [0]);
   });
 
-  test('switching languages mid-sync stops it before it writes the old pair\'s cursor', () async {
+  test('switching languages mid-sync stops it before it writes the old pair\'s cursor, then syncs the new pair', () async {
     // The switch lands while the feed is on its way, before any story is written.
     server.answer['/api/stories'] = () {
+      server.answer['/api/stories'] = () => FakeServer.ok(FakeServer.feedBody(const []));
       dbSetLanguages(const LangId('it'), const LangId('en'));
       return FakeServer.ok(FakeServer.feedBody(server.feed));
     };
     await dbSync();
     final st = await dbIndexState();
-    expect((st.native.v, st.cursor, st.resync), ('en', 0, true));
+    expect((st.native.v, st.cursor, st.resync), ('en', 0, false));
     expect(await dbStories(), isEmpty);
   });
 

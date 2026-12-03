@@ -389,7 +389,13 @@ Future<bool> dbSync() => _run((d) async {
       if (d.syncing) return false;
       d.syncing = true;
       try {
-        return await _sync(d);
+        var changed = false;
+        while (true) {
+          final st = _indexState(d.index);
+          changed = await _sync(d) || changed;
+          final now = _indexState(d.index);
+          if (now.target == st.target && now.native == st.native) return changed;
+        }
       } finally {
         d.syncing = false;
         d.events.send(null); // the flags and the count, as the sync left them

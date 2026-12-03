@@ -17,9 +17,10 @@ import 'package:postilla/main.dart';
 import 'package:postilla/reader/narration.dart';
 import 'package:postilla/reader/paragraph.dart';
 import 'package:postilla/reader/reader.dart';
+import 'package:postilla/reader/titlepage.dart' show TitlePage, TranslationButton;
 import 'package:postilla/settings/settings.dart';
 import 'package:postilla/strings.dart';
-import 'package:postilla/ui/widgets.dart' show ListRow;
+import 'package:postilla/ui/widgets.dart' show CompactBar, ListRow;
 
 import 'content.dart';
 
@@ -597,6 +598,43 @@ void main() {
     player.at(41924 ~/ 2);
     await heard(t);
     expect(t.widget<FractionallySizedBox>(line).widthFactor, closeTo(0.5, 0.01));
+    s.dispose();
+  });
+
+  testWidgets('a sentence the narration marks builds again only what shows it: the bar, the title page, the end, the transport, the translation button and every paragraph whose marks stay are left as they were (ARQ-51)', (t) async {
+    final s = t.ensureSemantics();
+    final paras = await openTreno(t);
+    final (order, starts) = sentencesOf(paras);
+    await t.tap(find.byType(TranslationButton));
+    await settle(t);
+    await t.tap(label('Ouvir narração a partir daqui'));
+    await settle(t);
+    player.advance(starts[1] + 50 - player.pos);
+    await heard(t);
+    Map<Element, Widget> shown() => {
+          for (final f in [
+            find.byType(CompactBar),
+            find.byType(TitlePage),
+            find.text(ui.endOfStory.toUpperCase(), skipOffstage: false),
+            find.byType(Transport),
+            find.byType(TranslationButton),
+            find.byType(ParagraphText, skipOffstage: false),
+          ])
+            for (final e in f.evaluate()) e: e.widget,
+        };
+    var g = marked(t, paras, order);
+    for (var changes = 0; changes < 8; changes++) {
+      final before = shown();
+      while (marked(t, paras, order) == g) {
+        player.advance(100);
+        await heard(t);
+      }
+      g = marked(t, paras, order);
+      for (final MapEntry(key: e, value: w) in before.entries) {
+        if (!e.mounted || (w is ParagraphText && w.marks != (e.widget as ParagraphText).marks)) continue;
+        expect(identical(e.widget, w), isTrue, reason: '${w.runtimeType} was built again when the narration marked sentence $g');
+      }
+    }
     s.dispose();
   });
 

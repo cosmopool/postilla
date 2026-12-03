@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderSliver, ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderSliver, ScrollDirection, SliverLayoutDimensions;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
@@ -30,6 +30,15 @@ void openReader(BuildContext context, Story story, List<Story> catalog, Lists li
       settings: const RouteSettings(name: 'reader'),
     ),
   );
+}
+
+void warmReaderFonts() {
+  final s = settings.value;
+  for (final style in [T.reader(s.textSize, s.leading), T.lead, T.title, T.titleLg]) {
+    TextPainter(text: TextSpan(text: 'Così è già più facile, però: «sì» — l’ultimo.', style: style), textDirection: TextDirection.ltr)
+      ..layout()
+      ..dispose();
+  }
 }
 
 /// Next story (LEI-10): continuation of the work; else the next one at the same
@@ -68,8 +77,12 @@ class _Measure {
   final List<double> tops;
   final List<double> heights;
   final List<TextPainter> painters; // each paragraph's text, laid out: handed to it when built
+
+  double? extentOf(int i, SliverLayoutDimensions _) => i < heights.length ? heights[i] + _paraGap : null;
   static const none = _Measure(Object(), [], [], []);
 }
+
+enum _Part { bar, title, end, transport, translation, divider }
 
 class _Paragraphs extends SliverChildBuilderDelegate {
   _Paragraphs(super.builder, {required super.childCount, required this.extent})
@@ -168,6 +181,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   /// the same instance, which Flutter skips, so a new focus or narrated sentence rebuilds only
   /// the paragraphs whose marks changed.
   List<(Object, Widget)?> _itMemo = const [], _ptMemo = const [];
+  final _parts = List<(Object, Widget)?>.filled(_Part.values.length, null);
   bool _titleOff = false;
   bool _sheetOpen = false;
   final _focus = FocusNode();
@@ -1031,7 +1045,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
           onKeyEvent: _key,
           child: Column(
             children: [
-              CompactBar(
+              _memo(_parts, _Part.bar.index, (s, split || _titleOff || _failed, split || _titleOff, _sheetOpen, _moreOpen, text), () => CompactBar(
                 backLabel: ui.backToLibrary,
                 title: widget.story.title,
                 titleVisible: split || _titleOff || _failed,
@@ -1040,7 +1054,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                   IconBtn(Glyphs.aLargeSmall, label: ui.readingSettings, selected: _sheetOpen, onTap: _readingSheet),
                   if (text) IconBtn(Glyphs.ellipsis, label: ui.moreOptions, selected: _moreOpen, onTap: _moreSheet),
                 ],
-              ),
+              )),
               Expanded(
                 child: !_loaded
                     ? const SizedBox()
@@ -1076,7 +1090,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                                             maxHeight: max(h - itH, 120),
                                             child: Column(
                                               children: [
-                                                _divider(t, h),
+                                                _memo(_parts, _Part.divider.index, (s, t, h, (_ratio.value * 100).round(), _dragging, Motion.of(context, Motion.fast)),
+                                                    () => _divider(t, h)),
                                                 Expanded(child: ptPane),
                                               ],
                                             ),
@@ -1162,7 +1177,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          KeyedSubtree(
+                          _memo(_parts, _Part.title.index, (s, meta, split, _audio), () => KeyedSubtree(
                             key: _titleKey,
                             child: TitlePage(
                               story: story,
@@ -1170,7 +1185,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                               split: split,
                               below: Colophon(story: story, lists: widget.lists, narrated: _audio),
                             ),
-                          ),
+                          )),
                           if (!_hintSeenAtOpen)
                             Padding(
                               padding: const EdgeInsets.only(top: 12),
@@ -1191,7 +1206,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _end(t, s),
+                          _memo(_parts, _Part.end.index, (s, t, _allProgress), () => _end(t, s)),
                           // Room for the last paragraph to reach the reading line.
                           if (split) const SizedBox(height: 240),
                         ],
@@ -1211,7 +1226,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
   /// gap under it, so the scroll knows every paragraph's place without building it (ARQ-52).
   Widget _paraList(GlobalKey key, _Measure m, Widget Function(int) para) => SliverVariedExtentList(
     key: key,
-    itemExtentBuilder: (i, _) => i < m.heights.length ? m.heights[i] + _paraGap : null,
+    itemExtentBuilder: m.extentOf,
     delegate: _Paragraphs(
       (_, i) => para(i),
       childCount: m.heights.length,
@@ -1507,14 +1522,14 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
       height: 60,
       child: Row(children: [
         if (_audio)
-          Transport(
+          _memo(_parts, _Part.transport.index, (s, _playing, _cur >= 0, _cur > 0), () => Transport(
             playing: _playing,
             started: _cur >= 0,
             canGoBack: _cur > 0,
             onPlay: _togglePlay,
             onPrevious: () => _playFrom(_cur - 1),
             onAgain: () => _playFrom(_cur),
-          ),
+          )),
         // With the transport and a large text size the button would overflow: it shrinks instead.
         Expanded(
           child: LayoutBuilder(
@@ -1524,7 +1539,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin, 
                 constraints: BoxConstraints(maxWidth: c.maxWidth),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation),
+                  child: _memo(_parts, _Part.translation.index, (s, hiding, _canTranslate),
+                      () => TranslationButton(hiding: hiding, enabled: _canTranslate, onTap: _toggleTranslation)),
                 ),
               ),
             ]),

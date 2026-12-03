@@ -3,6 +3,7 @@
 // at the story's progress. The filter rules live in facets.dart, the widgets in sheet.dart.
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Priority, SchedulerBinding;
 import 'package:flutter/semantics.dart';
 
 import '../db/db.dart';
@@ -47,7 +48,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _visit();
-    indexChanged.addListener(_load);
+    indexChanged.addListener(_indexChanged);
     currentTab.addListener(_visibilityChanged);
     WidgetsBinding.instance.addObserver(this);
     _query.addListener(() {
@@ -59,6 +60,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
       if (s != _scrolled) setState(() => _scrolled = s);
     });
     tabReselected.addListener(_reselected);
+    SchedulerBinding.instance.scheduleTask(warmReaderFonts, Priority.idle);
   }
 
   @override
@@ -96,6 +98,10 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
     dbSync();
   }
 
+  void _indexChanged() {
+    if (_onScreen) _load();
+  }
+
   /// Leaving the Library after the line showed the count zeroes it (BIB-13, ARQ-26).
   void _left() {
     if (!_countShown) return;
@@ -127,7 +133,7 @@ class _LibraryPageState extends State<LibraryPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _visible?.removeListener(_visibilityChanged);
-    indexChanged.removeListener(_load);
+    indexChanged.removeListener(_indexChanged);
     currentTab.removeListener(_visibilityChanged);
     WidgetsBinding.instance.removeObserver(this);
     tabReselected.removeListener(_reselected);

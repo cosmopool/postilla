@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../db/db.dart';
+import '../main.dart' show AppTab, currentTab;
 import '../strings.dart';
 import '../ui/icons.dart';
 import '../ui/theme.dart';
@@ -298,14 +299,20 @@ class _SettingsRootState extends State<SettingsRoot> {
   @override
   void initState() {
     super.initState();
-    indexChanged.addListener(_load);
+    indexChanged.addListener(_follow);
+    currentTab.addListener(_follow);
     _load();
   }
 
   @override
   void dispose() {
-    indexChanged.removeListener(_load);
+    indexChanged.removeListener(_follow);
+    currentTab.removeListener(_follow);
     super.dispose();
+  }
+
+  void _follow() {
+    if (currentTab.value == AppTab.settings) _load();
   }
 
   Future<void> _load() async {

@@ -95,6 +95,41 @@ void main() {
     expect(find.text('Sincronização 18'), findsOneWidget);
   });
 
+  testWidgets('a sync that ends under the Reader builds neither the Library nor Ajustes again; each shows it back on screen (OFF-23, AJU-04)', (t) async {
+    t.view.physicalSize = const Size(402 * 3, 1400 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    addTearDown(() => currentTab.value = AppTab.library);
+    await t.pumpWidget(const PostillaApp(home: Shell()));
+    await settleSync(t, server);
+    await t.dragUntilVisible(find.text('Il treno per Bologna'), find.byType(CustomScrollView).first, const Offset(0, -200));
+    await t.tap(find.text('Il treno per Bologna'));
+    await settleSync(t, server);
+    expect(find.byType(ReaderPage), findsOneWidget);
+    Map<Element, Widget> covered() => {
+          for (final f in [find.byType(StoryCard, skipOffstage: false), find.textContaining(RegExp(r'^\d+ no aparelho$'), skipOffstage: false)])
+            for (final e in f.evaluate()) e: e.widget,
+        };
+    final before = covered();
+    expect(before.values.whereType<Text>(), isNotEmpty, reason: 'Ajustes is built in its tab, showing the count');
+
+    const other = '1a28d377-a67c-4447-bbb5-1aa13498d13d';
+    server.feed.addAll([FakeServer.record(other, 'it', 2, '', 17), FakeServer.record(other, 'pt-BR', 2, '', 18)]);
+    await t.runAsync(dbSync);
+    await settleSync(t, server);
+    for (final MapEntry(key: e, value: w) in before.entries) {
+      expect(e.mounted && identical(e.widget, w), isTrue, reason: '${w.runtimeType} under the Reader was built again');
+    }
+
+    await t.binding.handlePopRoute();
+    await settleSync(t, server);
+    expect(find.textContaining('7 histórias', skipOffstage: false), findsOneWidget);
+    await t.tap(find.text('Ajustes').last);
+    await settle(t);
+    expect(find.text('7 no aparelho'), findsOneWidget);
+    expect(find.text('Sincronização 18'), findsOneWidget);
+  });
+
   testWidgets('back in the foreground on the Library: a republished story changes its card live (OFF-23)', (t) async {
     await t.pumpWidget(const PostillaApp(home: Shell()));
     await settleSync(t, server);

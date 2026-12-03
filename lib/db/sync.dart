@@ -612,16 +612,6 @@ Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) 
       for (final MapEntry(key: id, value: rs) in byStory.entries) {
         if (await _applyStory(d, id, rs, () => true, local, arrive: false) == _Story.applied) done.add(id);
       }
-      if (firstLaunch) {
-        // ARQ-22's rule: the cursor stops below the first record whose story didn't apply.
-        var applied = st.cursor;
-        for (final r in recs) {
-          if (!done.contains(r.rec.id)) break;
-          applied = r.rec.cursor;
-        }
-        if (recs.every((r) => done.contains(r.rec.id))) applied = cursor;
-        _setState(d.index, _stCursor, applied);
-      }
 
       var narrations = true;
       for (final r in recs) {
@@ -632,9 +622,21 @@ Future<bool> dbApplySeed(String seed, Map<String, Uint8List> files) => _run((d) 
           narrations = false;
           continue;
         }
-        File('${d.files}/audio/${r.rec.id}/${r.rec.lang}/${r.opus}.opus')
-          ..parent.createSync(recursive: true)
-          ..writeAsBytesSync(bytes);
+        final tmp = File('${d.files}/tmp/${r.opus}.opus')..parent.createSync(recursive: true);
+        final to = File('${d.files}/audio/${r.rec.id}/${r.rec.lang}/${r.opus}.opus')..parent.createSync(recursive: true);
+        tmp.writeAsBytesSync(bytes);
+        tmp.renameSync(to.path);
+      }
+
+      if (firstLaunch) {
+        // ARQ-22's rule: the cursor stops below the first record whose story didn't apply.
+        var applied = st.cursor;
+        for (final r in recs) {
+          if (!done.contains(r.rec.id)) break;
+          applied = r.rec.cursor;
+        }
+        if (recs.every((r) => done.contains(r.rec.id))) applied = cursor;
+        _setState(d.index, _stCursor, applied);
       }
       d.events.send(null);
       return lists == _Format.ok && narrations && done.length == byStory.length;

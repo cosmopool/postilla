@@ -116,7 +116,7 @@ Summary after the sync slice (2026-11-27): functional spec 73 done, 9 partial, 3
 | OFF-12 | done | |
 | OFF-13 | done | |
 | OFF-20 | done | The Library syncs on cold start, tab return, back from the Reader and foreground: the feed, then the dictionary pointer, then the lists (dictionary slice). |
-| OFF-21 | partial | Every `.tilla` against its sha256 and the reader rules (sync slice); the dictionary against its size and sha256 (dictionary slice); the narration with slice 4. |
+| OFF-21 | done | Every `.tilla` against its sha256 and the reader rules (sync slice); the dictionary against its size and sha256 (dictionary slice); a narration, downloaded or seeded, against its size and sha256, moved into place from `tmp/` (narration slice, slice 19). |
 | OFF-22 | done | `dbSync`: a story's files are checked in `tmp/`, moved together, then one transaction (sync slice). |
 | OFF-23 | done | Cards appear or change as each story applies (`indexChanged`); a new `dict.db` swaps in between two queries, an open Reader looks its words up again (`dictChanged`) and keeps its text (dictionary slice). |
 | OFF-24 | done | A sync adds new ids to `arrival` and the count; the status line shows it (sync slice). |
@@ -326,7 +326,7 @@ In order. A slice moves its ids to `in progress` when it starts.
       - Done 2026-12-03. A failed feed (backend down, 429) also skipped the dictionary check, although the dictionary comes from the bucket (OFF-27, ARQ-10). A sync whose feed fails (no answer, an error status, a 429's wait, a broken body) now still reads `dict/latest` and swaps in a new build (`test/dict_update_test.dart`).
       - Done 2026-12-02, #68. A sync whose feed was empty cleared the unknown-format notice, although the lists it couldn't read were not checked again (OFF-26 vs ARQ-29; code). While the notice is up, each sync now reads the lists again, and only a sync that reads the feed and the lists and meets no unknown format clears it; a list that doesn't come back keeps it (`test/sync_test.dart`).
       - Done 2026-12-03. A sync that couldn't read `dict/latest` counted the dictionary as known, so it cleared a notice that a rejected dictionary raised, and the next sync that read the pointer raised it again: `_updateDict` returned ok for any answer but 200 (OFF-26, ARQ-29). The notice now clears only when a sync reads the feed, the lists and `dict/latest`; a 404 counts as read (nothing published), while no answer, an error status or a build it couldn't download and check keeps it (`test/dict_update_test.dart`).
-      - Seed narrations are written in place after the cursor has moved. A failed or killed write leaves a truncated `.opus`, and `dbNarration` keeps using it (OFF-21; code).
+      - Done 2026-12-03. Seed narrations were written in place after the cursor had moved, so a failed or killed write left a truncated `.opus` that `dbNarration` kept using, and the seed never ran again to replace it (OFF-21). Each is now written to `tmp/` and moved into place before the first launch stores the cursor, so a launch that fails or is killed midway runs the seed again at the next one (`test/seed_test.dart`; the move into place: code).
       - A language switch made while a sync runs is dropped until the Library is entered again, and meanwhile the Reader's wait never ends (AJU-08, BIB-12; code; needs a second translation language).
     - Reader:
       - A highlighted word stays highlighted after a tap on another sentence. A long press that the system cancels leaves the word highlighted with its handles (LEI-06; code).

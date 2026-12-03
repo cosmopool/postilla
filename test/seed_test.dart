@@ -124,6 +124,20 @@ void main() {
     expect(filesUnder(dir, 'audio').length, f.keys.where((k) => k.startsWith('audio/')).length - 1);
   });
 
+  test("a narration the seed couldn't write is written from the seed at the next launch (OFF-10, OFF-21)", () async {
+    final key = files().keys.firstWhere((k) => k.startsWith('audio/'));
+    final [id, lang, sha, _] = key.substring('audio/'.length).split('.');
+    final path = '${dir.path}/audio/$id/$lang/$sha.opus';
+    Directory(path).createSync(recursive: true);
+    expect(await dbApplySeed(jsonEncode(seed()), files()), isFalse);
+
+    Directory(path).deleteSync();
+    await openTestDbs(fixture: false, dir: dir);
+    if ((await dbIndexState()).cursor < (seed()['cursor'] as int)) await dbApplySeed(jsonEncode(seed()), files());
+    expect(File(path).readAsBytesSync(), files()[key]);
+    expect((await dbIndexState()).cursor, seed()['cursor']);
+  });
+
   test('databases that can\'t be opened end startup with a failure, not a wait (OFF-12)', () async {
     final run = Directory.systemTemp.createTempSync('postilla-run');
     Directory('${run.path}/user.db').createSync();

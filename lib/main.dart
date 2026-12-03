@@ -55,6 +55,7 @@ class _Boot extends StatefulWidget {
 
 class _BootState extends State<_Boot> {
   ContentState? _state; // null: preparing
+  bool _openFailed = false;
   bool _ready = false;
 
   @override
@@ -64,7 +65,10 @@ class _BootState extends State<_Boot> {
   }
 
   Future<void> _start() async {
-    setState(() => _state = null);
+    setState(() {
+      _state = null;
+      _openFailed = false;
+    });
     final support = await getApplicationSupportDirectory();
     // `dev` ships staging's seed and talks to staging, `prod` production's (ARQ-06, ARQ-96).
     final dev = appFlavor == 'dev';
@@ -91,7 +95,10 @@ class _BootState extends State<_Boot> {
       filesUrl: dev ? 'https://staging-content.postilla.kaiodelphino.com' : 'https://content.postilla.kaiodelphino.com',
     );
     if (!opened) {
-      setState(() => _state = const ContentState(failed: true));
+      setState(() {
+        _openFailed = true;
+        _state = const ContentState(failed: true);
+      });
       return;
     }
     // First launch, or an app update whose seed is newer: the seed goes in like a sync page
@@ -119,11 +126,18 @@ class _BootState extends State<_Boot> {
                     Text(ui.preparingDictionary, style: T.body.copyWith(color: t.ink)),
                   ]),
                 )
-              : EmptyState(
-                  glyph: Glyphs.bookA,
-                  title: s.missingBytes > 0 ? ui.noSpace((s.missingBytes / (1 << 20)).ceil()) : ui.contentFailed,
-                  action: Btn(ui.tryAgain, kind: BtnKind.secondary, small: true, onTap: _start),
-                ),
+              : _openFailed
+                  ? EmptyState(
+                      glyph: Glyphs.hardDrive,
+                      title: ui.dataFailed,
+                      text: ui.dataFailedText,
+                      action: Btn(ui.tryAgain, kind: BtnKind.secondary, small: true, onTap: _start),
+                    )
+                  : EmptyState(
+                      glyph: Glyphs.bookA,
+                      title: s.missingBytes > 0 ? ui.noSpace((s.missingBytes / (1 << 20)).ceil()) : ui.contentFailed,
+                      action: Btn(ui.tryAgain, kind: BtnKind.secondary, small: true, onTap: _start),
+                    ),
         ),
       ),
     );

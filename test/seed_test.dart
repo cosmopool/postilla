@@ -3,10 +3,12 @@
 // page; an older one changes nothing.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postilla/db/db.dart';
+import 'package:postilla/main.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'content.dart';
 import 'fake_server.dart';
@@ -152,6 +154,37 @@ void main() {
     ).timeout(const Duration(seconds: 5));
     expect(opened, isFalse);
     expect(await dbStories().timeout(const Duration(seconds: 5)), isEmpty);
+  });
+
+  testWidgets('databases that can\'t be opened end startup on a screen of their own, with "Tentar de novo" (OFF-12)', (t) async {
+    final support = Directory.systemTemp.createTempSync('postilla-boot');
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const paths = MethodChannel('plugins.flutter.io/path_provider');
+    m.setMockMethodCallHandler(paths, (_) async => support.path);
+    m.setMockMessageHandler('flutter/assets', (key) async {
+      final f = File(utf8.decode(key!.buffer.asUint8List()));
+      return f.existsSync() ? ByteData.sublistView(f.readAsBytesSync()) : null;
+    });
+    addTearDown(() {
+      m.setMockMethodCallHandler(paths, null);
+      m.setMockMessageHandler('flutter/assets', null);
+    });
+    Directory('${support.path}/dict').createSync();
+    sqlite3.open('${support.path}/dict/${'a' * 64}.db')
+      ..execute('CREATE TABLE meta (key TEXT, value TEXT)')
+      ..execute("INSERT INTO meta VALUES ('version', '99.0.0')")
+      ..close();
+    Directory('${support.path}/user.db').createSync();
+
+    await t.pumpWidget(const PostillaApp());
+    for (var i = 0; i < 200 && find.text('Tentar de novo').evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 25)));
+      await t.pump();
+    }
+    expect(find.text('Não foi possível abrir os dados do app'), findsOneWidget);
+    expect(find.text('Se faltar espaço no aparelho, libere um pouco e toque em Tentar de novo.'), findsOneWidget);
+    expect(find.text('Não foi possível preparar o dicionário.'), findsNothing);
+    expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
   test('a restart keeps what the seed installed: the sweep deletes only files the index does not name', () async {

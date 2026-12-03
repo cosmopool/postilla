@@ -178,6 +178,8 @@ abstract class UiStrings {
   String noSpace(int mb);
   String get tryAgain;
   String get contentFailed;
+  String get dataFailed;
+  String get dataFailedText;
   // slice 1
   String get noTranslation;
   String get arrivedNow;
@@ -493,6 +495,10 @@ class UiPortuguese implements UiStrings {
   String get tryAgain => 'Tentar de novo';
   @override
   String get contentFailed => 'Não foi possível preparar o dicionário.';
+  @override
+  String get dataFailed => 'Não foi possível abrir os dados do app';
+  @override
+  String get dataFailedText => 'Se faltar espaço no aparelho, libere um pouco e toque em Tentar de novo.';
   // slice 1
   @override
   String get noTranslation => 'Sem tradução';
@@ -888,6 +894,10 @@ class UiItalian implements UiStrings {
   String get tryAgain => 'Riprova';
   @override
   String get contentFailed => 'Impossibile preparare il dizionario.';
+  @override
+  String get dataFailed => "Impossibile aprire i dati dell'app";
+  @override
+  String get dataFailedText => "Se manca spazio sul dispositivo, liberane un po' e tocca Riprova.";
   // slice 1
   @override
   String get noTranslation => 'Senza traduzione';

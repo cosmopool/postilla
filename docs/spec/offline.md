@@ -18,7 +18,7 @@ The app's first requirement. Every feature works without a connection, always, i
 |---|---|
 | OFF-10 | The app package ships a seed, fixed at build time (ARQ-14): the dictionary, every published story in the default target and native languages, the narration of every narrated story in it, the genre, tag, author and language lists, and the feed cursor the seed corresponds to. Compressed, it is ~21 MB with gzip (almost all of it the dictionary), plus ~0.5 MB per 4 minutes of narration. |
 | OFF-11 | On first launch, the app unpacks the seed into local storage (~90 MB). This happens without network and shows a "Preparando o dicionário" state while it lasts. The first sync (OFF-20) starts from the seed's cursor. |
-| OFF-12 | If there is not enough space to unpack, the app says how much space is needed and tries again when the user asks. |
+| OFF-12 | If there is not enough space to unpack, the app says how much space is needed and tries again when the user asks. If its databases can't be opened (a full disk, a damaged file), startup ends on a screen of its own, "Não foi possível abrir os dados do app" with "Se faltar espaço no aparelho, libere um pouco e toque em Tentar de novo.", and tries again when the user asks. |
 | OFF-13 | The dictionary has its own version (SemVer, ARQ-12). Stories have no package version: their state is the number of stories on the device and the stored feed cursor (OFF-20). Settings › About shows both and the date of the Wiktionary dump in its colophon (AJU-04). The emails of LEI-09 and AJU-06 carry the same facts as one line: "Dicionário 2.1.0 (Wikizionario de 01/10/2026) · Histórias: 8 · sync 42". |
 
 ## Content updates
